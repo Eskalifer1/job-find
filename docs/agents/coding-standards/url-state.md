@@ -13,6 +13,11 @@ out-of-domain value vanishes without a history entry. A well-formed value the da
 (a page past the last) is not invalid; the feature doc says what it renders. A check that needs
 loaded data (an id from a reference list) runs once that data is in.
 
+**One schema per param set holds every rule** — trim, domain, default-to-absent — declared field by
+field, each with its own `.catch`, so one bad value drops only itself. The URL hook, the query key
+and the request all go through it, and one generic serializer writes the result back to a query
+string.
+
 **Empty and default values never reach the URL** — no `q=`, no `page=1`, no `remote=false`.
 
 **A User change pushes a history entry; normalization replaces.** Back walks through what the User

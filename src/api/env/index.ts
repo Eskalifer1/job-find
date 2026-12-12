@@ -1,0 +1,52 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  VITE_API_BASE_URL: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).optional(),
+});
+
+interface DemoEnv {
+  /** `true`: no API URL is set, so MSW serves the app and a banner says the data is a demo. */
+  isDemoMode: true;
+  /** `null` in demo mode, because requests go to `/api` on the current origin instead. */
+  apiBaseUrl: null;
+}
+
+interface ApiEnv {
+  /** `false`: a real API URL is set, so MSW never starts and no banner renders. */
+  isDemoMode: false;
+  /** The http(s) URL as written, possibly with a path or a query; never log it, it carries a token. */
+  apiBaseUrl: string;
+}
+
+/** The app's parsed env: demo mode with no API URL, or a real API URL. */
+type Env = DemoEnv | ApiEnv;
+
+/**
+ * Parses the raw Vite env. A missing, empty or whitespace-only `VITE_API_BASE_URL` is demo mode;
+ * any other value is trimmed and must be an http(s) URL, or this throws. The message never
+ * contains the value, because the real URL carries a personal token.
+ * @returns the parsed env; `apiBaseUrl` is the trimmed URL, without a trailing-slash rewrite.
+ */
+function parseEnv(raw: { VITE_API_BASE_URL?: string | undefined }): Env {
+  const parsed = envSchema.safeParse({ VITE_API_BASE_URL: raw.VITE_API_BASE_URL?.trim() });
+
+  if (!parsed.success) {
+    throw new Error(
+      'VITE_API_BASE_URL must be empty (demo mode) or an http(s) URL. The value is not printed.',
+    );
+  }
+
+  const apiBaseUrl = parsed.data.VITE_API_BASE_URL;
+
+  if (!apiBaseUrl) {
+    return { isDemoMode: true, apiBaseUrl: null };
+  }
+
+  return { isDemoMode: false, apiBaseUrl };
+}
+
+/** The env, parsed once when the module first loads. */
+const ENV: Env = parseEnv(import.meta.env);
+
+export type { Env };
+export { ENV, parseEnv };
