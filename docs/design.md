@@ -77,7 +77,8 @@ in a CSS comment, by the change that first needs it.
 
 ## Copy
 
-Ukrainian only, in the component that renders it.
+Ukrainian only. The text below lives in `COPY` in `src/shared/copy/`
+(`docs/agents/coding-standards/layers.md` → `shared/`).
 
 | Where | Text |
 | --- | --- |

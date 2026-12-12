@@ -55,7 +55,13 @@ here, so an API change touches `api/` and nothing above it.
 
 No business-domain knowledge. A **component** moves here only when a second feature uses it and it
 would make sense in any app. A **generic function** (a formatter, a guard) may start here on first
-use if it is inherently generic. Segments: `ui/`, `icons/`, `lib/`, `hooks/`, `constants/`.
+use if it is inherently generic. Segments: `ui/`, `icons/`, `lib/`, `hooks/`, `constants/`,
+`copy/`.
+
+**`shared/copy/` is the one domain-aware exception**: every UI string lives in its `COPY` object,
+grouped by surface (`COPY.list`, `COPY.card`, `COPY.details`), so the text is reviewed in one place
+and an i18n layer later replaces one module. Components read `COPY`; JSX holds no Ukrainian
+literal. Plural and date wording are functions there too, built on `Intl`.
 
 ## `pages/` and `app/`
 

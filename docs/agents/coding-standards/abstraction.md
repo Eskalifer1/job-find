@@ -24,8 +24,9 @@ every site.
 
 **A step every member of a family performs belongs to a wrapper, not to each member.** Validating
 input, catching a throw and mapping it to a code, holding the submit lock, raising the success toast
-— each is written once and applied by construction, so a new member cannot forget it.
-`src/shared/hooks/form/useSubmitForm.ts` is the worked example.
+— each is written once and applied by construction, so a new member cannot forget it. The
+`api/client/` fetch wrapper is the example here: every request gets the base URL, the abort
+signal, the `ApiError` and the Zod parse from it.
 
 **The wrapper takes the boilerplate and leaves the decision.** What differs per member stays
 visible in the member: the schema, the authorization predicate, the work itself. A wrapper that
@@ -69,7 +70,7 @@ the boundary this follows from.
 label are one component and a variant — `styling.md` for how the variant is expressed.
 
 **A hook is named for the behavior it performs**, never for the screen that needed it first:
-`useSubmitForm`, not `useProfileNameForm`. A hook that cannot serve a second screen is
+`useVacancySearch`, not `useListPageFilters`. A hook that cannot serve a second screen is
 component-local code that has not been inlined yet.
 
 ## Document what leaves the module

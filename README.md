@@ -5,8 +5,9 @@ saved through the API. React 19 + TypeScript, built from a Figma mock as a take-
 
 ## Run it
 
-Requirements: Node 26 (`.nvmrc`). Yarn 4 is vendored in `.yarn/releases`, so any `yarn` on the
-PATH runs the pinned version.
+Requirements: Node 26 (`.nvmrc`) and any `yarn` on the PATH — it hands over to the Yarn 4 release
+vendored in `.yarn/releases`. Node 25+ no longer ships Corepack, so on a fresh install run
+`npm i -g yarn` first.
 
 ```sh
 yarn install
@@ -16,6 +17,9 @@ yarn dev                # http://localhost:5173
 
 **Without an API URL the app runs in demo mode** on mocked data (MSW), with a banner saying so,
 so the project can be reviewed without a token.
+
+> The app is built in stages, one PR each; until the last one, some commands below (`test:e2e`,
+> demo mode) describe where the project is going rather than what is merged.
 
 | Command | What it does |
 | --- | --- |
@@ -77,8 +81,9 @@ Claude-specific settings, hooks and subagents.
 
 ## Deliberately not done
 
-- **i18n** — the UI is Ukrainian only; strings sit in the components that render them. Adding a
-  locale would mean `react-intl` or `i18next` and moving the strings into catalogs.
+- **i18n** — the UI is Ukrainian only. Every string already sits in one module
+  (`src/shared/copy/`), so adding a locale means swapping it for `react-intl` or `i18next` catalogs
+  without touching the components.
 - **Dark mode, PWA/offline, SSR, error tracking (Sentry)** — out of scope for the task.
 - **A "my favorites" page** — the API has no endpoint that lists favorites.
 - **The token in the client bundle** — the API is designed to be called from the browser with a

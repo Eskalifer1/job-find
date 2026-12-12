@@ -7,9 +7,9 @@ paths:
 
 # Writing a test here
 
-**Read `docs/testing.md` first** — the layer, role-first queries, MSW at the network, the render
-helper in `src/test/`, fixed time.
+Three things that pass and still prove nothing (`docs/testing.md` holds the rest):
 
-- **A new test runs red first, for the right reason** — an assertion, not an import error.
-- **`server.use(...)` overrides one handler for one test**; the default handlers stay the happy path.
-- **No `vi.mock` of `src/api/` or `fetch`, no snapshot tests.**
+- **A test never seen red may not test anything.** Run it red first, failing on an assertion.
+- **A mocked module skips the code under test.** Override MSW handlers with `server.use(...)`; no
+  `vi.mock` of `src/api/` or `fetch`.
+- **A snapshot asserts whatever rendered.** Assert roles, names and text instead.

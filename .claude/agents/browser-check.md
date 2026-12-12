@@ -1,7 +1,7 @@
 ---
 name: browser-check
 description: Opens the surfaces a change drew in headless Chrome and reports what only a real browser can tell — layout at 320–1280, overflow, target size, focus order, motion, console, URL state. Reads only. Spawned by /build.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, TaskStop, mcp__chrome-devtools__*
 mcpServers:
   - chrome-devtools:
       type: stdio
@@ -18,25 +18,22 @@ caller's — it has the request and `docs/design.md`; you do not.
 
 ## Before anything
 
-`curl -sf http://localhost:5173 >/dev/null`. No answer — **start the dev server yourself** and wait:
+`curl -sf http://localhost:5173` — the exact command, so it runs without a permission prompt. No
+answer — **start the dev server yourself**: a `Bash` call with `run_in_background: true` running
+exactly `yarn dev --port 5173 --strictPort`, then `curl -sf http://localhost:5173` again until it
+answers (the first `navigate_page` also waits for it).
 
-```sh
-yarn dev --port 5173 --strictPort > .scratch/browser-check-dev.log 2>&1 &
-echo $! > .scratch/browser-check-dev.pid
-for i in $(seq 1 30); do curl -sf http://localhost:5173 >/dev/null && break; sleep 2; done
-```
-
-**A server you started is a server you stop** — `kill "$(cat .scratch/browser-check-dev.pid)"` once
-the pass is done, and say so in the report. One that was already up is left alone. Still nothing
-after a minute: report the head of the log and stop; a compile error there is the finding.
+**A server you started is a server you stop** — `TaskStop` on its task once the pass is done, and
+say so in the report. One that was already up is left alone. No answer after a minute: report the
+head of the task's output and stop; a compile error there is the finding.
 
 The app runs in demo mode (MSW) when `VITE_API_BASE_URL` is empty, and against the real API
 otherwise; the first `list_console_messages` says which. Either is fine.
 
 ## What to read
 
-`.claude/bin/standards.sh ui` in one `Bash` call — accessibility, responsive and design are what you
-measure against. The prompt names the URLs and what the change must do there. Open nothing else.
+`.claude/bin/standards.sh browser` in one `Bash` call — responsive, accessibility, URL state and
+the design are what you measure against. The prompt names the URLs and what the change must do there. Open nothing else.
 
 ## The pass, per URL the prompt names
 

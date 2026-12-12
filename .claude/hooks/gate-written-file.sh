@@ -59,18 +59,10 @@ case "$rel" in
   src/*/index.ts|src/*/index.tsx)
     dir=${file%/*}
     for t in "$dir/index.test.ts" "$dir/index.test.tsx"; do
-      [ -f "$t" ] || continue
-      if command -v perl >/dev/null 2>&1; then
-        set -- perl -e 'alarm shift; exec @ARGV' 300 yarn vitest run "${t#"$root"/}" --reporter dot
-      else
-        set -- yarn vitest run "${t#"$root"/}" --reporter dot
-      fi
-      test_out=$(cd "$root" && "$@" 2>&1)
-      rc=$?
-      if [ "$rc" -ne 0 ]; then
-        [ "$rc" -eq 142 ] && test_out="$t hung and was killed after 5 minutes."
+      [ -f "$t" ] && [ -x "$root/node_modules/.bin/vitest" ] || continue
+      # Vitest's own testTimeout bounds a hung test; the hook timeout is the backstop.
+      test_out=$(cd "$root" && node_modules/.bin/vitest run "${t#"$root"/}" --reporter dot 2>&1) ||
         note "$(printf '%s\n' "$test_out" | tail -40)"
-      fi
       break
     done
     ;;
@@ -92,7 +84,7 @@ if [ "$tool" = "Write" ] && [ "$is_new" -eq 1 ]; then
 fi
 
 if [ "$docnote" -eq 1 ]; then
-  printf '%s\n' "$file is a new doc, drafted before .claude/rules/writing-docs.md loaded. Read that rule, revise this doc against it, then run its deletion pass." >&2
+  printf '%s\n' "$file is a new doc. Read .claude/rules/writing-docs.md if it is not in context yet, revise this doc against it, then run its deletion pass." >&2
   [ "$status" -eq 0 ] && exit 2
 fi
 

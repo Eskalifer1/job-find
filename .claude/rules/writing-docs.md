@@ -1,12 +1,9 @@
 ---
 paths:
-  - "docs/**/*.md"
-  - ".claude/agents/**/*.md"
   - "CLAUDE.md"
   - "CONTEXT.md"
   - "README.md"
   - ".claude/rules/**/*.md"
-  - ".claude/skills/**/*.md"
 ---
 
 # Writing a doc here
@@ -38,10 +35,10 @@ the framework already; it is missing only the local fact it has no way to derive
   the lookup is expensive. Cache the unwritten convention, the reason behind a choice, the gotcha
   no config confesses — and leave the one-command lookups where they cannot go stale.
 - **The code is a source of truth too, and the larger one.** What a module exports, the fields of a
-  type, the members of a namespace, an option's name and shape, a token's value, a contrast ratio, a
-  schema's fields, a constant, a route — the reader opens the file and reads them faster than the
-  doc can restate them. **Name the symbol and the path, and let the reader open it**:
-  "`BoundControlProps` in `Form/types.ts`" over the props table. Write what stays true when the file
+  type, an option's name and shape, a token's value, a schema's fields, a constant, a route — the
+  reader opens the file and reads them faster than the doc can restate them. **Name the symbol and
+  the path, and let the reader open it**: "`vacancySchema` in `src/api/vacancies/`" over a field
+  table. Write what stays true when the file
   is read: which of two shapes to reach for, the constraint the file cannot state, the failure the
   obvious reading produces.
 - **A line closes a failure that was observed.** Written after watching a run go wrong, not in
@@ -96,7 +93,7 @@ between a task and the doc, so it names every situation that should send a reade
 component, state, loading and error states") and gives a path that opens as typed. A trigger cut to
 one word stops matching the task at hand, and a bare filename has to be searched for.
 
-**Point at a doc a task will act on** — the standards or feature doc a decision produced is what
+**Point at a doc a task will act on** — the standards or design doc a decision produced is what
 gets read while working.
 
 ## Say it once, in as few words as carry it

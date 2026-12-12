@@ -26,8 +26,9 @@ reason (`// biome-ignore lint/suspicious/noExplicitAny: upstream ships no types,
 
 **State is a discriminated union** on a `status` field, so impossible states are unrepresentable and
 every branch narrows for free. Every `switch` over one ends in `default: assertNever(value)`
-(`src/shared/lib/assertNever.ts`): while all variants are handled it typechecks, and adding a
-variant fails `tsc` in every switch that ignores it.
+(a two-line helper in `src/shared/lib/assertNever/`, created by the first switch that needs it):
+while all variants are handled it typechecks, and adding a variant fails `tsc` in every switch
+that ignores it.
 
 **No `enum`** — it emits runtime code and never matches what a backend's generated types hold.
 Derive: `type Role = User['role']`. When the values must exist at runtime,

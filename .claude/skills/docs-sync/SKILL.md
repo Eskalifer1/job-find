@@ -1,6 +1,6 @@
 ---
 name: docs-sync
-description: Sync this repo's docs (CONTEXT.md, docs/design.md, docs/agents, docs/testing.md, CLAUDE.md, README) with a change just made or just discussed, so they never drift. Proposes before writing, except inside /build. /docs-sync; /build's docs step.
+description: Sync the docs (CONTEXT.md, docs/, CLAUDE.md, README) with a change just made or decided, so they never drift. Proposes before writing, except inside /build. /docs-sync
 ---
 
 ## Two ways in
@@ -40,7 +40,7 @@ Open every doc a bucket points to and compare it against the change. Only flag w
 
 ### 4. Grep pass for indirect staleness
 
-The primary doc for a change isn't always the only place it's mentioned. Grep `CONTEXT.md`, `CLAUDE.md`, and all of `docs/` for the term(s)/slug(s)/identifier(s) involved — including the **old** name when something was renamed, since the diff itself won't contain it anymore. A hit outside the primary doc that **repeats** the rule is a finding too, not just one that disagrees: leave a pointer in the secondary doc rather than edit the same rule twice. Two repeats are deliberate and are **not** findings:
+The primary doc for a change isn't always the only place it's mentioned. Grep `CONTEXT.md`, `CLAUDE.md`, and all of `docs/` for the term(s)/slug(s)/identifier(s) involved — including the **old** name when something was renamed, since the diff itself won't contain it anymore. A hit outside the primary doc that **repeats** the rule is a finding too, not just one that disagrees: leave a pointer in the secondary doc rather than edit the same rule twice. One repeat is deliberate and is **not** a finding:
 
 - **CLAUDE.md's `## Where to look, by task` bullets** restate the rules they point at on purpose — they are the only copy always in context.
 A hit outside the primary doc that now disagrees is the drift this skill exists to catch.

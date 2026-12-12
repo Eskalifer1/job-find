@@ -4,6 +4,7 @@ commitlint
 devtools
 docnote
 fontsource
+frontmatter
 jsdom
 lefthook
 LLMS
