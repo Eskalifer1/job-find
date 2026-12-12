@@ -4695,6 +4695,7 @@ __metadata:
     "@biomejs/biome": "npm:2.6.10"
     "@commitlint/cli": "npm:^21.3.0"
     "@commitlint/config-conventional": "npm:^21.3.0"
+    "@commitlint/types": "npm:^21.3.0"
     "@cspell/dict-uk-ua": "npm:^4.0.7"
     "@fontsource-variable/inter": "npm:^5.3.1"
     "@playwright/test": "npm:^1.66.0"

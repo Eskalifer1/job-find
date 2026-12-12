@@ -1,6 +1,6 @@
 ---
 name: docs-sync
-description: Sync this repo's docs (CONTEXT.md, docs/design.md, docs/agents, docs/testing.md, CLAUDE.md, README) with a change just made or just discussed, so they never drift. Proposes before writing, except inside /build. /docs-sync; /build's docs step.
+description: Sync the docs (CONTEXT.md, docs/, CLAUDE.md, README) with a change just made or decided, so they never drift. Proposes before writing, except inside /build. /docs-sync
 ---
 
 ## Two ways in
@@ -23,10 +23,10 @@ If neither input has anything doc-relevant, say so and stop.
 
 Bucket by what kind of fact changed:
 
-- **What a surface looks like or says** — a state, a breakpoint, copy, a Figma node read → `docs/design.md`.
+- **What one feature does** — its behavior, URL params, states, edge cases, look, breakpoints, copy → `docs/features/<feature>.md`. A new feature gets a new doc in the shape of its siblings (first line, `Status`, Figma nodes, behavior sections, a closing `Copy` table). A stage that builds what the doc specifies flips its `Status` to `built` and corrects every line the code settled differently.
+- **What every surface shares** — a Figma node read, a token, an icon, an app-wide state → `docs/design.md`.
 - **Domain language** (new/renamed entity, field, term) → `CONTEXT.md`'s glossary.
-- **How the app fetches or keeps URL state** → `docs/agents/coding-standards/data-fetching.md` or `url-state.md`.
-- **How code is written** → `docs/agents/coding-standards/*.md` — but that is `/learn`'s job, and this skill only points at it.
+- **How code is written** — a pattern any feature would follow (fetching, URL state, components, …) → `docs/agents/coding-standards/*.md`, but that is `/learn`'s job, and this skill only points at it. A standard names a feature only as a one-line example; a rule that holds for one feature alone belongs in its feature doc.
 - **Test layers or the test-first loop** → `docs/testing.md`.
 - **Process/tooling/convention** → `CLAUDE.md`.
 - **Agent-workflow convention** → the relevant `docs/agents/*.md`, `.claude/skills/*/SKILL.md` or `.claude/agents/*.md`.
@@ -40,7 +40,7 @@ Open every doc a bucket points to and compare it against the change. Only flag w
 
 ### 4. Grep pass for indirect staleness
 
-The primary doc for a change isn't always the only place it's mentioned. Grep `CONTEXT.md`, `CLAUDE.md`, and all of `docs/` for the term(s)/slug(s)/identifier(s) involved — including the **old** name when something was renamed, since the diff itself won't contain it anymore. A hit outside the primary doc that **repeats** the rule is a finding too, not just one that disagrees: leave a pointer in the secondary doc rather than edit the same rule twice. Two repeats are deliberate and are **not** findings:
+The primary doc for a change isn't always the only place it's mentioned. Grep `CONTEXT.md`, `CLAUDE.md`, and all of `docs/` for the term(s)/slug(s)/identifier(s) involved — including the **old** name when something was renamed, since the diff itself won't contain it anymore. A hit outside the primary doc that **repeats** the rule is a finding too, not just one that disagrees: leave a pointer in the secondary doc rather than edit the same rule twice. One repeat is deliberate and is **not** a finding:
 
 - **CLAUDE.md's `## Where to look, by task` bullets** restate the rules they point at on purpose — they are the only copy always in context.
 A hit outside the primary doc that now disagrees is the drift this skill exists to catch.

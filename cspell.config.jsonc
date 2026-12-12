@@ -10,6 +10,7 @@
     ".git/**",
     ".yarn/**",
     "yarn.lock",
+    "LICENSE",
     "public/**",
     "**/*.svg",
     ".cspell/**",

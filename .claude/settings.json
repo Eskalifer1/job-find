@@ -6,16 +6,11 @@
   "disableWorkflows": true,
   "disableRemoteControl": true,
   "disableClaudeAiConnectors": true,
-  "disableArtifact": true,
-  "syncClaudeAiSkills": false,
+  "enableArtifact": false,
   "skillListingMaxDescChars": 220,
 
   "_comment_deny": "The first deny block trims the system prompt as well as permissions: every denied bare tool name drops that tool's schema from each request, and each Agent(<type>) line drops a row from the agent listing. Delete a line to bring that tool back.",
   "_comment_git": "Agents never commit, push or open a PR: the user does all three from the handoff /build prints (docs/git-workflow.md). Bash rules are prefix patterns; `git -C . commit` would slip past, so the rule is also stated in CLAUDE.md.",
-
-  "env": {
-    "MAX_MCP_OUTPUT_TOKENS": "10000"
-  },
 
   "hooks": {
     "PostToolUse": [
@@ -32,7 +27,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "^implementer$",
+        "matcher": "implementer",
         "hooks": [
           {
             "type": "command",
@@ -65,6 +60,7 @@
       "Bash(git switch -c *)",
       "Bash(git branch --show-current)",
       "Bash(git merge-base *)",
+      "Bash(curl -sf http://localhost:5173*)",
       "mcp__context7"
     ],
     "ask": ["Bash(yarn add *)", "Bash(yarn remove *)", "mcp__plugin_figma_figma"],
@@ -87,8 +83,6 @@
       "EnterPlanMode",
       "ExitPlanMode",
       "mcp__ide",
-      "mcp__claude_ai_Google_Drive",
-      "mcp__claude_ai_Claude_Docs",
       "mcp__claude-artifacts",
       "Agent(Plan)",
       "Agent(statusline-setup)",

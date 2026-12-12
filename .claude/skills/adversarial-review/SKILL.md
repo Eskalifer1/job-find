@@ -1,6 +1,6 @@
 ---
 name: adversarial-review
-description: Hunt the bugs and regressions a change introduces — 1 to 4 read-only Sonnet adversaries by size (Contracts, State, Intent, Surface), merged and re-traced here, critical/high sent to a context-free refuter. /adversarial-review; /build's review step.
+description: Hunt the bugs and regressions a change introduces — 1–4 read-only Sonnet adversaries sized to the diff, merged and re-traced here, critical/high claims sent to a context-free refuter. /adversarial-review
 allowed-tools: Bash(.claude/bin/review-context.sh *), Bash(git diff *), Bash(git show *), Read, Grep, Glob, Agent
 ---
 
@@ -35,7 +35,7 @@ Request: <the contents of .scratch/request.md, or the brief's request section>
 Scenarios: <the acceptance criteria, one per line>
 Base: <BASE from section 1>. The change is `git diff <BASE>` (working tree included).
 Your area: <all changed source files | the files assigned to you>
-Already known (skip): <findings /review-changes already raised, one line each, or none>
+Already known (skip): <findings an earlier round already raised, one line each, or none>
 ```
 
 ## 3. Merge, here

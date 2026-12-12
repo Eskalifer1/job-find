@@ -6,43 +6,44 @@ re-derive it. Where code lives is `layers.md`; how a type is written is `typescr
 ## Name the values
 
 **A value carrying meaning is a named constant, read through one object.** A status, a role, an
-error code, a limit — `SUBMIT_ERROR.UNEXPECTED`, not `'unexpected'` at the call site. The literal is
-written once, in `src/shared/constants/<subject>/index.ts` (or beside its one owner in `api/` or a feature), and the union type is derived from the object
-(`type SubmitErrorCode = (typeof SUBMIT_ERROR)[keyof typeof SUBMIT_ERROR]`).
+error code, a limit — `API_ERROR.NOT_FOUND`, not `'not-found'` at the call site. The literal is
+written once, in `src/shared/constants/<subject>/index.ts` (or beside its one owner in `api/` or a
+feature), and the union type is derived from the object
+(`type ApiErrorKind = (typeof API_ERROR)[keyof typeof API_ERROR]`).
 
 **A set of related values is one object, not loose names.**
 
 **A step owed on every new member of a set is held by `tsc` or a test, never by memory alone.** The
 doc says what the step is; the type or the test is what names it when it is forgotten. A table
 keyed by the set is typed `Record<keyof typeof SOURCE, …>` or `satisfies` it — a label per
-experience level, a badge per status — so a member added to the source and missing here is a compile
+badge per vacancy flag, a message per error kind — so a member added to the source and missing here is a compile
 error rather than a call site that never runs. A subset of the set is derived from the table that
 declares it, never written twice, and derived once into a second constant rather than recomputed at
 every site.
 
 ## Write a cross-cutting step once
 
-**A step every member of a family performs belongs to a wrapper, not to each member.** Validating
-input, catching a throw and mapping it to a code, holding the submit lock, raising the success toast
-— each is written once and applied by construction, so a new member cannot forget it.
-`src/shared/hooks/form/useSubmitForm.ts` is the worked example.
+**A step every member of a family performs belongs to a wrapper, not to each member** — written
+once and applied by construction, so a new member cannot forget it. The `api/client/` fetch wrapper
+is the example: every request gets the base URL, the abort signal, the `ApiError` and the Zod parse
+from it.
 
 **The wrapper takes the boilerplate and leaves the decision.** What differs per member stays
-visible in the member: the schema, the authorization predicate, the work itself. A wrapper that
-also decides who may act hides the thing a reviewer came to read.
+visible in the member: the path, the schema, the work itself. A wrapper that also decides what a
+member does hides the thing a reviewer came to read.
 
 **The second occurrence is the trigger**, not the third — the same rule of two `layers.md` applies
 to code moving down a layer.
 
 **A predicate two sites both act on is one function, not one phrasing each.** A guard and the code
 it guards deciding the same question separately looks like duplication and behaves like a hole: the
-copies drift, and the guard admits exactly what it exists to refuse. `drawnFieldErrors` — which
-failed fields this form can show — is asked once, and both the field and the footer read its answer.
+copies drift, and the guard admits exactly what it exists to refuse. Whether a URL's city is in the
+cities list is asked once, and both the URL parser and the city field read its answer.
 
 ## Design the shape for the second caller
 
 **A helper is generic over the domain it serves, or it is not a helper.** Anything on a boundary —
-`shared/`, `api/core/` — takes its inputs by name, returns a value rather than throwing, and knows
+`shared/`, `api/client/` — takes its inputs by name, returns a value rather than throwing, and knows
 nothing about the one surface that happens to need it first.
 
 **A result is one union with every branch's fields declared.** Both members carry both fields
@@ -61,15 +62,11 @@ failed request answers with.
 
 ## Reuse on the client
 
-**A component receives what it renders.** Its data arrives as props from the surface that owns it; a
-leaf reaching for its own data can only ever be placed where that data exists. `components.md` holds
-the boundary this follows from.
-
 **A second variation is a prop, not a second file.** Two components differing by a color, a size or a
 label are one component and a variant — `styling.md` for how the variant is expressed.
 
 **A hook is named for the behavior it performs**, never for the screen that needed it first:
-`useSubmitForm`, not `useProfileNameForm`. A hook that cannot serve a second screen is
+`useVacancySearch`, not `useListPageFilters`. A hook that cannot serve a second screen is
 component-local code that has not been inlined yet.
 
 ## Document what leaves the module

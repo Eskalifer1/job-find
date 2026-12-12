@@ -1,8 +1,9 @@
 # TypeScript conventions
 
-How a type is written here. Compiler flags are `tsconfig.json` — `strict` plus
-`noUncheckedIndexedAccess` and `noImplicitOverride`; where a type lives is `naming.md`. Where a rule is machine-enforced the config is named and is the
-source of truth.
+How a type is written here. Compiler flags are `tsconfig.app.json` — `strict` plus
+`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `noImplicitOverride`; where a type
+lives is `naming.md`. Where a rule is machine-enforced the config is named and is the source of
+truth.
 
 ## Escape hatches
 
@@ -26,8 +27,9 @@ reason (`// biome-ignore lint/suspicious/noExplicitAny: upstream ships no types,
 
 **State is a discriminated union** on a `status` field, so impossible states are unrepresentable and
 every branch narrows for free. Every `switch` over one ends in `default: assertNever(value)`
-(`src/shared/lib/assertNever.ts`): while all variants are handled it typechecks, and adding a
-variant fails `tsc` in every switch that ignores it.
+(a two-line helper in `src/shared/lib/assertNever/`, created by the first switch that needs it):
+while all variants are handled it typechecks, and adding a variant fails `tsc` in every switch
+that ignores it.
 
 **No `enum`** — it emits runtime code and never matches what a backend's generated types hold.
 Derive: `type Role = User['role']`. When the values must exist at runtime,
@@ -51,17 +53,11 @@ so the shorter one wins; a filter that must narrow spells the comparison out (`(
 
 ## Domain types come from the backend's contract
 
-Whatever the backend publishes — generated OpenAPI or GraphQL types, or a Zod schema in
-`src/api/<domain>/contract.ts` that parses its answer — is the source of truth for every document
-shape. Derive from it — `type OrderSummary = Pick<Order, 'id' | 'total'>` — because a hand-written
-parallel `interface Order` drifts from the schema the first time a field changes. **The same holds for any
+The Zod schema in `src/api/<domain>/` that parses the backend's answer is the source of truth for
+every API shape. Derive from it — `type VacancySummary = Pick<Vacancy, 'id' | 'title'>` — because a
+hand-written parallel `interface Vacancy` drifts from the schema the first time a field changes. **The same holds for any
 shape that already exists as data** — a constant table, a JSON config: `typeof` and `keyof` it,
 never an `interface` describing what the file holds.
-
-**A relation that may arrive as an id or as the record is resolved once, at the data boundary** —
-in `src/api/<domain>/`, returning the resolved shape
-(`type OrderWithBuyer = Omit<Order, 'buyer'> & { buyer: User }`) and passing it down. Components
-never see `string | User`, and never reach for `as` to get past it.
 
 ## Naming and annotation
 

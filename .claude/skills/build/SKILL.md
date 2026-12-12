@@ -1,6 +1,6 @@
 ---
 name: build
-description: Get one stage built end to end — brief, implementer subagent test-first on its own branch, parallel review (requirements + standards + a11y, adversarial, browser), triage, up to 2 fix rounds, docs, and a copy-ready commit and PR for the User. /build <what to do>; the default way any change is made here.
+description: The default way any change is made here — brief, implementer subagent test-first, parallel review (requirements, standards, a11y, adversarial, browser), ≤2 fix rounds, docs, copy-ready commit. /build <what to do>
 argument-hint: "<what to do>"
 allowed-tools: Bash(scripts/gate.sh *), Bash(.claude/bin/standards.sh *), Bash(git diff *), Bash(git status *), Bash(git log *), Bash(git switch -c *), Bash(git branch --show-current), Read, Write, Edit, Grep, Glob, Agent, SendMessage
 ---
@@ -42,12 +42,15 @@ on a feature branch for this stage, stay.
 
 ### 1 — brief
 
-Read `CONTEXT.md`, the docs the request touches (CLAUDE.md → Where to look) and the code it lands
-in. **Fill `docs/agents/brief-template.md`** into `.scratch/build/brief.md`.
+Read `CONTEXT.md`, the feature's doc in `docs/features/`, the other docs the request touches
+(CLAUDE.md → Where to look) and the code it lands in. **Fill `docs/agents/brief-template.md`** into
+`.scratch/build/brief.md`; the feature doc is the spec, so the brief points at its sections rather
+than restating them. A request for a feature with no doc yet writes that doc first, in the shape of
+its siblings, and the brief points at it.
 
 - **Figma data is fetched here, never by a subagent** — they cannot answer a permission prompt. One
-  `get_design_context` per new component, on the node from `docs/design.md`, pasted under `Facts`
-  and recorded in `docs/design.md` at step 6.
+  `get_design_context` per new component, on the node from the feature doc or `docs/design.md`,
+  pasted under `Facts` and recorded in the feature doc at step 6.
 - **A large request is cut into stages**, each one PR; build the first, list the rest in the handoff.
 
 ### 2 — implement
@@ -59,12 +62,13 @@ report. `STATUS red` that it could not fix goes straight to the handoff.
 
 Launch together:
 
-- **`/review-changes full`** — gate, requirements, standards and a11y axes.
-- **`/adversarial-review`** — it runs in this context; start it after the other two are launched.
+- **`/review-changes full`** — a background fork: gate, requirements, standards and a11y axes.
 - **One `subagent_type: browser-check`** when the diff touches `src/app/`, `src/pages/`,
   `src/features/`, `src/shared/` or `src/styles/` — hand it the URLs and the acceptance criteria.
+- **`/adversarial-review`** — it runs in this context, so invoke it after the other two are
+  launched; its `Already known` is `none` on this first round.
 
-Wait for every axis notification and the browser report; append each to the log.
+Wait for the review report and the browser report; append each to the log.
 
 ### 4 — triage
 
@@ -72,19 +76,21 @@ Wait for every axis notification and the browser report; append each to the log.
 - **A finding names its rule or its failing input** (`review-boundaries.md`); taste is dropped with
   one log line.
 - **A browser measurement is fact; whether it is wrong for this design is this context's call**,
-  against `docs/design.md`.
+  against the feature doc and `docs/design.md`.
 - **A fix outside the brief goes to the User** as a numbered question, not into the change.
 
 ### 5 — fix rounds, at most 2
 
 Send the surviving findings to the same implementer with `SendMessage` (its agent id from step 2),
-one line each with file, line and the rule. Then `/review-changes recheck`, plus `browser-check`
-again if a finding was visual. **Never a third round** — what still stands goes to the handoff.
+one line each with file, line and the rule. Then `/review-changes recheck <axes that had
+findings>`, plus `browser-check` again if a finding was visual, plus `/adversarial-review` with the
+round-one findings under `Already known` if it had any. **Never a third round** — what still stands goes to the handoff.
 
 ### 6 — docs
 
 `/docs-sync` when the change added behavior, a module, a config or a design fact; it applies its
-plan without asking inside this run. A correction from the User about how code is written runs
+plan without asking inside this run. A stage that built a feature always runs it, so the feature
+doc's `Status` reads `built` and matches the code. A correction from the User about how code is written runs
 `/learn`.
 
 ### 7 — final gate and handoff

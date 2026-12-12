@@ -2,9 +2,10 @@
   "name": "workua-vacancies",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=26"
+    "node": "26.x"
   },
   "scripts": {
     "postinstall": "lefthook install || true",
@@ -35,6 +36,7 @@
     "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
     "@cspell/dict-uk-ua": "^4.0.7",
     "@playwright/test": "^1.66.0",
     "@rolldown/plugin-babel": "^0.3.2",

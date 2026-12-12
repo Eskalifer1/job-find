@@ -12,8 +12,8 @@ who enforces which part is `accessibility.md`.
 **A security finding names the request or the input that exploits it** — the URL, the value typed,
 the HTML that reaches the page.
 
-**A correctness finding names the failing input and the wrong output it produces.** The categories
-are `.claude/skills/bug-hunt-review/SKILL.md`.
+**A correctness finding names the failing input and the wrong output it produces.** The lenses
+are in `.claude/skills/adversarial-review/SKILL.md` section 1.
 
 **A review axis never reads the request.** Whether the code meets what was asked is section 4 of
 `.claude/skills/review-changes/SKILL.md`, which reads nothing else; every axis here judges the code
@@ -22,5 +22,6 @@ against the standards and the platform, and a requirement is not a rule it may c
 **Missing extensibility is never a finding.** Reportable: an abstraction standing without a second
 consumer in the repo. Not reportable: the absence of one.
 
-**One language, no i18n layer, by design.** UI copy is Ukrainian string literals in the component
-that renders it (README → What was deliberately not done). A hardcoded string is not a finding.
+**One language, no i18n layer, by design.** UI copy is Ukrainian, read from `COPY` in
+`src/shared/copy/` (README → Deliberately not done). A Ukrainian literal in JSX instead of `COPY`
+is a finding (`layers.md` → `shared/`); a missing translation layer is not.

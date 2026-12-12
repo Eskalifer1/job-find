@@ -5,10 +5,10 @@ props is `components.md`.
 
 **A comment answers _why_** — the reason behind a choice, the constraint that forced it, the cost of
 changing it. **Two lines, and three is the exception that has earned it.** A comment grown into a
-paragraph is a decision, and decisions live in `docs/adr/` or a feature doc; the comment then
-carries one line and the doc's path. **A fourth line is refused as a file is written** — Biome has
+paragraph is a decision, and decisions live in the standards, feature or design doc they shape;
+the comment then carries one line and the doc's path. **A fourth line is refused as a file is written** — Biome has
 no such rule, so `.claude/hooks/long-comment.awk` counts the run and the `PostToolUse` hook hands it
-back (`CLAUDE.md` → `## Tooling`). JSDoc is exempt, being the export's contract, and is still read
+back (`.claude/hooks/gate-written-file.sh`). JSDoc is exempt, being the export's contract, and is still read
 against the rest of this file. Where code needs a comment to be followed at all, rename the
 thing or split the function instead.
 

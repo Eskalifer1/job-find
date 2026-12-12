@@ -11,7 +11,8 @@ files=$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) ! -name '*.test.*' 
 hits=$(perl -ne '
   while (/(["\x27`])((?:(?!\1).)*)\1/g) {
     for my $cls (split /\s+/, $2) {
-      next unless $cls =~ /(?:^|:)(?:transition(?:-[a-z]+)?|animate-[a-z-]+)$/;
+      next unless $cls =~ /(?:^|:)(?:transition(?:-[a-z]+|-\[[^\]]+\])?|animate-(?:\[[^\]]+\]|[a-z-]+))$/;
+      next if $cls =~ /(?:^|:)(?:transition-(?:none|discrete)|animate-none)$/;
       next if $cls =~ /(?:^|:)motion-(?:safe|reduce):/;
       print "$ARGV:$.: $cls\n";
     }

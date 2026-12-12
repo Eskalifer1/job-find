@@ -20,15 +20,27 @@ never `--no-verify`.
 
 ## The handoff an agent ends with
 
-`/build` ends by giving the User copy-ready text, all in English:
+`/build` ends by giving the User copy-ready text: three numbered steps, each a separate code
+block, each labeled with where it is pasted. **The commit message is the PR title** — one
+Conventional Commit line, the same in both places. The PR body never goes into `git commit`, and
+it opens with a heading, never with a sentence that could pass for a commit message. Labels are in
+Ukrainian (they are part of the reply); the block contents are English.
 
 ````
-Branch: feat/vacancy-list            (already created)
+Гілка `feat/vacancy-list` уже створена.
 
+**1. Коміт — у термінал, весь блок:**
+```sh
 git add <every path the change touched> && git commit -m "feat: add vacancy list"
+```
 
-PR title: feat: add vacancy list
-PR body:
+**2. Заголовок PR — на GitHub, поле Title:**
+```
+feat: add vacancy list
+```
+
+**3. Опис PR — на GitHub, поле Description (не в коміт):**
+```
 ## What
 <two or three lines, what the User gets>
 ## How
@@ -38,6 +50,7 @@ PR body:
 - [x] reviewed: standards, a11y, adversarial; browser-checked at 320–1280
 ## Not done
 <deliberate omissions, or "none">
+```
 ````
 
 **`git add` names paths, never `-A` or `.`** — work that is not part of the change stays out.

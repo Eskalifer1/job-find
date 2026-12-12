@@ -13,14 +13,8 @@ root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
 cd "$root" || exit 1
 mkdir -p .scratch
 
-# Fingerprint: everything this branch changes against main, committed or not. A repo without
-# commits diffs against the empty tree.
-if git rev-parse --verify -q HEAD >/dev/null; then
-  base=$(git merge-base main HEAD 2>/dev/null || echo HEAD)
-else
-  base=$(git hash-object -t tree /dev/null)
-fi
-now=$( { git diff "$base"; git ls-files --others --exclude-standard | xargs cat 2>/dev/null; } | shasum | cut -d' ' -f1)
+# Fingerprint: the commit, plus every uncommitted change and untracked file on top of it.
+now=$( { git rev-parse -q --verify HEAD; git diff HEAD 2>/dev/null; git ls-files -z --others --exclude-standard | xargs -0 cat 2>/dev/null; } | shasum | cut -d' ' -f1)
 green=$(cat .scratch/gate.green 2>/dev/null)
 case "$green" in
   "e2e $now") echo "$level gate: green, inputs unchanged since the last green e2e gate"; exit 0 ;;

@@ -25,11 +25,12 @@ Leave alone: <paths that look related and are not part of this stage>
 
 ## Standards
 Profiles: <ui | data | test, as many as the files need>
+Feature doc: <docs/features/<feature>.md — the spec of what to build; its sections this stage covers>
 Docs that decide this stage: <docs/agents/coding-standards/<doc>.md → section, docs/design.md → section>
 
 ## Facts
-<API shapes and edge cases from the samples, Figma values fetched for this stage (node id → sizes,
-spacing, text), exact copy. Everything the implementer cannot look up in the repo.>
+<what the feature doc does not hold: Figma values fetched for this stage (node id → sizes, spacing,
+text), API edge cases from the samples. Everything the implementer cannot look up in the repo.>
 
 ## Tests
 <the behaviors to cover and at which layer (docs/testing.md), the edge cases that must have a test>

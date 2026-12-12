@@ -1,6 +1,6 @@
 ---
 name: a11y-review
-description: Review the changed React components against every WCAG 2.2 AA criterion Biome can't catch — semantics, names, keyboard, ARIA state, forms and auth, timing, pointer targets, page level, locale. Reads only. /a11y-review [range]; review-changes axis.
+description: Review changed React components against every WCAG 2.2 AA criterion Biome can't catch — semantics, names, keyboard, ARIA state, forms, pointer, page level, locale. Reads only. /a11y-review [base]; a review axis.
 argument-hint: "[range]"
 context: fork
 agent: general-purpose
@@ -9,7 +9,7 @@ model: sonnet
 allowed-tools: Bash(git diff *), Bash(git log *), Bash(git merge-base *), Read, Grep, Glob
 ---
 
-# Accessibility review over `$0`
+# Accessibility review
 
 **Run the review below now and report what it finds.** Change no code, and ask nothing.
 
@@ -17,7 +17,8 @@ allowed-tools: Bash(git diff *), Bash(git log *), Bash(git merge-base *), Read, 
 
 1. Gate 2. Read the full file 3. The eleven categories 4. What Biome holds 5. Severity 6. Report
 
-**The range is `$0`, or `$(git merge-base main HEAD)` when `$0` is empty** — the branch against
+**The range is the base you were given (the `/a11y-review` argument or the `review-axis` prompt), or
+`$(git merge-base main HEAD)` when none was** — the branch against
 `main` plus the uncommitted working tree, which is where `/build` leaves its work. `git diff <range>`
 covers every new file too, because the write hook `git add -N`s them.
 
@@ -48,7 +49,7 @@ change made it wrong — a new `role="list"` around an old child, a lifted state
 
 ## 3. The eleven categories
 
-**Read `checklist.md` in this directory before judging anything.** It carries every Level A and AA
+**Read `.claude/skills/a11y-review/checklist.md` before judging anything.** It carries every Level A and AA
 success criterion in WCAG 2.2 under these eleven headings, with what each one looks like in a React
 diff, plus the criteria held by a token or a browser instead.
 

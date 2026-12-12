@@ -1,25 +1,23 @@
 # Component conventions
 
 How a React component is built here. Where the file goes is `layers.md` and `naming.md`; classes
-and tokens are `styling.md`; server data is `data-fetching.md`; filters and the page are
-`url-state.md`.
+and tokens are `styling.md`; server data is `data-fetching.md`; state in the URL is `url-state.md`; what a
+given surface does is its doc in `docs/features/`.
 
 ## State
 
 Climb only when the rung below stops working.
 
-1. **Local `useState`** — UI ephemera nothing outside the component cares about: the draft of the
-   filter form, a logo that failed to load.
+1. **Local `useState`** — UI ephemera nothing outside the component cares about: a form's draft, an
+   image that failed to load.
 2. **Lifted to the nearest common parent** — where the two siblings meet, not the top of the page.
-3. **URL** — anything that survives a reload, the back button or a pasted link: `q`, `city`,
-   `salaryFrom`, `remote`, `page`. Read and written only through the URL state hook
-   (`url-state.md`).
+3. **URL** — anything that survives a reload, the back button or a pasted link, such as a list's
+   filters and page. Read and written only through the feature's URL state hook (`url-state.md`).
 4. **Query cache** — anything mirroring the API, through `api/` query options
    (`data-fetching.md`). Never copied into `useState`.
 
 **A value owned elsewhere is followed, never copied.** Seeding `useState` from a prop reads the
-source once. The filter draft is the one deliberate copy: it is re-seeded from the URL whenever the
-URL changes (submit, back, a pasted link), so it never shows a stale filter.
+source once. A form editing URL state is the one deliberate copy (`url-state.md`).
 
 **The React Compiler memoizes.** Write no `useMemo`, `useCallback` or `memo` unless a profiler
 shows the compiler missed a case, and say so in a one-line comment.
@@ -28,7 +26,7 @@ shows the compiler missed a case, and say so in a one-line comment.
 
 **Every surface that reads the query cache renders all four states** — first load (skeleton),
 refetch with data shown (`keepPreviousData`, dimmed, `aria-busy`), empty, and error with a retry.
-Which copy each state shows is `docs/design.md`.
+Which copy each state shows is the feature's doc.
 
 **`&&` in JSX renders `0`.** Close a conditional on `null`: `{tags.length ? <Tags /> : null}`.
 
@@ -45,11 +43,10 @@ Which copy each state shows is `docs/design.md`.
 
 ## Composition
 
-**A component receives what it renders.** The card takes a vacancy and a `favoriteSlot` (or
-`actions`) node; it does not fetch, and it does not import the favorites feature. The page wires
-the two together (`layers.md`).
+**A component receives what it renders.** It takes its data and any other feature's control as
+props — a `ReactNode` slot — and neither fetches nor imports another feature; the page wires them
+together (`layers.md`). The vacancy card taking the heart as `favoriteSlot` is the example.
 
 **A stretched link makes a whole card clickable**: the title `<a>` carries
-`after:absolute after:inset-0`, the card is `relative`, and anything interactive inside the card
-(the heart) sits above it with `relative z-10`. One tab stop per action; never wrap the card in
-`<a>`.
+`after:absolute after:inset-0`, the card is `relative`, and anything interactive inside it sits
+above with `relative z-10`. One tab stop per action; never wrap the card in `<a>`.
