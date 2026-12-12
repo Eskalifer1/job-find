@@ -18,12 +18,13 @@ yarn dev                # http://localhost:5173
 **Without an API URL the app runs in demo mode** on mocked data (MSW), with a banner saying so,
 so the project can be reviewed without a token.
 
-> The app is built in stages, one PR each; until the last one, some commands below (`test:e2e`,
-> demo mode) describe where the project is going rather than what is merged.
+> The app is built in stages, one PR each; until the last one, some commands below (`test:e2e`)
+> describe where the project is going rather than what is merged.
 
 | Command | What it does |
 | --- | --- |
 | `yarn dev` / `yarn build` / `yarn preview` | Vite dev server, production build, preview of the build |
+| `yarn dev:demo` | Dev server in demo mode even when `.env` holds an API URL |
 | `yarn test` | Vitest (unit and integration) |
 | `yarn test:e2e` | Playwright on demo mode, desktop and mobile, with axe |
 | `yarn check` / `yarn check:fix` | Biome lint and format |

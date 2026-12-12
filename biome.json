@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!.yarn", "!yarn.lock", "!**/*.svg", "!.task", "!.scratch", "!**/*.md"]
+    "includes": [
+      "**",
+      "!.yarn",
+      "!yarn.lock",
+      "!**/*.svg",
+      "!.task",
+      "!.scratch",
+      "!**/*.md",
+      "!public/mockServiceWorker.js"
+    ]
   },
   "formatter": {
     "enabled": true,
