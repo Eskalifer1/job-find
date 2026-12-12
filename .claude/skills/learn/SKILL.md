@@ -53,7 +53,8 @@ the same rules. It travels with the repo; a memory entry would not reach the nex
 ## 5. When it does not generalize
 
 Say so, and put it where it belongs instead: a comment carrying the _why_ at the code, a line in
-`docs/design.md`, or nothing at all. **Report the judgment either way** — "recorded in X" or "left local
+the feature's doc in `docs/features/` when it holds for that feature alone, `docs/design.md`, or
+nothing at all. **Report the judgment either way** — "recorded in X" or "left local
 because Y" — so the decision is visible rather than silent.
 
 ## 6. Report

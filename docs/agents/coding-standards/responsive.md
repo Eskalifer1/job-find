@@ -1,7 +1,7 @@
 # Responsive layout
 
-How a surface adapts to the viewport. The breakpoints each surface changes at are
-`docs/design.md`; tokens are `styling.md`.
+How a surface adapts to the viewport. The breakpoints each surface changes at are its doc in
+`docs/features/`; tokens are `styling.md`.
 
 **Mobile-first, Tailwind's own breakpoints**: base styles are the 320px phone, `sm:` (640),
 `md:` (768), `lg:` (1024) add upward. No `max-*:` variants unless a rule truly applies only below

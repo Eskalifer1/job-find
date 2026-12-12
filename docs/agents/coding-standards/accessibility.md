@@ -37,23 +37,19 @@ lint nor review checks them per use.
   about a field returns focus to that field; the nearest surviving ancestor is the fallback for when
   the target went with the change. Focus left on a submit button
   turns the next Enter into another write (WCAG 2.2 AA, 2.4.3).
-- **Focus moved into a text field puts the caret after the value.** A browser restores the selection
-  an element held the last time it was focused, and a field the User has never focused has none — so
-  a bare `focus()` lands at index 0, in front of what is there, and typing prepends. `useReturnFocus`
-  does this; anything else that moves focus into an editable field owes the same.
+- **Focus moved into a text field puts the caret after the value.** A field the User has never
+  focused has no selection, so a bare `focus()` lands at index 0 and typing prepends; code that
+  moves focus into an editable field sets the caret too.
 - **A dimmed state still meets contrast.** Opacity multiplies against the background, so a value at
   60% measured 4.02:1 where the token gives 14.36:1. Dim at 70%, and **never dim a message**
   (WCAG 2.2 AA, 1.4.3).
-- **Repeated controls carry what tells them apart.** A list of rows each offering "Dismiss" gives a
-  screen-reader User no way to know which. The visible label stays the name; the message is attached
-  with `aria-describedby`.
+- **Repeated controls carry what tells them apart.** Twenty icon buttons all named "Зберегти" give
+  a screen-reader User no way to know which; the name includes its item ("Зберегти вакансію «…»"),
+  or a visible label stays the name and the item is attached with `aria-describedby`.
 - **A control carries its own state in ARIA**: a rejected input is `aria-invalid` and points at its
   message with `aria-describedby`; a control waiting on a request is `aria-busy`. Visual styling and
   a disabled attribute say nothing to a screen reader (WCAG 2.2 AA, 4.1.2).
 - **A tooltip describes a control that keeps its own name.** The trigger carries `aria-label` or
   visible text on its own; the tooltip is `aria-describedby`, extra, and a touch User who never
-  sees it loses nothing (WCAG 2.2 AA, 1.4.13).
-- **A tooltip holds no focusable content.** A popup with a link or a button is a `Popover` or a
-  `Dialog`, which can take focus and stay open; a tooltip can do neither.
-
-Which diffs earn the axis is decided by `.claude/bin/review-context.sh`, not restated here.
+  sees it loses nothing (WCAG 2.2 AA, 1.4.13). A truncated title's `title` attribute is such a
+  tooltip: the full text is also in the accessible name.

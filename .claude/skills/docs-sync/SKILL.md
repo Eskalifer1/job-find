@@ -23,10 +23,10 @@ If neither input has anything doc-relevant, say so and stop.
 
 Bucket by what kind of fact changed:
 
-- **What a surface looks like or says** — a state, a breakpoint, copy, a Figma node read → `docs/design.md`.
+- **What one feature does** — its behavior, URL params, states, edge cases, look, breakpoints, copy → `docs/features/<feature>.md`. A new feature gets a new doc in the shape of its siblings (first line, `Status`, Figma nodes, behavior sections, a closing `Copy` table). A stage that builds what the doc specifies flips its `Status` to `built` and corrects every line the code settled differently.
+- **What every surface shares** — a Figma node read, a token, an icon, an app-wide state → `docs/design.md`.
 - **Domain language** (new/renamed entity, field, term) → `CONTEXT.md`'s glossary.
-- **How the app fetches or keeps URL state** → `docs/agents/coding-standards/data-fetching.md` or `url-state.md`.
-- **How code is written** → `docs/agents/coding-standards/*.md` — but that is `/learn`'s job, and this skill only points at it.
+- **How code is written** — a pattern any feature would follow (fetching, URL state, components, …) → `docs/agents/coding-standards/*.md`, but that is `/learn`'s job, and this skill only points at it. A standard names a feature only as a one-line example; a rule that holds for one feature alone belongs in its feature doc.
 - **Test layers or the test-first loop** → `docs/testing.md`.
 - **Process/tooling/convention** → `CLAUDE.md`.
 - **Agent-workflow convention** → the relevant `docs/agents/*.md`, `.claude/skills/*/SKILL.md` or `.claude/agents/*.md`.

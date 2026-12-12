@@ -1,6 +1,7 @@
 # Styling conventions
 
-How code expresses a design decision. What a surface looks like is `docs/design.md`; the values
+How code expresses a design decision. What a surface looks like is its doc in `docs/features/`,
+the shared design system `docs/design.md`; the values
 are `@theme` in `src/styles/index.css`; viewports are `responsive.md`.
 
 **Tailwind utilities in JSX are the styling mechanism.** `src/styles/index.css` holds the

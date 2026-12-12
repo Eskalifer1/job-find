@@ -20,7 +20,7 @@ docs are the rule book; a finding cites one of them by path and line.
    (`typescript.md`).
 3. **State** — the ladder in `components.md`: URL state read only through the URL hook, server data
    only through `api/` query options, nothing from the query cache copied into `useState`.
-4. **Data** — keys from the factory, `signal` passed, the optimistic toggle's three steps and its
+4. **Data** — keys from the factory, `signal` passed, an optimistic mutation's three steps and its
    `scope` (`data-fetching.md`); empty values out of the URL, normalization with `replace`
    (`url-state.md`).
 5. **Styling** — tokens over arbitrary values, `motion-safe:`, no focus utilities (`styling.md`).

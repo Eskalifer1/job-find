@@ -27,3 +27,6 @@ Wakeup
 WCAG
 wght
 workua
+коміт
+Коміт
+refetched

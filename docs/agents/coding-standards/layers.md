@@ -46,8 +46,8 @@ here, so an API change touches `api/` and nothing above it.
 
 ## `features/`
 
-`features/vacancies/` (list, card, filters, pagination, details content) and
-`features/favorites/` (the heart toggle and its optimistic mutation). Inside a feature:
+One folder per business feature; what each one does is its doc in `docs/features/`. Inside a
+feature:
 `components/<Name>/`, `hooks/<useName>/`, `lib/<name>/` — each a folder with `index.ts(x)`
 (`naming.md`). Create a segment when there is something to put in it.
 

@@ -42,12 +42,15 @@ on a feature branch for this stage, stay.
 
 ### 1 — brief
 
-Read `CONTEXT.md`, the docs the request touches (CLAUDE.md → Where to look) and the code it lands
-in. **Fill `docs/agents/brief-template.md`** into `.scratch/build/brief.md`.
+Read `CONTEXT.md`, the feature's doc in `docs/features/`, the other docs the request touches
+(CLAUDE.md → Where to look) and the code it lands in. **Fill `docs/agents/brief-template.md`** into
+`.scratch/build/brief.md`; the feature doc is the spec, so the brief points at its sections rather
+than restating them. A request for a feature with no doc yet writes that doc first, in the shape of
+its siblings, and the brief points at it.
 
 - **Figma data is fetched here, never by a subagent** — they cannot answer a permission prompt. One
-  `get_design_context` per new component, on the node from `docs/design.md`, pasted under `Facts`
-  and recorded in `docs/design.md` at step 6.
+  `get_design_context` per new component, on the node from the feature doc or `docs/design.md`,
+  pasted under `Facts` and recorded in the feature doc at step 6.
 - **A large request is cut into stages**, each one PR; build the first, list the rest in the handoff.
 
 ### 2 — implement
@@ -73,7 +76,7 @@ Wait for the review report and the browser report; append each to the log.
 - **A finding names its rule or its failing input** (`review-boundaries.md`); taste is dropped with
   one log line.
 - **A browser measurement is fact; whether it is wrong for this design is this context's call**,
-  against `docs/design.md`.
+  against the feature doc and `docs/design.md`.
 - **A fix outside the brief goes to the User** as a numbered question, not into the change.
 
 ### 5 — fix rounds, at most 2
@@ -86,7 +89,8 @@ round-one findings under `Already known` if it had any. **Never a third round** 
 ### 6 — docs
 
 `/docs-sync` when the change added behavior, a module, a config or a design fact; it applies its
-plan without asking inside this run. A correction from the User about how code is written runs
+plan without asking inside this run. A stage that built a feature always runs it, so the feature
+doc's `Status` reads `built` and matches the code. A correction from the User about how code is written runs
 `/learn`.
 
 ### 7 — final gate and handoff

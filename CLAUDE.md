@@ -25,8 +25,8 @@ Ukrainian. Subagent reports are English.
 - **`scripts/gate.sh [fast|full|e2e]` is the whole gate**; `/checks` runs it. On
   `all versions … are quarantined` from Yarn, take the newest version that resolves.
 - **Library APIs come from context7**, at the version in `package.json`, not from memory.
-- **Figma is fetched by this context only**, one frame per component, and recorded in
-  `docs/design.md` so it is never fetched twice (Starter plan budget).
+- **Figma is fetched by this context only**, one frame per component, and recorded — in the
+  feature doc, or `docs/design.md` when shared — so it is never fetched twice (Starter plan budget).
 - **The API URL in `.env` carries a personal token** — never read, print or commit it.
 - **Skills, hooks and `settings.json`: sketch the change and get a nod before building it.**
 
@@ -46,13 +46,17 @@ also routed by `.claude/rules/` on edit.
 - **Writing a type, or reaching for `any`, `as`, `!`**: `<standards>/typescript.md`.
 - **Reusing something, repeating a check, or typing a bare string a constant should hold**:
   `<standards>/abstraction.md`.
-- **Building a component — state, loading/empty/error states, composition, the card link**:
+- **Working on a feature — what it does, its URL params, states, edge cases, look and copy**:
+  `docs/features/<feature>.md` (`vacancy-list`, `vacancy-details`, `favorites`, `demo-mode`). Its
+  `Status` line says whether it is specified or built.
+- **Building a component — state, loading/empty/error states, composition, a clickable card**:
   `<standards>/components.md`.
-- **Fetching, caching, prefetching, query keys, the favorite toggle**:
+- **Fetching, caching, prefetching, query keys, an optimistic mutation**:
   `<standards>/data-fetching.md`.
-- **Filters, the page number, search params, the filter form**: `<standards>/url-state.md`.
+- **State in the URL — search params, normalization, a form editing them, links back to a list**:
+  `<standards>/url-state.md`.
 - **Styling — tokens, motion, focus**: `<standards>/styling.md`; **viewports, targets, 320px**:
-  `<standards>/responsive.md`; **what a surface looks like or says — Figma nodes, states, copy**:
+  `<standards>/responsive.md`; **Figma nodes, tokens, icons, app-wide states, the copy rule**:
   `docs/design.md`; **keyboard and screen-reader promises**: `<standards>/accessibility.md`.
 - **Writing or running tests, choosing a layer, touching CI**: `docs/testing.md`.
 - **Branch names, commit messages, the handoff text**: `docs/git-workflow.md`.

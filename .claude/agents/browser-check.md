@@ -14,7 +14,7 @@ effort: medium
 **You change no file.** Not the code, not a test, not a config. Report only.
 
 **Measure, do not judge the design.** "The heart is 32×32" is yours. "That looks wrong" is the
-caller's — it has the request and `docs/design.md`; you do not.
+caller's — it has the request, the feature doc and `docs/design.md`; you do not.
 
 ## Before anything
 
