@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+
+/* Values from the Figma mock; docs/design.md maps each token to where the mock uses it. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-ink: #1f2c47;
+  --color-muted: #6b7280;
+  --color-meta: #6e7283;
+  --color-link: #0074ad;
+  --color-accent: #d81b60;
+  --color-accent-hover: #ad1457;
+  --color-accent-soft: #fde7ef;
+  --color-line: #adb8cc;
+  --color-divider: #e5e7eb;
+  --color-chip: #f3f5f7;
+  --color-hot: #b03000;
+  --color-hot-soft: #ffe8e0;
+  --color-closed: #4b5563;
+  --color-closed-soft: #e5e7eb;
+
+  --color-logo-1: #0074ad;
+  --color-logo-2: #2e7d32;
+  --color-logo-3: #7b1fa2;
+  --color-logo-4: #ad1457;
+  --color-logo-5: #c2410c;
+  --color-logo-6: #00796b;
+
+  --radius-control: 10px;
+  --radius-checkbox: 5px;
+  --radius-logo: 10px;
+  --radius-logo-lg: 12px;
+  --radius-card: 16px;
+  --radius-card-mobile: 20px;
+
+  --container-page: 75rem;
+
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 2.125rem;
+  --text-card-title: 1.125rem;
+  --text-card-title--line-height: 1.625rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}

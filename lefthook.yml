@@ -1,0 +1,10 @@
+# The same gate the agents and CI run (scripts/gate.sh), so a commit can never be greener than CI.
+pre-commit:
+  commands:
+    gate:
+      run: scripts/gate.sh full
+
+commit-msg:
+  commands:
+    commitlint:
+      run: yarn commitlint --edit {1}

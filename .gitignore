@@ -1,0 +1,39 @@
+# dependencies
+/node_modules
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# build and test output
+/dist
+/coverage
+/playwright-report/
+/test-results/
+/blob-report/
+*.tsbuildinfo
+/node_modules/.tmp
+
+# env: the personal API URL carries a token
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+*.log
+.vercel
+
+# Claude Code: personal settings stay local; a global gitignore may hide skills, so re-include them
+.claude/settings.local.json
+!.claude/skills/
+
+# Agent scratch space: gate logs, briefs, review snapshots. The folder itself is tracked.
+.scratch/*
+!.scratch/.gitkeep
+
+# Local working material: task brief, API docs and samples, mock, planning notes
+.task/

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the gate diffs against main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - name: Install Chromium for Playwright
+        if: hashFiles('e2e/**/*.spec.ts') != ''
+        run: yarn playwright install --with-deps chromium
+      - run: scripts/gate.sh e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-logs
+          path: |
+            .scratch/checks-*.log
+            playwright-report/
+          if-no-files-found: ignore

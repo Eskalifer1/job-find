@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  // English for code and docs, Ukrainian for UI copy: both dictionaries apply to every file.
+  "language": "en,uk",
+  "import": ["@cspell/dict-uk-ua/cspell-ext.json"],
+  "files": ["**", ".claude/**", ".github/**"],
+  "useGitignore": true,
+  "ignorePaths": [
+    ".git/**",
+    ".yarn/**",
+    "yarn.lock",
+    "public/**",
+    "**/*.svg",
+    ".cspell/**",
+    ".task/**",
+    ".scratch/**"
+  ],
+  // Project vocabulary and technology names live in one reviewable list, not inline comments.
+  "dictionaryDefinitions": [
+    { "name": "project", "path": "./.cspell/project.txt", "addWords": true }
+  ],
+  "dictionaries": ["project"]
+}

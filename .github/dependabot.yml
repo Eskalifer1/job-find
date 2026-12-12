@@ -1,0 +1,33 @@
+# Version updates: one grouped PR a month for minor and patch, a separate PR per major.
+# Security updates are a separate repository setting and ignore this schedule.
+version: 2
+
+updates:
+  - package-ecosystem: npm # covers Yarn 4 via yarn.lock
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    # Yarn quarantines releases from the last few days; waiting it out keeps the PR installable.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm-minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns: ["*"]

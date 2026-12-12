@@ -1,0 +1,74 @@
+#!/bin/sh
+# The whole deterministic gate in one call — agents, the pre-commit hook and CI all run this.
+#
+#   scripts/gate.sh [fast|full|e2e]
+#
+# fast: Biome, tsc, cspell, motion rule, Vitest. full: + vite build. e2e: + Playwright.
+# Every check runs even after one fails, logs go to .scratch/checks-<name>.log, and a red run
+# prints the head of each failed log itself — callers never read the logs back.
+
+level="${1:-full}"
+case "$level" in fast|e2e) ;; *) level=full ;; esac
+root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+cd "$root" || exit 1
+mkdir -p .scratch
+
+# Fingerprint: everything this branch changes against main, committed or not. A repo without
+# commits diffs against the empty tree.
+if git rev-parse --verify -q HEAD >/dev/null; then
+  base=$(git merge-base main HEAD 2>/dev/null || echo HEAD)
+else
+  base=$(git hash-object -t tree /dev/null)
+fi
+now=$( { git diff "$base"; git ls-files --others --exclude-standard | xargs cat 2>/dev/null; } | shasum | cut -d' ' -f1)
+green=$(cat .scratch/gate.green 2>/dev/null)
+case "$green" in
+  "e2e $now") echo "$level gate: green, inputs unchanged since the last green e2e gate"; exit 0 ;;
+  "full $now") [ "$level" = e2e ] || { echo "$level gate: green, inputs unchanged since the last green full gate"; exit 0; } ;;
+  "fast $now") [ "$level" = fast ] && { echo "fast gate: green, inputs unchanged since the last green fast gate"; exit 0; } ;;
+esac
+
+run() {
+  name=$1
+  shift
+  if "$@" > ".scratch/checks-$name.log" 2>&1; then
+    echo "$name: PASS"
+  else
+    echo "$name: FAIL"
+    failed="$failed $name"
+  fi
+}
+
+failed=""
+run check yarn check
+run typecheck yarn typecheck
+run spellcheck yarn spellcheck
+run motion scripts/check-motion.sh
+run test yarn test
+
+if [ -z "$failed" ] && [ "$level" != fast ]; then
+  run build yarn build
+fi
+
+reached="$level"
+if [ -z "$failed" ] && [ "$level" = e2e ]; then
+  if [ -d e2e ] && ls e2e/*.spec.ts >/dev/null 2>&1; then
+    run e2e yarn test:e2e --reporter=line
+  else
+    echo "e2e: SKIP — no specs in e2e/ yet"
+    reached=full
+  fi
+fi
+
+if [ -z "$failed" ]; then
+  echo "$reached $now" > .scratch/gate.green
+  echo "$level gate: green"
+  exit 0
+fi
+
+for c in $failed; do
+  echo
+  echo "=== FAIL: $c — .scratch/checks-$c.log, first 60 lines ==="
+  head -60 ".scratch/checks-$c.log"
+done
+exit 1

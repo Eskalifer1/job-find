@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+
+  "attribution": { "commit": "", "pr": "" },
+  "includeGitInstructions": false,
+  "disableWorkflows": true,
+  "disableRemoteControl": true,
+  "disableClaudeAiConnectors": true,
+  "disableArtifact": true,
+  "syncClaudeAiSkills": false,
+  "skillListingMaxDescChars": 220,
+
+  "_comment_deny": "The first deny block trims the system prompt as well as permissions: every denied bare tool name drops that tool's schema from each request, and each Agent(<type>) line drops a row from the agent listing. Delete a line to bring that tool back.",
+  "_comment_git": "Agents never commit, push or open a PR: the user does all three from the handoff /build prints (docs/git-workflow.md). Bash rules are prefix patterns; `git -C . commit` would slip past, so the rule is also stated in CLAUDE.md.",
+
+  "env": {
+    "MAX_MCP_OUTPUT_TOKENS": "10000"
+  },
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gate-written-file.sh",
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^implementer$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/implementer-stop.sh",
+            "timeout": 360
+          }
+        ]
+      }
+    ]
+  },
+
+  "permissions": {
+    "allow": [
+      "Bash(scripts/gate.sh *)",
+      "Bash(.claude/bin/standards.sh *)",
+      "Bash(.claude/bin/review-context.sh *)",
+      "Bash(yarn check*)",
+      "Bash(yarn typecheck)",
+      "Bash(yarn spellcheck*)",
+      "Bash(yarn test*)",
+      "Bash(yarn vitest *)",
+      "Bash(yarn build)",
+      "Bash(yarn dev*)",
+      "Bash(yarn preview*)",
+      "Bash(git diff *)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git add -N *)",
+      "Bash(git switch -c *)",
+      "Bash(git branch --show-current)",
+      "Bash(git merge-base *)",
+      "mcp__context7"
+    ],
+    "ask": ["Bash(yarn add *)", "Bash(yarn remove *)", "mcp__plugin_figma_figma"],
+    "deny": [
+      "ReportFindings",
+      "ListAgents",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "ScheduleWakeup",
+      "PushNotification",
+      "RemoteTrigger",
+      "DesignSync",
+      "EnterWorktree",
+      "ExitWorktree",
+      "NotebookEdit",
+      "ListMcpResourcesTool",
+      "ReadMcpResourceTool",
+      "ReadMcpResourceDirTool",
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "mcp__ide",
+      "mcp__claude_ai_Google_Drive",
+      "mcp__claude_ai_Claude_Docs",
+      "mcp__claude-artifacts",
+      "Agent(Plan)",
+      "Agent(statusline-setup)",
+
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(gh pr *)",
+      "Bash(gh repo *)",
+      "Bash(vercel *)",
+      "Bash(sudo *)",
+      "Bash(npm publish *)",
+      "Bash(yarn npm publish *)",
+
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.pem)"
+    ]
+  }
+}
