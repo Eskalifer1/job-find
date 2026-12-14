@@ -21,6 +21,23 @@ const COPY = {
     errorMessage: 'Не вдалося завантажити вакансії. Перевірте з’єднання і спробуйте ще раз.',
     retry: 'Спробувати ще раз',
   },
+  filters: {
+    /** The form's landmark name. */
+    formLabel: 'Пошук вакансій',
+    /** The mock draws no labels; these are the fields' hidden names, and the first and last are also placeholders. */
+    searchLabel: 'Посада або компанія',
+    cityLabel: 'Місто',
+    allCities: 'Усі міста',
+    /** The city option shown while the URL's city is not in the cities list yet (or it failed to load). */
+    selectedCity: 'Обране місто',
+    /** The line under the form when the cities request failed; its retry button reads `COPY.list.retry`. */
+    citiesError: 'Не вдалося завантажити міста.',
+    salaryLabel: 'Зарплата від',
+    remote: 'Віддалено',
+    submit: 'Знайти',
+    /** The accessible name of the search field's clear (×) button. */
+    clearSearch: 'Очистити пошук',
+  },
   notFound: {
     title: 'Сторінку не знайдено',
   },

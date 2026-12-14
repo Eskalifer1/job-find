@@ -89,9 +89,15 @@ describe('TagList', () => {
     expect(first).toHaveClass(
       'first:truncate',
       'first:max-w-full',
-      'group-data-overflow:first:max-w-[calc(100%-52px)]',
+      'group-data-overflow:first:max-w-[calc(100%-var(--chip-width))]',
       'shrink-0',
       'whitespace-nowrap',
     );
+  });
+
+  it('publishes the width it reserves for the "+N" chip, which the first tag leaves free', () => {
+    render(<TagList tags={['React', 'Redux']} />);
+
+    expect(screen.getByRole('list', { name: 'Теги' })).toHaveClass('[--chip-width:52px]');
   });
 });

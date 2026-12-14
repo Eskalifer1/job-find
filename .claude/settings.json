@@ -4,7 +4,6 @@
   "attribution": { "commit": "", "pr": "" },
   "includeGitInstructions": false,
   "disableWorkflows": true,
-  "disableRemoteControl": true,
   "disableClaudeAiConnectors": true,
   "enableArtifact": false,
   "skillListingMaxDescChars": 220,
@@ -104,7 +103,11 @@
       "Bash(yarn npm publish *)",
 
       "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./.env.development)",
+      "Read(./.env.production)",
+      "Read(./.env.test)",
       "Read(**/*.pem)"
     ]
   }

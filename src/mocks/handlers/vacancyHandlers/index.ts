@@ -80,7 +80,7 @@ const vacancyHandlers = [
     return HttpResponse.json(body);
   }),
   http.get(buildApiUrl('/vacancies/:id').href, ({ params }) => {
-    const id = readNonNegativeInt(params['id']);
+    const id = readNonNegativeInt(params.id);
     const vacancy = currentVacancies().find((candidate) => candidate.id === id);
 
     return vacancy

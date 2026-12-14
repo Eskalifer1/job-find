@@ -78,3 +78,9 @@ component-local code that has not been inlined yet.
 its edges are, who owns it. The interface is the contract a caller reads instead of the
 implementation; a field left bare is the one they will use wrongly. `documentation.md` holds the
 rest of the JSDoc rule.
+
+## Build less
+
+**A solved problem takes an established library, not a hand-rolled layer.** URL state, forms,
+dates, virtualization — look in the ecosystem (context7) before writing machinery of our own; a new
+dependency is weighed against the code it removes, and the PR names the choice.

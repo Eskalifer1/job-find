@@ -162,31 +162,35 @@ describe('VacancyCard', () => {
     expect(screen.getByText('5 хвилин тому')).toHaveClass('relative', 'z-10');
   });
 
-  it('reads title, badges, then company in the DOM, as they sit on desktop', () => {
-    renderCard({ isHot: true });
-
-    const title = screen.getByRole('heading', { level: 2 });
-    const badge = screen.getByText('Гаряча');
-    const company = screen.getByText('Техносфера');
-
-    expect(title.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(badge.compareDocumentPosition(company) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('places its parts by grid position, not by `order`, so the DOM stays the reading order', () => {
+  it('reorders only from md:, so a phone reads the DOM order it draws', () => {
     const { container } = renderCard({ isHot: true });
 
-    const reordered = Array.from(container.querySelectorAll('*')).filter((element) =>
-      Array.from(element.classList).some((name) => /(^|:)-?order-/.test(name)),
+    const reordered = Array.from(container.querySelectorAll('*')).flatMap((element) =>
+      Array.from(element.classList).filter((name) => /(^|:)-?order-/.test(name)),
     );
 
-    expect(reordered).toEqual([]);
+    expect(reordered.length).toBeGreaterThan(0);
+    for (const name of reordered) {
+      expect(name).toMatch(/^md:/);
+    }
   });
 
   it('shrinks the date to its text, so a tap beside it still reaches the link', () => {
     renderCard();
 
     expect(screen.getByText('5 хвилин тому')).toHaveClass('justify-self-start');
+  });
+
+  it('reads the title, the company, then the badges, as the phone draws them', () => {
+    renderCard({ isHot: true, isClosed: true });
+
+    const title = screen.getByRole('heading', { level: 2 });
+    const company = screen.getByText('Техносфера');
+    const [hot, closed] = [screen.getByText('Гаряча'), screen.getByText('Вакансію закрито')];
+
+    expect(title.compareDocumentPosition(company) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(company.compareDocumentPosition(hot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(company.compareDocumentPosition(closed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('does not retry a failed prefetch', async () => {

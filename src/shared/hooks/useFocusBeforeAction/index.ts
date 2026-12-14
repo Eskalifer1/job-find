@@ -6,10 +6,12 @@ interface UseFocusBeforeActionResult<TElement extends HTMLElement> {
   targetRef: RefObject<TElement | null>;
   /** Moves focus to the target, then runs the action. Safe to pass as an event handler. */
   runAction: () => void;
+  /** Moves focus to the target and does nothing else: for a link that unmounts its own list. */
+  focusTarget: () => void;
 }
 
 /**
- * For an action whose own control unmounts as it runs (a retry button): focus moves to a region
+ * For an action whose own control unmounts as it runs (a retry button, a reset link): focus moves to a region
  * that survives, instead of dropping to the document body (WCAG 2.4.3).
  */
 function useFocusBeforeAction<TElement extends HTMLElement>(
@@ -17,12 +19,16 @@ function useFocusBeforeAction<TElement extends HTMLElement>(
 ): UseFocusBeforeActionResult<TElement> {
   const targetRef = useRef<TElement>(null);
 
-  const runAction = (): void => {
+  const focusTarget = (): void => {
     targetRef.current?.focus();
+  };
+
+  const runAction = (): void => {
+    focusTarget();
     action();
   };
 
-  return { targetRef, runAction };
+  return { targetRef, runAction, focusTarget };
 }
 
 export { useFocusBeforeAction };

@@ -8,7 +8,7 @@
     "node": "26.x"
   },
   "scripts": {
-    "postinstall": "lefthook install || true",
+    "postinstall": "[ -n \"$CI\" ] || lefthook install",
     "dev": "vite",
     "dev:demo": "VITE_API_BASE_URL= vite",
     "build": "vite build",
@@ -26,6 +26,7 @@
     "@fontsource-variable/inter": "^5.3.1",
     "@tanstack/react-query": "^5.108.7",
     "clsx": "^2.1.1",
+    "nuqs": "^2.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.4",

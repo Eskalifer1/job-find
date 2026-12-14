@@ -7,7 +7,9 @@ import { HiddenTagsChip } from './HiddenTagsChip';
 import { TagChip } from './TagChip';
 
 // What the "+N" chip takes at the end of the line: its padding and text, and the gap before it.
-// `TagChip` reserves the same 52px for the first tag.
+// The row publishes it as `--chip-width`, which `TagChip` leaves free in the first tag. Inline
+// `style` is banned and a class cannot read this constant, so the class below spells it too:
+// the two stay equal.
 const CHIP_WIDTH_PX = 52;
 
 /** A tag with a React key that stays unique when the API repeats it. */
@@ -49,7 +51,7 @@ function TagList({ tags }: TagListProps) {
       ref={listRef}
       aria-label={COPY.card.tags}
       data-overflow={hiddenTags.length ? '' : undefined}
-      className="group flex min-w-0 gap-2 overflow-hidden"
+      className="group flex min-w-0 gap-2 overflow-hidden [--chip-width:52px]"
     >
       {visibleTags.map(({ key, tag }) => (
         <TagChip key={key}>{tag}</TagChip>

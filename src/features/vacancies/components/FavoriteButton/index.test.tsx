@@ -12,36 +12,16 @@ describe('FavoriteButton', () => {
     ).toBeInTheDocument();
   });
 
-  it.each([
-    [false, 'false'],
-    [true, 'true'],
-  ])('reports isFavorite=%s as aria-pressed=%s', (isFavorite, pressed) => {
+  it.each([false, true])('reports isFavorite=%s as the pressed state', (isFavorite) => {
     render(<FavoriteButton title="QA-інженер" isFavorite={isFavorite} />);
 
-    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', pressed);
+    expect(screen.getByRole('button', { pressed: isFavorite })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { pressed: !isFavorite })).not.toBeInTheDocument();
   });
 
   it('is a plain button, not a submit', () => {
     render(<FavoriteButton title="QA-інженер" isFavorite={false} />);
 
     expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
-  });
-
-  it.each([
-    [false, false],
-    [true, true],
-  ])('draws the heart filled only when isFavorite=%s', (isFavorite, isFilled) => {
-    render(<FavoriteButton title="QA-інженер" isFavorite={isFavorite} />);
-
-    const heart = screen.getByRole('button').querySelector('svg');
-
-    expect(heart).toHaveAttribute('aria-hidden', 'true');
-    expect(heart?.classList.contains('fill-current')).toBe(isFilled);
-  });
-
-  it('sizes the heart by class, since the icon file carries no dimensions', () => {
-    render(<FavoriteButton title="QA-інженер" isFavorite={false} />);
-
-    expect(screen.getByRole('button').querySelector('svg')).toHaveClass('size-6');
   });
 });

@@ -9,13 +9,16 @@ interface RetryRegionProps {
 }
 
 function RetryRegion({ action }: RetryRegionProps) {
-  const { targetRef, runAction } = useFocusBeforeAction<HTMLDivElement>(action);
+  const { targetRef, runAction, focusTarget } = useFocusBeforeAction<HTMLDivElement>(action);
 
   return (
     <div>
       <div ref={targetRef} tabIndex={-1} data-testid="target" />
       <button type="button" onClick={runAction}>
         Retry
+      </button>
+      <button type="button" onClick={focusTarget}>
+        Only focus
       </button>
     </div>
   );
@@ -41,6 +44,16 @@ describe('useFocusBeforeAction', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Retry' }));
 
     expect(action).toHaveBeenCalledOnce();
+  });
+
+  it('moves focus alone, without the action', async () => {
+    const action = vi.fn();
+    render(<RetryRegion action={action} />);
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Only focus' }));
+
+    expect(screen.getByTestId('target')).toHaveFocus();
+    expect(action).not.toHaveBeenCalled();
   });
 
   it('still runs the action when the target is not mounted', async () => {

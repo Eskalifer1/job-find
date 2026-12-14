@@ -10,14 +10,14 @@ interface TagChipProps {
 /**
  * One pill of the tag row. It keeps its width, except the row's first pill: it ends in an ellipsis
  * rather than outgrow the row, and leaves room for the "+N" pill while the row marks `data-overflow`.
- * The 52px is `CHIP_WIDTH_PX` of the row.
+ * The row sets `--chip-width` from its `CHIP_WIDTH_PX`.
  */
 function TagChip({ children }: TagChipProps) {
   return (
     <li
       className={cn(
         'shrink-0 whitespace-nowrap rounded-full bg-chip px-2 py-1 text-card-body text-ink',
-        'first:max-w-full first:truncate group-data-overflow:first:max-w-[calc(100%-52px)]',
+        'first:max-w-full first:truncate group-data-overflow:first:max-w-[calc(100%-var(--chip-width))]',
       )}
     >
       {children}

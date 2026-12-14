@@ -47,6 +47,9 @@ function parseEnv(raw: { VITE_API_BASE_URL?: string | undefined }): Env {
   return { isDemoMode: false, apiBaseUrl };
 }
 
+// A token in a client-side `VITE_` variable is acceptable here: the task issues a personal sandbox
+// URL the deployed build must call directly, and it only scopes this candidate's saved favorites.
+// A production API would sit behind a server proxy holding its own credentials.
 /** The env, parsed once when the module first loads. */
 const ENV: Env = parseEnv(import.meta.env);
 

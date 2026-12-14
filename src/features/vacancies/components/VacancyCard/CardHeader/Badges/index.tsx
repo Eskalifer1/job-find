@@ -19,7 +19,7 @@ function Badges({ isHot, isClosed }: BadgesProps) {
   }
 
   return (
-    <div className="col-span-full row-start-3 mt-3 flex flex-wrap items-center gap-2.5 md:mt-0">
+    <div className="col-span-full row-start-3 mt-3 flex flex-wrap items-center gap-2.5 md:order-1 md:mt-0">
       {isHot ? <Badge {...VACANCY_BADGES.isHot} /> : null}
       {isClosed ? <Badge {...VACANCY_BADGES.isClosed} /> : null}
     </div>

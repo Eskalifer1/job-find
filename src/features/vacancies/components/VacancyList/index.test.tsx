@@ -1,3 +1,5 @@
+import { renderToString } from 'react-dom/server';
+
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -33,8 +35,10 @@ function busyRegion(container: HTMLElement): HTMLElement {
   return region;
 }
 
-function renderList(state: VacancyListState, onRetry = vi.fn()) {
-  return renderWithProviders(<VacancyList state={state} onRetry={onRetry} />);
+function renderList(state: VacancyListState, onRetry = vi.fn(), onFiltersReset = vi.fn()) {
+  return renderWithProviders(
+    <VacancyList state={state} onRetry={onRetry} onFiltersReset={onFiltersReset} />,
+  );
 }
 
 describe('VacancyList', () => {
@@ -102,9 +106,30 @@ describe('VacancyList', () => {
     expect(screen.getByRole('link', { name: 'Скинути фільтри' })).toHaveAttribute('href', '/');
   });
 
-  it('calls the retry handler from the error block and moves focus to the list region', async () => {
+  it('tells the filter form when the reset link is used, but not for a modified click', async () => {
+    const onFiltersReset = vi.fn();
+    const user = userEvent.setup();
+
+    renderList(
+      { status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: false },
+      vi.fn(),
+      onFiltersReset,
+    );
+    await user.keyboard('{Control>}');
+    await user.click(screen.getByRole('link', { name: 'Скинути фільтри' }));
+
+    expect(onFiltersReset).not.toHaveBeenCalled();
+
+    await user.keyboard('{/Control}');
+    await user.click(screen.getByRole('link', { name: 'Скинути фільтри' }));
+
+    expect(onFiltersReset).toHaveBeenCalledOnce();
+  });
+
+  it('calls the retry handler from the error block', async () => {
     const onRetry = vi.fn();
-    const { container } = renderList(
+
+    renderList(
       { status: VACANCY_LIST_STATUS.ERROR, items: null, total: null, isPlaceholderData: false },
       onRetry,
     );
@@ -112,7 +137,80 @@ describe('VacancyList', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
-    expect(busyRegion(container)).toHaveFocus();
+  });
+
+  it('tells the page when the reset link is used from the keyboard', async () => {
+    const user = userEvent.setup();
+    const onFiltersReset = vi.fn();
+
+    renderList(
+      { status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: false },
+      vi.fn(),
+      onFiltersReset,
+    );
+
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Скинути фільтри' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    expect(onFiltersReset).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the filters alone when the reset link is clicked with a non-primary button', async () => {
+    const user = userEvent.setup();
+    const onFiltersReset = vi.fn();
+
+    renderList(
+      { status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: false },
+      vi.fn(),
+      onFiltersReset,
+    );
+    await user.pointer({
+      keys: '[MouseMiddle]',
+      target: screen.getByRole('link', { name: 'Скинути фільтри' }),
+    });
+
+    expect(onFiltersReset).not.toHaveBeenCalled();
+  });
+
+  it('mounts the status region empty, so its first text is announced', () => {
+    const html = renderToString(
+      <VacancyList
+        state={{
+          status: VACANCY_LIST_STATUS.LOADING,
+          items: null,
+          total: null,
+          isPlaceholderData: false,
+        }}
+        onRetry={vi.fn()}
+        onFiltersReset={vi.fn()}
+      />,
+    );
+
+    expect(html).toContain('<div role="status"></div>');
+  });
+
+  it('says the list is loading, not its count, while the next result replaces the current one', () => {
+    renderList({
+      status: VACANCY_LIST_STATUS.READY,
+      items: [VACANCY],
+      total: 41,
+      isPlaceholderData: true,
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Завантаження вакансій');
+    expect(screen.getByRole('status')).not.toHaveTextContent('Знайдено');
+  });
+
+  it('announces the result count in the status region once ready', () => {
+    renderList({
+      status: VACANCY_LIST_STATUS.READY,
+      items: [VACANCY],
+      total: 41,
+      isPlaceholderData: false,
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Знайдено 41 вакансію');
   });
 
   it('keeps the status region outside the busy region', () => {

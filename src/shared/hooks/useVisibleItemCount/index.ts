@@ -47,7 +47,7 @@ function useVisibleItemCount(
   useLayoutEffect(() => {
     const list = listRef.current;
 
-    if (list == null || items.length === 0 || isMeasured) {
+    if (!list || items.length === 0 || isMeasured) {
       return;
     }
     setFit({ items, count: measureCount(list, items.length, chipWidth) });
@@ -57,7 +57,7 @@ function useVisibleItemCount(
     const list = listRef.current;
 
     // jsdom has no ResizeObserver; there nothing is ever resized.
-    if (list == null || !isMeasured || typeof ResizeObserver === 'undefined') {
+    if (!list || !isMeasured || typeof ResizeObserver === 'undefined') {
       return;
     }
 

@@ -1,4 +1,5 @@
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
+import { KYIV_TIME_ZONE } from '@/shared/constants/timeZone';
 
 import { CITY_FIXTURES } from '../cities';
 
@@ -91,6 +92,48 @@ function describeVacancy(title: string, company: string): string {
   ].join('\n');
 }
 
+const KYIV_WALL_CLOCK = new Intl.DateTimeFormat('en-CA', {
+  timeZone: KYIV_TIME_ZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+});
+
+/** The Kyiv wall clock at `instant`, read as if it were UTC, so two such values subtract. */
+function kyivWallClockAsUtc(instant: Date): number {
+  const parts = KYIV_WALL_CLOCK.formatToParts(instant);
+  const read = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find((part) => part.type === type)?.value);
+
+  return Date.UTC(
+    read('year'),
+    read('month') - 1,
+    read('day'),
+    read('hour'),
+    read('minute'),
+    read('second'),
+  );
+}
+
+/** Noon on the Kyiv calendar day before the one `now` falls in, whatever zone the machine is in. */
+function yesterdayNoonInKyiv(now: Date): Date {
+  const kyivNow = new Date(kyivWallClockAsUtc(now));
+  const noonAsUtc = Date.UTC(
+    kyivNow.getUTCFullYear(),
+    kyivNow.getUTCMonth(),
+    kyivNow.getUTCDate() - 1,
+    12,
+  );
+  // Noon is hours from a clock change, so the offset at the guess is the offset at noon.
+  const offset = kyivWallClockAsUtc(new Date(noonAsUtc)) - noonAsUtc;
+
+  return new Date(noonAsUtc - offset);
+}
+
 function minutesSince(now: Date, then: Date): number {
   return Math.round((now.getTime() - then.getTime()) / MS_PER_MINUTE);
 }
@@ -98,16 +141,14 @@ function minutesSince(now: Date, then: Date): number {
 /**
  * The vacancies the mock API serves, 35 of them across four pages. Dates are relative to `now`
  * (minutes, hours, yesterday, days, over a week, last year), so the list reads the same any day.
+ * "Yesterday" is a day of the Europe/Kyiv calendar, so it reads the same on any machine's zone.
  * Ids run 1..35 and are stable.
  */
 function createVacancyFixtures(now: Date): Vacancy[] {
-  const yesterdayNoon = new Date(now);
-  yesterdayNoon.setDate(yesterdayNoon.getDate() - 1);
-  yesterdayNoon.setHours(12, 0, 0, 0);
-  const yesterday = minutesSince(now, yesterdayNoon);
+  const yesterday = minutesSince(now, yesterdayNoonInKyiv(now));
 
   const sameDayLastYear = new Date(now);
-  sameDayLastYear.setFullYear(sameDayLastYear.getFullYear() - 1);
+  sameDayLastYear.setUTCFullYear(sameDayLastYear.getUTCFullYear() - 1);
   const lastYear = minutesSince(now, sameDayLastYear);
 
   const specs: VacancySpec[] = [

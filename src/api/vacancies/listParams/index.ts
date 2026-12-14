@@ -6,6 +6,11 @@ import { FLAG_TRUE } from '@/api/client/toSearchParams';
 const FIRST_PAGE = 1;
 const DIGITS_ONLY = /^\d+$/;
 
+/** The most digits a salary filter holds; the filter form's field and the schema both stop here. */
+const SALARY_FROM_MAX_DIGITS = 7;
+// 9 999 999: far past any real salary, and the largest number the field can show.
+const SALARY_FROM_MAX = 10 ** SALARY_FROM_MAX_DIGITS - 1;
+
 // Digits only, so `1e1`, `0x2`, ` 2` and `2.0` are not numbers; `z.int()` rejects unsafe values.
 const wholeNumber = z.union([
   z.int(),
@@ -41,28 +46,33 @@ function withoutUndefinedFields<TFields extends Record<string, unknown>>(
 }
 
 /**
+ * One schema per field of {@link vacancyListParamsSchema}, for a reader that parses a key on its
+ * own (the URL's parsers). Each takes the URL's text or the typed value and returns the
+ * canonical one, or `undefined` for an invalid or default value; none throws.
+ */
+const vacancyFieldSchemas = {
+  q: droppedWhenInvalid(z.string().trim().min(1)),
+  city: droppedWhenInvalid(wholeNumber.pipe(z.int().positive())),
+  salaryFrom: droppedWhenInvalid(wholeNumber.pipe(z.int().min(0).max(SALARY_FROM_MAX))),
+  remote: droppedWhenInvalid(
+    z
+      .union([z.boolean(), z.string()])
+      .pipe(z.literal([true, FLAG_TRUE]))
+      .transform((): true => true),
+  ),
+  page: droppedWhenInvalid(wholeNumber.pipe(z.int().min(FIRST_PAGE + 1))),
+};
+
+/**
  * The filters and page of `GET /vacancies`, as code passes them (`{ page: 2, remote: true }`) or
  * as `Object.fromEntries(searchParams)` yields them (`{ page: '2', remote: '1' }`). Parsing gives
- * the canonical form: trimmed `q`, positive-integer `city`, non-negative `salaryFrom` (`0` is a
+ * the canonical form: trimmed `q`, positive-integer `city`, `salaryFrom` from 0 to 9 999 999 (`0` is a
  * real filter that drops vacancies without a salary), `remote` only when on (`true` or `'1'`;
  * `false`, `'0'` and `'true'` are dropped), `page` only past 1.
  * An invalid or default value is absent from the result, not an error, and unknown keys are
  * stripped, so two inputs asking for the same list parse to equal objects.
  */
-const vacancyListParamsSchema = z
-  .object({
-    q: droppedWhenInvalid(z.string().trim().min(1)),
-    city: droppedWhenInvalid(wholeNumber.pipe(z.int().positive())),
-    salaryFrom: droppedWhenInvalid(wholeNumber.pipe(z.int().nonnegative())),
-    remote: droppedWhenInvalid(
-      z
-        .union([z.boolean(), z.string()])
-        .pipe(z.literal([true, FLAG_TRUE]))
-        .transform((): true => true),
-    ),
-    page: droppedWhenInvalid(wholeNumber.pipe(z.int().min(FIRST_PAGE + 1))),
-  })
-  .transform(withoutUndefinedFields);
+const vacancyListParamsSchema = z.object(vacancyFieldSchemas).transform(withoutUndefinedFields);
 
 /** What a caller passes: every field optional, numbers and flags typed or as URL strings. */
 type VacancyListInput = z.input<typeof vacancyListParamsSchema>;
@@ -70,4 +80,4 @@ type VacancyListInput = z.input<typeof vacancyListParamsSchema>;
 type VacancyListParams = z.output<typeof vacancyListParamsSchema>;
 
 export type { VacancyListInput, VacancyListParams };
-export { FIRST_PAGE, vacancyListParamsSchema };
+export { FIRST_PAGE, SALARY_FROM_MAX_DIGITS, vacancyFieldSchemas, vacancyListParamsSchema };

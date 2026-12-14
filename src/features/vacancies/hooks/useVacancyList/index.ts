@@ -12,13 +12,26 @@ interface UseVacancyListResult {
   retry: () => void;
 }
 
+/** What the list hook may be told besides the params. */
+interface UseVacancyListOptions {
+  /** `false` holds the request, so the list stays in its first-load state; default `true`. */
+  enabled?: boolean;
+}
+
 /**
  * Reads one page of `GET /vacancies` for `params`; with none, the unfiltered first page. The
  * previous result stays as placeholder data while new params load, so the list dims instead of
  * flashing a skeleton.
  */
-function useVacancyList(params: VacancyListInput = {}): UseVacancyListResult {
-  const query = useQuery({ ...vacancyQueries.list(params), placeholderData: keepPreviousData });
+function useVacancyList(
+  params: VacancyListInput = {},
+  { enabled = true }: UseVacancyListOptions = {},
+): UseVacancyListResult {
+  const query = useQuery({
+    ...vacancyQueries.list(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 
   return {
     state: toVacancyListState(query),
