@@ -139,6 +139,13 @@ describe('VacancyList', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
+  it('says it is loading while the next result replaces an empty one', () => {
+    renderList({ status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: true });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Завантаження');
+    expect(screen.queryByText('Нічого не знайдено')).not.toBeInTheDocument();
+  });
+
   it('tells the page when the reset link is used from the keyboard', async () => {
     const user = userEvent.setup();
     const onFiltersReset = vi.fn();

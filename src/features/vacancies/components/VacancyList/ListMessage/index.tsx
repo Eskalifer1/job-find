@@ -30,7 +30,12 @@ function ListMessage({ state, onRetry, onResetClick }: ListMessageProps) {
         </p>
       );
     case VACANCY_LIST_STATUS.EMPTY:
-      return <EmptyMessage onResetClick={onResetClick} />;
+      // While the next result loads over the empty one, say so: the block then reappears as a change a screen reader announces.
+      return state.isPlaceholderData ? (
+        <p className="sr-only">{COPY.list.loading}</p>
+      ) : (
+        <EmptyMessage onResetClick={onResetClick} />
+      );
     case VACANCY_LIST_STATUS.ERROR:
       return <ErrorMessage onRetry={onRetry} />;
     default:

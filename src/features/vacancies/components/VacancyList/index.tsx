@@ -10,7 +10,7 @@ interface VacancyListProps {
   state: VacancyListState;
   /** Runs on the error block's retry button; the page moves focus, since the button unmounts as the list changes. */
   onRetry: () => void;
-  /** Runs on a plain click of the empty block's reset link, before it navigates; the page moves focus to the filters. */
+  /** Runs on a plain click of the empty block's reset link, before it navigates; the page moves focus to the heading. */
   onFiltersReset: () => void;
 }
 

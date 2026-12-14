@@ -29,20 +29,25 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 
 - **Search applies as the User types**: the field shows each key at once, the URL follows 300 ms
   after the last one. `type="search"`; a × on the right while it holds text clears it and keeps
-  focus in it.
-- **City and remote apply on change.**
+  focus in it. Spaces alone are no search: the field drops them and the URL is not written; a
+  `q` of spaces in a link shows as an empty field.
+- **City and remote apply on change**, together with a search still waiting on its 300 ms — one
+  history entry.
 - **Salary applies on "Знайти" or Enter only.** "Знайти" also writes a search still waiting on its
   300 ms.
-- **"Скинути фільтри"** sits after "Знайти" while the URL holds a valid filter; it links to `/`,
-  empties the salary field and puts focus in the search.
+- **A change that means the list the URL already holds writes nothing** — "Усі міста" over an
+  unknown city, a no-op "Знайти", a trailing space — and an invalid `page` stays as spelled.
+- **"Скинути фільтри"** sits at the right of the list title while the URL holds a valid filter; it
+  links to `/`, empties the salary field and puts focus on the title.
 - **City**: a styled native `<select>`, first option "all cities", the rest from `GET /cities`.
   While the cities are loading or failed, a city from the URL shows as "Обране місто", so the
-  active filter is visible and clearable.
-- **Salary**: `type="text"` + `inputMode="numeric"`, digits only, at most 7, no grouping.
+  active filter is visible and clearable. When the cities fail, a line under the form says
+  "Не вдалося завантажити міста." with "Спробувати ще раз"; focus returns to the select.
+- **Salary**: `type="text"` + `inputMode="numeric"`, digits only, no leading zeros (a lone `0`
+  stays), at most 7, no grouping; an edit that would make 8 digits is rejected whole and the caret
+  stays put.
 - **Remote**: a styled native checkbox.
-- **Layout**: stacked below `sm:`, a 2×2 grid from `sm:` to `lg:` with the actions on their own
-  row, one row from `lg:`; with "Скинути фільтри" shown the actions wrap below the fields until
-  the row fits (1280).
+- **Layout**: stacked below `sm:`, a 2×2 grid from `sm:` to `lg:`, one row from `lg:`.
 - **Look** (`91:294`, `91:317`): fields 44 tall, radius 10, 1px `--color-line`, px 12, 16/24;
   search flex-1, city and salary 200 wide from `lg:`; checkbox 20×20 radius 5, checked = accent
   fill with a white check, its label row 44 tall; gap 16, actions gap 15; full-width button below
@@ -56,8 +61,9 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 - **First load**: skeleton cards.
 - **A later change** keeps the previous page on screen, dimmed to 70%, `aria-busy`, hearts
   disabled until the new page lands; after a page change the view scrolls to the top of the list.
-- **Empty**: "Нічого не знайдено", a hint, and "Скинути фільтри" — the same reset as the form's.
-- **Error**: a message and "Спробувати ще раз".
+- **Empty**: "Нічого не знайдено", a hint, and "Скинути фільтри" — the same reset as the title's.
+  While the next result loads over it, only the status text "Завантаження вакансій" stays.
+- **Error**: a message and "Спробувати ще раз"; focus moves to the title, since the button unmounts.
 - **Prefetch**: hovering or focusing a card prefetches its details; the next page is prefetched.
 
 ## Card

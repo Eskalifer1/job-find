@@ -72,7 +72,7 @@ function FilterForm({ filters, resetNonce = 0, cities, onCitiesRetry }: FilterFo
         <FilterActions
           remote={filters.remote}
           onRemoteChange={filters.changeRemote}
-          className="sm:col-span-2 lg:shrink-0"
+          className="lg:shrink-0"
         />
       </form>
       <CitiesFailure onRetry={onCitiesRetry ? retryCities : undefined} />

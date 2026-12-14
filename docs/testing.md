@@ -13,7 +13,7 @@ runs them is `scripts/gate.sh`; CI is `.github/workflows/ci.yml`.
 
 **Test behavior through what the User perceives**: `getByRole` with the accessible name first,
 `getByLabelText` for fields, `getByText` for copy. `getByTestId` only when no role or text exists.
-`userEvent`, never `fireEvent`.
+`userEvent`, never `fireEvent` — except an event no User can cause, such as an `<img>` `error`.
 
 **HTTP is mocked at the network, never at the module.** Integration tests use the MSW handlers
 from `src/mocks/` and override one per test with `server.use(...)` for an error or an edge case.

@@ -13,9 +13,11 @@ them are `data-fetching.md`.
   (nuqs writes with `shallow: false`), so a debounced write reaches the request once, when it lands.
 
 **One Zod schema per param set decides what the text means** — trim, domain, default-to-absent —
-field by field, each with its own `.catch`, so one bad value drops only itself. Both hooks, the
-query key and the request go through it; one generic serializer writes params back to a query
-string.
+field by field, each with its own `.catch`, so one bad value drops only itself. The nuqs parsers
+are built from those field schemas (`createParser`), the request's hook reads through a nuqs
+`createLoader`, and the query key and the request go through the schema; one generic serializer
+writes params back to a query string. A key a no-op write must put back as spelled (`page`) stays
+raw text in nuqs and is parsed for the request only.
 
 **An invalid value is ignored, and the URL is left as it is.** It is absent from the request and
 shows as empty in its field. A well-formed value the data cannot satisfy (a page past the last) is
@@ -25,12 +27,14 @@ reference list) runs once that data is in, through one predicate both readers sh
 **Empty and default values never reach the URL** — no `q=`, no `page=1`, no `remote=false`.
 
 **A User change pushes a history entry; a change that means the same list writes none.** Compare
-parsed values, never raw text. Text typed into a live field is debounced (nuqs `limitUrlUpdates`),
-so a burst is one entry. When the state paginates, every filter write drops the page.
+parsed values, never raw text; a same-list write only cancels what is pending and leaves every
+other key as spelled. Text typed into a live field is debounced (nuqs `limitUrlUpdates`), so a
+burst is one entry, and another filter written meanwhile carries the pending text in the same
+entry. When the state paginates, every filter write drops the page.
 
-**A field applied only on submit keeps local state**, seeded from its URL key and re-seeded only
-when that key's value changes, so writes of other keys leave its unapplied text alone. A reset
-empties it explicitly.
+**A field applied only on submit keeps local state**, seeded from its URL key and re-seeded during
+render (not in an effect, not by a `key` remount, so focus stays) only when that key's value
+changes or a reset counter bumps; writes of other keys leave its unapplied text alone.
 
 **Navigation is links** — pagination, a reset, a filter shortcut are `<Link>` with the other params
 kept, so they open in a new tab and need no JavaScript to be a valid target.

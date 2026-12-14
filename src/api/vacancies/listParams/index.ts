@@ -21,7 +21,7 @@ const wholeNumber = z.union([
     .pipe(z.int()),
 ]);
 
-// An invalid value becomes `undefined`; `withoutUndefinedFields` then removes the key.
+// An invalid value becomes `undefined`; `withoutAbsentFields` then removes the key.
 const droppedWhenInvalid = <TSchema extends z.ZodType>(schema: TSchema) =>
   schema.optional().catch(undefined);
 
@@ -29,7 +29,7 @@ const droppedWhenInvalid = <TSchema extends z.ZodType>(schema: TSchema) =>
 type WithoutAbsent<TFields> = { [TKey in keyof TFields]?: NonNullable<TFields[TKey]> };
 
 // `exactOptionalPropertyTypes` rejects `{ q: undefined }` for an optional `q`, so the key goes.
-function withoutUndefinedFields<TFields extends Record<string, unknown>>(
+function withoutAbsentFields<TFields extends Record<string, unknown>>(
   fields: TFields,
 ): WithoutAbsent<TFields> {
   const kept: WithoutAbsent<TFields> = {};
@@ -72,7 +72,7 @@ const vacancyFieldSchemas = {
  * An invalid or default value is absent from the result, not an error, and unknown keys are
  * stripped, so two inputs asking for the same list parse to equal objects.
  */
-const vacancyListParamsSchema = z.object(vacancyFieldSchemas).transform(withoutUndefinedFields);
+const vacancyListParamsSchema = z.object(vacancyFieldSchemas).transform(withoutAbsentFields);
 
 /** What a caller passes: every field optional, numbers and flags typed or as URL strings. */
 type VacancyListInput = z.input<typeof vacancyListParamsSchema>;
