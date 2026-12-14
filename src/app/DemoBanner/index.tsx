@@ -1,11 +1,17 @@
 import { COPY } from '@/shared/copy';
+import { PageContainer } from '@/shared/ui/PageContainer';
 
-/** Full-width strip above the page that tells the User the data is a demo. Static, not an alert. */
+/**
+ * Full-width strip above the page that tells the User the data is a demo. A named landmark, so the
+ * text is not outside every region; static, not an alert.
+ */
 function DemoBanner() {
   return (
-    <div className="bg-accent-soft text-ink">
-      <p className="mx-auto max-w-page px-4 py-2 text-sm md:px-10">{COPY.demo.banner}</p>
-    </div>
+    <aside aria-label={COPY.demo.bannerLabel} className="bg-accent-soft text-ink">
+      <PageContainer variant="strip">
+        <p className="text-sm">{COPY.demo.banner}</p>
+      </PageContainer>
+    </aside>
   );
 }
 

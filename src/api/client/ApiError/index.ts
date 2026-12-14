@@ -12,7 +12,9 @@ type ApiErrorKind = (typeof API_ERROR)[keyof typeof API_ERROR];
 
 /** A non-2xx answer. A network failure is not an `ApiError`; it stays the native `TypeError`. */
 class ApiError extends Error {
+  /** The HTTP status of the answer. */
   readonly status: number;
+  /** The failure's kind, so a caller picks a state without comparing status codes. */
   readonly kind: ApiErrorKind;
 
   constructor(status: number, kind: ApiErrorKind) {

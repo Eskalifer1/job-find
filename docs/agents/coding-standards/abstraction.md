@@ -65,6 +65,9 @@ failed request answers with.
 **A second variation is a prop, not a second file.** Two components differing by a color, a size or a
 label are one component and a variant — `styling.md` for how the variant is expressed.
 
+**An argument a caller would pass empty is optional.** `useVacancyList()`, not
+`useVacancyList({})`; the default lives in the signature.
+
 **A hook is named for the behavior it performs**, never for the screen that needed it first:
 `useVacancySearch`, not `useListPageFilters`. A hook that cannot serve a second screen is
 component-local code that has not been inlined yet.

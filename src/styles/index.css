@@ -42,6 +42,22 @@
   --text-page-title--line-height: 2.125rem;
   --text-card-title: 1.125rem;
   --text-card-title--line-height: 1.625rem;
+
+  /* Card type steps: desktop card 99:346, mobile card 99:485, date 99:367. */
+  --text-card-title-mobile: 1rem;
+  --text-card-title-mobile--line-height: 1.375rem;
+  --text-card-body: 0.875rem;
+  --text-card-body--line-height: 1.375rem;
+  --text-card-salary: 0.9375rem;
+  --text-card-salary--line-height: 1.375rem;
+  --text-card-date: 0.75rem;
+  --text-card-date--line-height: 1rem;
+  --text-badge: 0.8125rem;
+  --text-badge--line-height: 1rem;
+  --text-logo-letter: 1.375rem;
+  --text-logo-letter--line-height: 1.625rem;
+  --text-logo-letter-mobile: 1.25rem;
+  --text-logo-letter-mobile--line-height: 1.625rem;
 }
 
 @layer base {
@@ -50,6 +66,12 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Tailwind 4's preflight no longer gives buttons the pointer cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 
   :focus-visible {

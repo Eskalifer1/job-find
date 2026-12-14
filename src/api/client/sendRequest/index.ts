@@ -1,6 +1,7 @@
 import { ApiError } from '../ApiError';
 import { buildApiUrl } from '../buildApiUrl';
 
+/** The HTTP methods the app sends. */
 type RequestMethod = 'GET' | 'POST' | 'DELETE';
 
 /** What differs per request; the rest is `sendRequest`'s. */

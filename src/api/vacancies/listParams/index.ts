@@ -4,9 +4,6 @@ import { FLAG_TRUE } from '@/api/client/toSearchParams';
 
 /** The first page of the list; it is the default, so it is never written to a query string. */
 const FIRST_PAGE = 1;
-/** The value `remote` carries in a query string; the flag is absent when it is off. */
-const REMOTE_FLAG = FLAG_TRUE;
-
 const DIGITS_ONLY = /^\d+$/;
 
 // Digits only, so `1e1`, `0x2`, ` 2` and `2.0` are not numbers; `z.int()` rejects unsafe values.
@@ -23,19 +20,19 @@ const wholeNumber = z.union([
 const droppedWhenInvalid = <TSchema extends z.ZodType>(schema: TSchema) =>
   schema.optional().catch(undefined);
 
-// What a value keeps once `undefined` is excluded; `null` passes through untouched.
-type Defined<TValue> = NonNullable<TValue> | (TValue & null);
-type WithoutUndefined<TFields> = { [TKey in keyof TFields]?: Defined<TFields[TKey]> };
+/** The fields with their absent (`undefined`, `null`) values removed, so each key is optional. */
+type WithoutAbsent<TFields> = { [TKey in keyof TFields]?: NonNullable<TFields[TKey]> };
 
+// `exactOptionalPropertyTypes` rejects `{ q: undefined }` for an optional `q`, so the key goes.
 function withoutUndefinedFields<TFields extends Record<string, unknown>>(
   fields: TFields,
-): WithoutUndefined<TFields> {
-  const kept: WithoutUndefined<TFields> = {};
+): WithoutAbsent<TFields> {
+  const kept: WithoutAbsent<TFields> = {};
 
   for (const name in fields) {
     const value = fields[name];
 
-    if (value !== undefined) {
+    if (value != null) {
       kept[name] = value;
     }
   }
@@ -60,7 +57,7 @@ const vacancyListParamsSchema = z
     remote: droppedWhenInvalid(
       z
         .union([z.boolean(), z.string()])
-        .pipe(z.literal([true, REMOTE_FLAG]))
+        .pipe(z.literal([true, FLAG_TRUE]))
         .transform((): true => true),
     ),
     page: droppedWhenInvalid(wholeNumber.pipe(z.int().min(FIRST_PAGE + 1))),
@@ -73,4 +70,4 @@ type VacancyListInput = z.input<typeof vacancyListParamsSchema>;
 type VacancyListParams = z.output<typeof vacancyListParamsSchema>;
 
 export type { VacancyListInput, VacancyListParams };
-export { FIRST_PAGE, REMOTE_FLAG, vacancyListParamsSchema };
+export { FIRST_PAGE, vacancyListParamsSchema };

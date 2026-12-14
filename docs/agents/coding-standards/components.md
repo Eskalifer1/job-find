@@ -40,13 +40,19 @@ Which copy each state shows is the feature's doc.
 - **Semantic element first.** A link is `<a>`/`<Link>`, an action is `<button type="button">`,
   a list is `<ul>`; ARIA only where no element carries the meaning (`accessibility.md`).
 - **One component per file.** A private piece is a nested folder (`naming.md`).
+- **A component renders one thing.** A block with its own markup — a card's header, meta row, tag
+  list, badges — is its own component in a nested folder, and the parent only composes. **Logic
+  beyond rendering lives in a custom hook** (`hooks/use<Name>/`): measuring, effects, timers,
+  derived state. A piece two surfaces render the same way moves to `shared/ui/` (`layers.md`).
 
 ## Composition
 
 **A component receives what it renders.** It takes its data and any other feature's control as
 props — a `ReactNode` slot — and neither fetches nor imports another feature; the page wires them
-together (`layers.md`). The vacancy card taking the heart as `favoriteSlot` is the example.
+together (`layers.md`). A control the component's own data fully drives is rendered inside it.
 
 **A stretched link makes a whole card clickable**: the title `<a>` carries
 `after:absolute after:inset-0`, the card is `relative`, and anything interactive inside it sits
-above with `relative z-10`. One tab stop per action; never wrap the card in `<a>`.
+above with `relative z-10`. One tab stop per action; never wrap the card in `<a>`. **The card draws
+the focus ring** (`has-[a:focus-visible]:outline-*`, the link `focus-visible:outline-none`), because a
+line-clamped title clips the link's own ring.

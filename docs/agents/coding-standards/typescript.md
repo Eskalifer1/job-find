@@ -46,7 +46,9 @@ as `'object'`, so it rejects every value a nullable field legitimately holds.
 agree, and the short one is what the rest of the file reads like. Spell the comparison out only
 where a falsy value is a *different* answer from an absent one — a timer id of `0`, a timestamp of
 `0`, an empty string, or a union being narrowed against `null` on its way to a type guard
-(`typeof value === 'object' && value !== null`).
+(`typeof value === 'object' && value !== null`). Where `0` or `''` is a valid value, check
+**`value == null`** — it catches `null` and `undefined` alike; never `=== undefined` or `=== null`
+alone.
 
 **Drop falsy entries with `filter(Boolean)`.** Neither it nor `(x) => !!x` narrows the element type,
 so the shorter one wins; a filter that must narrow spells the comparison out (`(x) => x !== null`).
