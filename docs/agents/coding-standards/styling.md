@@ -22,10 +22,15 @@ the gate.
 
 **Focus comes from one rule and needs no class.** `:focus-visible` in `src/styles/index.css` draws
 the 2px link-colored ring on everything. Write no `focus:` / `focus-visible:` ring utilities, and
-never `outline-none` without a replacement.
+never `outline-none` without a replacement. The exceptions are a stretched-link card (`components.md`) and a
+`tabIndex={-1}` element that only receives focus from code, such as a region focused after a retry.
 
-**Classes are combined with template literals or a ternary**; no `clsx`/`cn` dependency for a
-project this size. A component with more than two visual variants maps them in a `const` object
+**Classes are combined with `cn()`** from `src/shared/lib/cn` (`clsx` + `tailwind-merge`), so a
+conditional class and an override from a prop never fight. A component with more than two visual variants maps them in a `const` object
 keyed by the variant.
 
 **Dark mode is out of scope** — write no `dark:` variants (README).
+
+**Position-dependent classes are CSS variants, not JS branches** — `first:`, `group-data-*:`
+rather than a ternary choosing class strings. **Buttons get `cursor: pointer` from one base rule**
+in `src/styles/index.css`, never per component.

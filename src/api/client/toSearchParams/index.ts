@@ -15,7 +15,8 @@ function toSearchParams(fields: Record<string, SearchParamValue>): URLSearchPara
   const searchParams = new URLSearchParams();
 
   for (const [name, value] of Object.entries(fields)) {
-    if (value !== undefined) {
+    // A `0` is a real value, so absence is `== null`, not falsy.
+    if (value != null) {
       searchParams.set(name, value === true ? FLAG_TRUE : String(value));
     }
   }

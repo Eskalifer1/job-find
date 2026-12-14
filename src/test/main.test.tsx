@@ -21,7 +21,7 @@ describe('main', () => {
     await import('@/main');
 
     expect(start).toHaveBeenCalledOnce();
-    expect(await screen.findByRole('heading', { name: COPY.app.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: COPY.list.title })).toBeInTheDocument();
     expect(screen.getByText(COPY.demo.banner)).toBeVisible();
   });
 
@@ -34,7 +34,7 @@ describe('main', () => {
 
     await import('@/main');
 
-    expect(await screen.findByRole('heading', { name: COPY.app.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: COPY.list.title })).toBeInTheDocument();
     expect(screen.getByText(COPY.demo.banner)).toBeVisible();
     expect(logged).toHaveBeenCalledWith(expect.any(String), failure);
   });

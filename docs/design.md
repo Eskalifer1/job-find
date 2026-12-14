@@ -20,8 +20,9 @@ into this doc so the next run does not fetch it again.
 | Base components | `91:516` |
 | Icons: search, chevron-down, map-pin, arrow left/right, heart | `91:517`, `91:520`, `91:522`, `91:525` / `91:528`, `91:531` |
 
-**Icons are inline React SVG components** in `src/shared/icons/<Name>/index.tsx`, drawing with
-`currentColor` and `aria-hidden="true"`; the control around them carries the name.
+**Icons are `.svg` files** in `src/shared/icons/`, imported as React components through
+`vite-plugin-svgr` (`./heart.svg?react`) with no `width`/`height` (sized by class); they draw with `currentColor`, the root keeps
+`aria-hidden="true"`, and the control around them carries the name.
 
 ## Tokens
 
@@ -33,6 +34,8 @@ in a CSS comment, by the change that first needs it.
 - **Focus**: the global 2px `--color-link` ring, offset 2px.
 - **Primary button hover**: `--color-accent-hover`.
 - **Input focus**: border `--color-ink`.
+- **Unknown path**: "Сторінку не знайдено" and a link to the list, inside the shell; a render
+  error shows "Щось пішло не так" with the same link (`src/app/RootError`).
 
 A state that belongs to one surface — a card's hover, a closed vacancy — is in its feature doc.
 

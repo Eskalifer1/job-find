@@ -4,6 +4,7 @@ const envSchema = z.object({
   VITE_API_BASE_URL: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).optional(),
 });
 
+/** The env when no API URL is set. */
 interface DemoEnv {
   /** `true`: no API URL is set, so MSW serves the app and a banner says the data is a demo. */
   isDemoMode: true;
@@ -11,6 +12,7 @@ interface DemoEnv {
   apiBaseUrl: null;
 }
 
+/** The env when a real API URL is set. */
 interface ApiEnv {
   /** `false`: a real API URL is set, so MSW never starts and no banner renders. */
   isDemoMode: false;
@@ -48,5 +50,4 @@ function parseEnv(raw: { VITE_API_BASE_URL?: string | undefined }): Env {
 /** The env, parsed once when the module first loads. */
 const ENV: Env = parseEnv(import.meta.env);
 
-export type { Env };
 export { ENV, parseEnv };

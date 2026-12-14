@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import { type SendRequestOptions, sendRequest } from '../sendRequest';
 
+/** What `apiFetch` takes: the schema its answer is parsed by, and the request options. */
 interface ApiFetchOptions<TSchema extends z.ZodType> extends Omit<SendRequestOptions, 'method'> {
   /** Parses the JSON body; a mismatch throws a `ZodError` rather than returning a guess. */
   schema: TSchema;

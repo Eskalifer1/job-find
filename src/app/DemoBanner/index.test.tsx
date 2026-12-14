@@ -11,5 +11,14 @@ describe('DemoBanner', () => {
 
     expect(screen.getByText(COPY.demo.banner)).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('is a named landmark, so its text sits inside a region of the page', () => {
+    render(<DemoBanner />);
+
+    expect(screen.getByRole('complementary', { name: COPY.demo.bannerLabel })).toHaveTextContent(
+      COPY.demo.banner,
+    );
   });
 });

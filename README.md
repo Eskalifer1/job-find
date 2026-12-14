@@ -39,7 +39,9 @@ so the project can be reviewed without a token.
   back button works.
 - **Zod** validates every API response and the URL params; invalid params are dropped and the URL
   is normalized.
-- **Tailwind v4** with the Figma tokens in `@theme`; no UI kit.
+- **Tailwind v4** with the Figma tokens in `@theme`; no UI kit. Classes combine through `cn()`
+  (`clsx` + `tailwind-merge`, told about the custom type steps), and icons are `.svg` files
+  imported as components with `vite-plugin-svgr`.
 - **React Compiler** instead of hand-written memoization.
 - **Biome** for lint and format. Oxc (`oxlint` + `oxfmt`) or ESLint + Prettier would do the same
   job; Biome is one fast tool with one config.

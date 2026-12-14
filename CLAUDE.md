@@ -24,7 +24,8 @@ Ukrainian. Subagent reports are English.
   by hand.
 - **`scripts/gate.sh [fast|full|e2e]` is the whole gate**; `/checks` runs it. On
   `all versions … are quarantined` from Yarn, take the newest version that resolves.
-- **Library APIs come from context7**, at the version in `package.json`, not from memory.
+- **Library APIs come from context7**, at the version in `package.json`, not from memory, and an
+  API marked deprecated there is not used.
 - **Figma is fetched by this context only**, one frame per component, and recorded — in the
   feature doc, or `docs/design.md` when shared — so it is never fetched twice (Starter plan budget).
 - **The API URL in `.env` carries a personal token** — never read, print or commit it.

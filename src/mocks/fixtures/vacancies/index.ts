@@ -5,6 +5,7 @@ import { CITY_FIXTURES } from '../cities';
 const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_DAY = 24 * 60;
 
+/** How a fixture company gets its logo: an image URL, or none, so the letter fallback shows. */
 interface LogoSpec {
   letter: string;
   color: string;
@@ -25,6 +26,7 @@ const COMPANY_LOGOS: Record<string, LogoSpec | null> = {
   'Еко Маркет': { letter: 'Е', color: '#2e7d32', width: 96, height: 96 },
 };
 
+/** A fixture vacancy as written by hand: its date is `ago` minutes before the time it is built at. */
 interface VacancySpec {
   title: string;
   company: string;

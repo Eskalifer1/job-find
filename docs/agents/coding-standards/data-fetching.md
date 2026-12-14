@@ -7,7 +7,7 @@ request is built from are `url-state.md`; what a given endpoint does is the feat
 ## Reading
 
 **Every read is a `queryOptions` object exported from `api/<domain>/`**, used by `useQuery`,
-`prefetchQuery` and `getQueryData` alike, so a key and its fetcher can never disagree.
+`queryClient.query(…).catch(noop)` (the prefetch) and `getQueryData` alike, so a key and its fetcher can never disagree.
 
 **Keys come from one factory per domain** — `all`, `lists()`, `list(params)`, `detail(id)`. A key is
 built from the parsed, normalized params, never from the raw query string, so `?page=1` and no page

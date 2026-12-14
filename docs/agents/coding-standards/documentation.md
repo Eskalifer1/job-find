@@ -16,7 +16,7 @@ thing or split the function instead.
 A `TODO` is that issue not written: invisible to the board, immortal, silent about who decided what.
 Superseded code is deleted — `git log` is the archive.
 
-**JSDoc on every export**, and nowhere else — the same boundary that carries the explicit return
+**JSDoc on every export and on every interface and type alias**, exported or not, and nowhere else — the same boundary that carries the explicit return
 type. What leaves the module is read by people who will not open the file; local helpers are read
 with their one caller. It carries **what the signature does not**: the format or unit of a value
 (ISO date string, minutes, cents); behavior at the edges (empty input, missing record, out of

@@ -3,7 +3,7 @@
 The `/` route: search, filters, the result list and pagination. How the code is written is
 `docs/agents/coding-standards/`; this doc is what the feature does.
 
-**Status: specified** — built in stages 4 (list and card), 5 (filters and URL), 6 (pagination).
+**Status: partly built** — list and card built (stage 4); filters and URL (5) and pagination (6) specified.
 
 Figma: list desktop `91:292`, mobile `91:315`, field placeholders and labels in `91:516`
 (`docs/design.md` → Figma).
@@ -59,9 +59,10 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
   do not fit beside it.
 - **Badges**: hot (`isHot`) — the mock's badge, `--color-hot` on `--color-hot-soft`, text in
   `91:516`. Closed (`isClosed`) — "Вакансію закрито", `--color-closed` on `--color-closed-soft`;
-  title and salary turn `--color-muted`, the logo drops to 60% opacity; still clickable, the heart
+  title and salary turn `--color-muted`, the logo drops to 70% opacity; still clickable, the heart
   still works.
-- **Tags**: one row; what does not fit collapses into a "+N" chip.
+- **Tags**: one row; what does not fit collapses into a "+N" chip. The first tag always shows,
+  truncated when it alone is wider than the row.
 - **Logo**: 56×56 (48×48 below `md:`), white, 1px `--color-divider` border, `object-fit: contain`
   because the API sends non-square logos (`200x80`); `<img loading="lazy" alt="">`. `null` or a load error renders the company's first letter on `--color-logo-1…6`, picked
   by a stable hash of the company name.

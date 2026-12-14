@@ -2,7 +2,8 @@ import { HttpResponse, http } from 'msw/http';
 
 import { buildApiUrl } from '@/api/client/buildApiUrl';
 import { HTTP_STATUS } from '@/api/client/httpStatus';
-import { FIRST_PAGE, REMOTE_FLAG } from '@/api/vacancies/listParams';
+import { FLAG_TRUE } from '@/api/client/toSearchParams';
+import { FIRST_PAGE } from '@/api/vacancies/listParams';
 import type { Vacancy, VacancyPage } from '@/api/vacancies/vacancySchema';
 import { createVacancyFixtures } from '@/mocks/fixtures/vacancies';
 import { mockFavorites } from '@/mocks/mockFavorites';
@@ -21,7 +22,7 @@ function currentVacancies(): Vacancy[] {
 function readPage(searchParams: URLSearchParams): number {
   const page = readNonNegativeInt(searchParams.get('page'));
 
-  return page !== null && page >= FIRST_PAGE ? page : FIRST_PAGE;
+  return page != null && page >= FIRST_PAGE ? page : FIRST_PAGE;
 }
 
 function topSalary(vacancy: Vacancy): number | null {
@@ -32,7 +33,7 @@ function filterVacancies(vacancies: Vacancy[], searchParams: URLSearchParams): V
   const query = searchParams.get('q')?.trim().toLowerCase();
   const city = searchParams.get('city');
   const salaryFrom = readNonNegativeInt(searchParams.get('salaryFrom'));
-  const remoteOnly = searchParams.get('remote') === REMOTE_FLAG;
+  const remoteOnly = searchParams.get('remote') === FLAG_TRUE;
 
   return vacancies.filter((vacancy) => {
     if (
@@ -47,10 +48,10 @@ function filterVacancies(vacancies: Vacancy[], searchParams: URLSearchParams): V
       return false;
     }
     // An empty, negative or non-numeric salaryFrom is no filter.
-    if (salaryFrom !== null) {
+    if (salaryFrom != null) {
       const top = topSalary(vacancy);
 
-      if (top === null || top < salaryFrom) {
+      if (top == null || top < salaryFrom) {
         return false;
       }
     }

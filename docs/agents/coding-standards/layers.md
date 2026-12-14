@@ -10,7 +10,7 @@ Which layer code belongs to and what each may hold. Names are `naming.md`; impor
 src/
   app/        Router, providers, error boundary, the app shell. Composes pages.
   pages/      One folder per route. Thin: reads the route, composes features.
-  features/   vacancies/, favorites/ — the business behavior. Never import each other.
+  features/   vacancies/ — the business behavior. Features never import each other.
   api/        The backend boundary: fetch client, Zod schemas, query keys and query options.
   shared/     Domain-free code: ui primitives, icons, format helpers, generic hooks.
   mocks/      MSW handlers and fixtures, shared by demo mode, Vitest and Playwright.
@@ -21,9 +21,9 @@ src/
 Imports flow downward: `app → pages → features → api → shared`. **Sideways is forbidden** — a
 feature never imports another feature, a page never imports another page.
 
-- **One feature needs another's UI → compose them in the page.** The page passes the heart button
-  into the card as a `ReactNode` or render prop; `features/vacancies` never imports
-  `features/favorites`.
+- **One feature needs another's UI → compose them in the page** (a `ReactNode` slot). An action
+  on the feature's own entity is not another feature: saving a vacancy lives in
+  `features/vacancies`, so the card renders its heart itself.
 - **Code a second layer needs moves down** to the layer that owns it: `api/` when it reads an API
   shape, `shared/` when it does not. The second call site is the trigger, not the third.
 
@@ -65,6 +65,7 @@ literal. Plural and date wording are functions there too, built on `Intl`.
 
 ## `pages/` and `app/`
 
-A page reads route params and the URL state hook, sets `document.title`, and composes features.
+A page reads route params and the URL state hook, renders its own `<title>` (React hoists it into
+`<head>`), and composes features.
 It holds no fetching and no business rules. `app/` owns `createBrowserRouter`, `QueryClientProvider`,
 the toaster, the error boundary and the shell; nothing imports `app/` except `main.tsx`.
