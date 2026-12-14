@@ -3,9 +3,9 @@
 The `/` route: search, filters, the result list and pagination. How the code is written is
 `docs/agents/coding-standards/`; this doc is what the feature does.
 
-**Status: partly built** — list, card (stage 4), filters and URL (stage 5) built; pagination (6) specified.
+**Status: built** — list, card (stage 4), filters and URL (stage 5), pagination (stage 6).
 
-Figma: list desktop `91:292`, mobile `91:315`, field placeholders and labels in `91:516`
+Figma: list desktop `91:292`, mobile `91:315`, field placeholders and labels in `91:516`, pagination `91:308`
 (`docs/design.md` → Figma).
 
 ## URL
@@ -37,7 +37,8 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
   300 ms.
 - **A change that means the list the URL already holds writes nothing** — "Усі міста" over an
   unknown city, a no-op "Знайти", a trailing space — and an invalid `page` stays as spelled.
-- **"Скинути фільтри"** sits at the right of the list title while the URL holds a valid filter; it
+- **"Скинути фільтри"** sits at the right of the list title while the URL holds a valid filter (the
+  row keeps 44px from `sm:`, so it does not jump; below `sm:` it wraps under the title); it
   links to `/`, empties the salary field and puts focus on the title.
 - **City**: a styled native `<select>`, first option "all cities", the rest from `GET /cities`.
   While the cities are loading or failed, a city from the URL shows as "Обране місто", so the
@@ -60,11 +61,12 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 - **10 per page, newest first** — the API's order; the client never re-sorts.
 - **First load**: skeleton cards.
 - **A later change** keeps the previous page on screen, dimmed to 70%, `aria-busy`, hearts
-  disabled until the new page lands; after a page change the view scrolls to the top of the list.
+  disabled until the new page lands.
 - **Empty**: "Нічого не знайдено", a hint, and "Скинути фільтри" — the same reset as the title's.
   While the next result loads over it, only the status text "Завантаження вакансій" stays.
 - **Error**: a message and "Спробувати ще раз"; focus moves to the title, since the button unmounts.
-- **Prefetch**: hovering or focusing a card prefetches its details; the next page is prefetched.
+- **Prefetch**: hovering or focusing a card prefetches its details. Once a page's own data lands
+  and it is not the last, the next page is prefetched once, with the read's usual retries.
 
 ## Card
 
@@ -97,7 +99,19 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 - **Links**, not buttons — `?page=3` with the other params kept.
 - **Range**: `1 … [6] … 40` below `md:`, `1 … 4 5 [6] 7 8 … 40` from it.
 - **Edges**: the arrow at the first or last page is `aria-disabled`. One page → no pagination.
-- `<nav aria-label="Пагінація">`, the current page `aria-current="page"`.
+- `<nav aria-label="Пагінація">`; `aria-current="page"` marks the page on screen — while another
+  loads, the dimmed one.
+- **A click** on a page link pushes one history entry and goes to its canonical URL
+  (`?page=abc` → `/`); a plain click moves focus to the `<h1>`. Scroll is React Router's
+  `<ScrollRestoration />` (`AppShell`): a link starts at the top, Back/Forward restore the
+  position; filter writes (nuqs) do not scroll.
+- **Past the last page** (`?page=99`): "Такої сторінки немає" and a link to the same URL without
+  `page`; the title keeps the total, no pagination.
+- **Known**: a page clicked within the search's 300 ms pause drops the typed text. After a filter
+  change the old list's pagination stays drawn, dimmed, until the new list lands.
+- **Look** (`91:308`, desktop): centered row 24px below the list, gap 8 (4 below `md:`), 44×44
+  items, `rounded-control`, numbers 16/24 ink; current `bg-surface` + 2px ink border; 24px arrow
+  icons. Not drawn, ours: disabled arrow `text-line`, hover `bg-surface`, ellipsis 16px below `md:`.
 
 ## Copy
 
@@ -114,3 +128,5 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 | Page past the last | "Такої сторінки немає", link to page 1 |
 | List error | a message and "Спробувати ще раз" |
 | Pagination landmark | `aria-label="Пагінація"` |
+| Pagination links | "Попередня сторінка", "Наступна сторінка", "Сторінка {n}" |
+| Page past the last, link | "Перейти на першу сторінку" |

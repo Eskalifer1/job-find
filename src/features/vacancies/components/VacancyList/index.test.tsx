@@ -37,7 +37,12 @@ function busyRegion(container: HTMLElement): HTMLElement {
 
 function renderList(state: VacancyListState, onRetry = vi.fn(), onFiltersReset = vi.fn()) {
   return renderWithProviders(
-    <VacancyList state={state} onRetry={onRetry} onFiltersReset={onFiltersReset} />,
+    <VacancyList
+      state={state}
+      onRetry={onRetry}
+      onFiltersReset={onFiltersReset}
+      onPageChange={vi.fn()}
+    />,
   );
 }
 
@@ -45,6 +50,8 @@ describe('VacancyList', () => {
   it('shows each vacancy as a card with its own favorite heart', () => {
     renderList({
       status: VACANCY_LIST_STATUS.READY,
+      page: 1,
+      pages: 1,
       items: [VACANCY],
       total: 1,
       isPlaceholderData: false,
@@ -59,6 +66,8 @@ describe('VacancyList', () => {
   it('is not busy or dimmed when the data is current', () => {
     const { container } = renderList({
       status: VACANCY_LIST_STATUS.READY,
+      page: 1,
+      pages: 1,
       items: [VACANCY],
       total: 1,
       isPlaceholderData: false,
@@ -71,6 +80,8 @@ describe('VacancyList', () => {
   it('dims the previous result and marks the region busy while the next one loads', () => {
     const { container } = renderList({
       status: VACANCY_LIST_STATUS.READY,
+      page: 1,
+      pages: 1,
       items: [VACANCY],
       total: 1,
       isPlaceholderData: true,
@@ -84,6 +95,8 @@ describe('VacancyList', () => {
   it('shows skeletons inside a busy region while loading', () => {
     const { container } = renderList({
       status: VACANCY_LIST_STATUS.LOADING,
+      page: null,
+      pages: null,
       items: null,
       total: null,
       isPlaceholderData: false,
@@ -97,6 +110,8 @@ describe('VacancyList', () => {
   it('shows the empty block with a link back to the unfiltered list', () => {
     renderList({
       status: VACANCY_LIST_STATUS.EMPTY,
+      page: null,
+      pages: 0,
       items: [],
       total: 0,
       isPlaceholderData: false,
@@ -111,7 +126,14 @@ describe('VacancyList', () => {
     const user = userEvent.setup();
 
     renderList(
-      { status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: false },
+      {
+        status: VACANCY_LIST_STATUS.EMPTY,
+        page: null,
+        pages: 0,
+        items: [],
+        total: 0,
+        isPlaceholderData: false,
+      },
       vi.fn(),
       onFiltersReset,
     );
@@ -130,7 +152,14 @@ describe('VacancyList', () => {
     const onRetry = vi.fn();
 
     renderList(
-      { status: VACANCY_LIST_STATUS.ERROR, items: null, total: null, isPlaceholderData: false },
+      {
+        status: VACANCY_LIST_STATUS.ERROR,
+        page: null,
+        pages: null,
+        items: null,
+        total: null,
+        isPlaceholderData: false,
+      },
       onRetry,
     );
 
@@ -140,7 +169,14 @@ describe('VacancyList', () => {
   });
 
   it('says it is loading while the next result replaces an empty one', () => {
-    renderList({ status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: true });
+    renderList({
+      status: VACANCY_LIST_STATUS.EMPTY,
+      page: null,
+      pages: 0,
+      items: [],
+      total: 0,
+      isPlaceholderData: true,
+    });
 
     expect(screen.getByRole('status')).toHaveTextContent('Завантаження');
     expect(screen.queryByText('Нічого не знайдено')).not.toBeInTheDocument();
@@ -151,7 +187,14 @@ describe('VacancyList', () => {
     const onFiltersReset = vi.fn();
 
     renderList(
-      { status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: false },
+      {
+        status: VACANCY_LIST_STATUS.EMPTY,
+        page: null,
+        pages: 0,
+        items: [],
+        total: 0,
+        isPlaceholderData: false,
+      },
       vi.fn(),
       onFiltersReset,
     );
@@ -168,7 +211,14 @@ describe('VacancyList', () => {
     const onFiltersReset = vi.fn();
 
     renderList(
-      { status: VACANCY_LIST_STATUS.EMPTY, items: [], total: 0, isPlaceholderData: false },
+      {
+        status: VACANCY_LIST_STATUS.EMPTY,
+        page: null,
+        pages: 0,
+        items: [],
+        total: 0,
+        isPlaceholderData: false,
+      },
       vi.fn(),
       onFiltersReset,
     );
@@ -185,12 +235,15 @@ describe('VacancyList', () => {
       <VacancyList
         state={{
           status: VACANCY_LIST_STATUS.LOADING,
+          page: null,
+          pages: null,
           items: null,
           total: null,
           isPlaceholderData: false,
         }}
         onRetry={vi.fn()}
         onFiltersReset={vi.fn()}
+        onPageChange={vi.fn()}
       />,
     );
 
@@ -200,6 +253,8 @@ describe('VacancyList', () => {
   it('says the list is loading, not its count, while the next result replaces the current one', () => {
     renderList({
       status: VACANCY_LIST_STATUS.READY,
+      page: 1,
+      pages: 1,
       items: [VACANCY],
       total: 41,
       isPlaceholderData: true,
@@ -212,6 +267,8 @@ describe('VacancyList', () => {
   it('announces the result count in the status region once ready', () => {
     renderList({
       status: VACANCY_LIST_STATUS.READY,
+      page: 1,
+      pages: 1,
       items: [VACANCY],
       total: 41,
       isPlaceholderData: false,
@@ -223,6 +280,8 @@ describe('VacancyList', () => {
   it('keeps the status region outside the busy region', () => {
     const { container } = renderList({
       status: VACANCY_LIST_STATUS.LOADING,
+      page: null,
+      pages: null,
       items: null,
       total: null,
       isPlaceholderData: false,

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { CITY_FIXTURES } from '@/mocks/fixtures/cities';
 
-import { loadVacancyUrl, toVacancyListParams, VACANCY_URL_PARSERS, withKnownCity } from '.';
+import {
+  loadVacancyUrl,
+  toPageSearch,
+  toVacancyListParams,
+  VACANCY_URL_PARSERS,
+  withKnownCity,
+} from '.';
 
 const NONE = { q: '', city: null, salaryFrom: null, remote: null, page: null };
 
@@ -74,5 +80,17 @@ describe('toVacancyListParams', () => {
     expect(toVacancyListParams({ ...NONE, q: '   ' })).toEqual({});
     expect(toVacancyListParams({ ...NONE, page: 'abc' })).toEqual({});
     expect(toVacancyListParams({ ...NONE, page: '1' })).toEqual({});
+  });
+});
+
+describe('toPageSearch', () => {
+  it.each([
+    ['', 3, '?page=3'],
+    ['q=react&remote=1', 2, '?q=react&remote=1&page=2'],
+    ['city=999&salaryFrom=-1&utm=a&page=abc', 4, '?city=999&salaryFrom=-1&utm=a&page=4'],
+    ['q=react&page=3', 1, '?q=react'],
+    ['page=3', 1, ''],
+  ])('turns "%s" into page %i', (query, page, expected) => {
+    expect(toPageSearch(new URLSearchParams(query), page)).toBe(expected);
   });
 });

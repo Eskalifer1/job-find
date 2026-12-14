@@ -1,7 +1,8 @@
+import { QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildApiUrl } from '@/api/client/buildApiUrl';
 import { HTTP_STATUS } from '@/api/client/httpStatus';
@@ -57,6 +58,48 @@ const headingResetLink = () => {
 
   return within(row).queryByRole('link', RESET);
 };
+
+const pagination = () => screen.getByRole('navigation', { name: 'Пагінація' });
+const queryPagination = () => screen.queryByRole('navigation', { name: 'Пагінація' });
+const pageLink = (page: number) =>
+  within(pagination()).getByRole('link', { name: `Сторінка ${page}` });
+const previousArrow = () => within(pagination()).getByRole('link', { name: 'Попередня сторінка' });
+const nextArrow = () => within(pagination()).getByRole('link', { name: 'Наступна сторінка' });
+const FIRST_PAGE_LINK = { name: 'Перейти на першу сторінку' };
+const busyRegion = (container: HTMLElement) => container.querySelector('[aria-busy]');
+
+/** Lets every request through to the real handlers, and returns their query strings as asked. */
+function recordRequests(): string[] {
+  const requested: string[] = [];
+
+  server.use(
+    http.get(VACANCIES_URL, ({ request }) => {
+      requested.push(new URL(request.url).search);
+    }),
+  );
+
+  return requested;
+}
+
+/** Holds the answer for one page number until `release` is called; other pages answer as usual. */
+function holdPage(page: string | null): { release: () => void } {
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  server.use(
+    http.get(VACANCIES_URL, async ({ request }) => {
+      if (new URL(request.url).searchParams.get('page') === page) {
+        await released;
+      }
+    }),
+  );
+
+  return { release };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
 
 describe('VacancyListPage', () => {
   beforeEach(() => {
@@ -197,9 +240,9 @@ describe('VacancyListPage', () => {
 
           return HttpResponse.json({
             items: everything.slice(0, PAGE_SIZE),
-            total: everything.length,
+            total: PAGE_SIZE,
             page: 1,
-            pages: 4,
+            pages: 1,
           });
         }),
       );
@@ -355,13 +398,17 @@ describe('VacancyListPage', () => {
 
       server.use(
         http.get(VACANCIES_URL, ({ request }) => {
-          requested.push(new URL(request.url).search);
+          const { search, searchParams } = new URL(request.url);
+          // Every asked page is the last one: in range, and with no next page to prefetch.
+          const page = Number(searchParams.get('page') ?? 1);
+
+          requested.push(search);
 
           return HttpResponse.json({
             items: matches.slice(0, PAGE_SIZE),
             total: matches.length,
-            page: 1,
-            pages: 1,
+            page,
+            pages: page,
           });
         }),
       );
@@ -638,6 +685,317 @@ describe('VacancyListPage', () => {
       expect(searchBox()).toHaveValue('');
       expect(heading()).toHaveFocus();
       expect(await screen.findAllByRole('heading', { level: 2 })).toHaveLength(PAGE_SIZE);
+    });
+  });
+
+  describe('pagination', () => {
+    const everything = () => matchingVacancies(() => true);
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('links the pages below the list, keeping the filters and dropping page 1', async () => {
+      renderWithProviders(<VacancyListPage />, { url: '/?salaryFrom=0&utm=a&page=2' });
+      await screen.findAllByRole('heading', { level: 2 });
+
+      expect(pageLink(1)).toHaveAttribute('href', '/?salaryFrom=0&utm=a');
+      expect(pageLink(3)).toHaveAttribute('href', '/?salaryFrom=0&utm=a&page=3');
+      expect(previousArrow()).toHaveAttribute('href', '/?salaryFrom=0&utm=a');
+      expect(nextArrow()).toHaveAttribute('href', '/?salaryFrom=0&utm=a&page=3');
+      expect(pageLink(2)).toHaveAttribute('aria-current', 'page');
+      expect(pageLink(3)).not.toHaveAttribute('aria-current');
+      expect(screen.getAllByRole('list')[0]?.compareDocumentPosition(pagination())).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it.each([
+      ['/', 'previous', 'next'],
+      ['/?page=4', 'next', 'previous'],
+    ])('at %s disables the %s arrow, which keeps its name', async (url, edge) => {
+      const user = userEvent.setup();
+
+      renderWithProviders(<VacancyListPage />, { url });
+      await screen.findAllByRole('heading', { level: 2 });
+      const [disabled, enabled] =
+        edge === 'previous' ? [previousArrow(), nextArrow()] : [nextArrow(), previousArrow()];
+      const length = window.history.length;
+
+      expect(disabled).toHaveAttribute('aria-disabled', 'true');
+      expect(disabled).not.toHaveAttribute('href');
+      expect(enabled).not.toHaveAttribute('aria-disabled');
+
+      await user.click(disabled);
+
+      expect(locationOf()).toBe(url);
+      expect(window.history.length).toBe(length);
+      expect(heading()).not.toHaveFocus();
+    });
+
+    it.each([
+      ['one page', '/?q=Senior%20React%20Developer', 'Senior React Developer'],
+      ['no matches', '/?q=zzzz', 'Нічого не знайдено'],
+    ])('is hidden for %s', async (_name, url, text) => {
+      renderWithProviders(<VacancyListPage />, { url });
+      await screen.findByText(text);
+
+      expect(queryPagination()).not.toBeInTheDocument();
+    });
+
+    it('is hidden while the list loads first and when it fails', async () => {
+      server.use(
+        http.get(VACANCIES_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+      );
+      renderWithProviders(<VacancyListPage />);
+
+      expect(queryPagination()).not.toBeInTheDocument();
+
+      await screen.findByRole('button', { name: 'Спробувати ще раз' });
+
+      expect(queryPagination()).not.toBeInTheDocument();
+    });
+
+    it('goes to a page: one history entry, focus at once, the list dimmed until it lands', async () => {
+      const user = userEvent.setup();
+      const { release } = holdPage('3');
+      const requested = recordRequests();
+      const { container } = renderWithProviders(<VacancyListPage />);
+
+      await screen.findAllByRole('heading', { level: 2 });
+      const focus = vi.spyOn(heading(), 'focus');
+      const length = window.history.length;
+
+      await user.click(pageLink(3));
+
+      expect(locationOf()).toBe('/?page=3');
+      expect(window.history.length).toBe(length + 1);
+      expect(heading()).toHaveFocus();
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+      expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
+      expect(shownTitles()).toEqual(titlesOf(everything()));
+      expect(screen.getAllByRole('list')[0]).toHaveClass(DIMMED);
+      expect(pageLink(1)).toHaveAttribute('aria-current', 'page');
+      expect(pageLink(3)).not.toHaveAttribute('aria-current');
+      await settle();
+      expect(requested).not.toContain('?page=4');
+
+      release();
+
+      await waitFor(() => expect(shownTitles()).toEqual(titlesOf(everything(), 3)));
+      expect(pageLink(3)).toHaveAttribute('aria-current', 'page');
+      expect(busyRegion(container)).toHaveAttribute('aria-busy', 'false');
+    });
+
+    it('marks the page on screen, not the one loading, and links around it', async () => {
+      const { release } = holdPage('99');
+      const { router } = renderWithProviders(<VacancyListPage />, { url: '/?page=4' });
+
+      await screen.findAllByRole('heading', { level: 2 });
+      await router.navigate('/?page=99');
+
+      expect(pageLink(4)).toHaveAttribute('aria-current', 'page');
+      expect(previousArrow()).toHaveAttribute('href', '/?page=3');
+      expect(nextArrow()).toHaveAttribute('aria-disabled', 'true');
+
+      release();
+
+      expect(await screen.findByText('Такої сторінки немає')).toBeInTheDocument();
+      expect(queryPagination()).not.toBeInTheDocument();
+    });
+
+    it('goes back to the page on screen from a link clicked while another page loads', async () => {
+      const user = userEvent.setup();
+      const { release } = holdPage('3');
+
+      renderWithProviders(<VacancyListPage />, { url: '/?page=2' });
+      await screen.findAllByRole('heading', { level: 2 });
+      await user.click(pageLink(3));
+
+      expect(locationOf()).toBe('/?page=3');
+
+      await user.click(pageLink(2));
+
+      expect(locationOf()).toBe('/?page=2');
+      expect(shownTitles()).toEqual(titlesOf(everything(), 2));
+      release();
+      await settle();
+
+      expect(locationOf()).toBe('/?page=2');
+      expect(shownTitles()).toEqual(titlesOf(everything(), 2));
+    });
+
+    it.each(['Control', 'Meta', 'Shift'])('does nothing here on a %s click', async (key) => {
+      const user = userEvent.setup();
+
+      renderWithProviders(<VacancyListPage />);
+      await screen.findAllByRole('heading', { level: 2 });
+      const length = window.history.length;
+
+      await user.keyboard(`{${key}>}`);
+      await user.click(pageLink(2));
+      await user.keyboard(`{/${key}}`);
+      await settle();
+
+      expect(locationOf()).toBe('/');
+      expect(window.history.length).toBe(length);
+      expect(heading()).not.toHaveFocus();
+    });
+
+    it('stays on the page on a click of the current page', async () => {
+      const user = userEvent.setup();
+
+      renderWithProviders(<VacancyListPage />, { url: '/?page=2' });
+      await screen.findAllByRole('heading', { level: 2 });
+
+      await user.click(pageLink(2));
+      await settle();
+
+      expect(locationOf()).toBe('/?page=2');
+      expect(shownTitles()).toEqual(titlesOf(everything(), 2));
+    });
+
+    it.each([
+      ['abc', 1, '/'],
+      ['0', 1, '/'],
+      ['0002', 2, '/?page=2'],
+    ])(
+      'spells ?page=%s canonically on a click of the current page',
+      async (spelled, page, href) => {
+        const user = userEvent.setup();
+
+        renderWithProviders(<VacancyListPage />, { url: `/?page=${spelled}` });
+        await screen.findAllByRole('heading', { level: 2 });
+
+        expect(pageLink(page)).toHaveAttribute('href', href);
+
+        await user.click(pageLink(page));
+        await settle();
+
+        expect(locationOf()).toBe(href);
+      },
+    );
+
+    it('keeps field, URL and list in agreement for a link clicked inside the search pause', async () => {
+      const user = userEvent.setup();
+      const requested = recordRequests();
+
+      renderWithProviders(<VacancyListPage />);
+      await screen.findAllByRole('heading', { level: 2 });
+      await user.click(searchBox());
+      await user.paste('manager');
+      await user.click(pageLink(2));
+      await new Promise((resolve) => setTimeout(resolve, 600));
+
+      expect(locationOf()).toBe('/?page=2');
+      expect(searchBox()).toHaveValue('');
+      expect(shownTitles()).toEqual(titlesOf(everything(), 2));
+      expect(requested.filter((search) => search.includes('q='))).toEqual([]);
+    });
+
+    describe('the next page', () => {
+      it('is prefetched with the same filters, and shows with no loading state', async () => {
+        const user = userEvent.setup();
+        const requested = recordRequests();
+        const { container, queryClient } = renderWithProviders(<VacancyListPage />, {
+          url: '/?salaryFrom=0',
+        });
+        const salaried = matchingVacancies((vacancy) => vacancy.salary !== null);
+
+        await screen.findAllByRole('heading', { level: 2 });
+        await waitFor(() =>
+          expect(
+            queryClient.getQueryData(vacancyKeys.list({ salaryFrom: 0, page: 2 })),
+          ).toBeDefined(),
+        );
+        expect(requested).toEqual(['?salaryFrom=0', '?salaryFrom=0&page=2']);
+
+        await user.click(nextArrow());
+
+        expect(busyRegion(container)).toHaveAttribute('aria-busy', 'false');
+        expect(shownTitles()).toEqual(titlesOf(salaried, 2));
+        await waitFor(() => expect(requested).toContain('?salaryFrom=0&page=3'));
+      });
+
+      it.each(['4', '99'])('is not asked for on page %s', async (page) => {
+        const requested = recordRequests();
+
+        renderWithProviders(<VacancyListPage />, { url: `/?page=${page}` });
+        await screen.findByRole('heading', {
+          level: 1,
+          name: COPY.list.count(everything().length),
+        });
+        await settle();
+
+        expect(requested).toEqual([`?page=${page}`]);
+      });
+
+      it('retries like any read when it fails, and is not asked for again on a re-render', async () => {
+        const requested: string[] = [];
+
+        server.use(
+          http.get(VACANCIES_URL, ({ request }) => {
+            const { search, searchParams } = new URL(request.url);
+
+            requested.push(search);
+
+            return searchParams.has('page')
+              ? new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })
+              : undefined;
+          }),
+        );
+        const queryClient = new QueryClient({
+          defaultOptions: { queries: { retry: 2, retryDelay: 0 } },
+        });
+        const { router } = renderWithProviders(<VacancyListPage />, { queryClient });
+
+        await screen.findAllByRole('heading', { level: 2 });
+        await settle();
+        await router.navigate('/?utm=a');
+        await settle();
+
+        expect(requested).toEqual(['', '?page=2', '?page=2', '?page=2']);
+      });
+    });
+
+    describe('a page past the last', () => {
+      it('says so, keeps the total and links to the first page of the same filters', async () => {
+        const remoteOnly = matchingVacancies((vacancy) => vacancy.remote);
+
+        renderWithProviders(<VacancyListPage />, { url: '/?remote=1&page=99' });
+
+        expect(await screen.findByText('Такої сторінки немає')).toBeInTheDocument();
+        expect(heading()).toHaveTextContent(COPY.list.count(remoteOnly.length));
+        expect(screen.getByRole('link', FIRST_PAGE_LINK)).toHaveAttribute('href', '/?remote=1');
+        expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+        expect(queryPagination()).not.toBeInTheDocument();
+      });
+
+      it('goes to page 1 from the link, with only the loading text while it loads', async () => {
+        const user = userEvent.setup();
+        const { release } = holdPage(null);
+
+        renderWithProviders(<VacancyListPage />, { url: '/?page=99' });
+        const link = await screen.findByRole('link', FIRST_PAGE_LINK);
+        const focus = vi.spyOn(heading(), 'focus');
+
+        await user.click(link);
+
+        expect(locationOf()).toBe('/');
+        expect(heading()).toHaveFocus();
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(screen.queryByText('Такої сторінки немає')).not.toBeInTheDocument();
+        expect(screen.getByText('Завантаження вакансій').parentElement).toHaveAttribute(
+          'role',
+          'status',
+        );
+        expect(screen.queryByRole('link', FIRST_PAGE_LINK)).not.toBeInTheDocument();
+        expect(queryPagination()).not.toBeInTheDocument();
+
+        release();
+
+        await waitFor(() => expect(shownTitles()).toEqual(titlesOf(everything())));
+      });
     });
   });
 });

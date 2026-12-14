@@ -4,6 +4,7 @@ import { assertNever } from '@/shared/lib/assertNever';
 import { VACANCY_LIST_STATUS, type VacancyListState } from '../../../lib/vacancyListState';
 import { EmptyMessage } from './EmptyMessage';
 import { ErrorMessage } from './ErrorMessage';
+import { OutOfRangeMessage } from './OutOfRangeMessage';
 
 /** Props of the message below the list. */
 interface ListMessageProps {
@@ -11,14 +12,16 @@ interface ListMessageProps {
   onRetry: () => void;
   /** Runs when the empty block's reset link is used, before it navigates away. */
   onResetClick: () => void;
+  /** Runs when the out of range block's first page link is used, before it navigates away. */
+  onPageChange: () => void;
 }
 
 /**
- * The empty and error blocks, and the text a screen reader gets in the other states: the loading
- * note (also while a new result loads over the old one), then the result count once ready, so every
- * filter change that returns a list is announced.
+ * The empty, out of range and error blocks, and the text a screen reader gets in the other states:
+ * the loading note (also while a new result loads over the old one), then the result count once
+ * ready, so every filter change that returns a list is announced.
  */
-function ListMessage({ state, onRetry, onResetClick }: ListMessageProps) {
+function ListMessage({ state, onRetry, onResetClick, onPageChange }: ListMessageProps) {
   switch (state.status) {
     case VACANCY_LIST_STATUS.LOADING:
       return <p className="sr-only">{COPY.list.loading}</p>;
@@ -35,6 +38,12 @@ function ListMessage({ state, onRetry, onResetClick }: ListMessageProps) {
         <p className="sr-only">{COPY.list.loading}</p>
       ) : (
         <EmptyMessage onResetClick={onResetClick} />
+      );
+    case VACANCY_LIST_STATUS.OUT_OF_RANGE:
+      return state.isPlaceholderData ? (
+        <p className="sr-only">{COPY.list.loading}</p>
+      ) : (
+        <OutOfRangeMessage onPageChange={onPageChange} />
       );
     case VACANCY_LIST_STATUS.ERROR:
       return <ErrorMessage onRetry={onRetry} />;
