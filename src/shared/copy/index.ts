@@ -20,6 +20,16 @@ const COPY = {
     resetFilters: 'Скинути фільтри',
     errorMessage: 'Не вдалося завантажити вакансії. Перевірте з’єднання і спробуйте ще раз.',
     retry: 'Спробувати ще раз',
+    pageOutOfRange: 'Такої сторінки немає',
+    firstPage: 'Перейти на першу сторінку',
+  },
+  pagination: {
+    /** The navigation landmark's name. */
+    label: 'Пагінація',
+    previous: 'Попередня сторінка',
+    next: 'Наступна сторінка',
+    /** A page link's name; the link itself shows only the number. */
+    page: (page: number): string => `Сторінка ${page}`,
   },
   filters: {
     /** The form's landmark name. */

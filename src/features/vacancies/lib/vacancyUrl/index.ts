@@ -1,9 +1,16 @@
-import { createLoader, createParser, type inferParserType, parseAsString } from 'nuqs';
+import {
+  createLoader,
+  createParser,
+  createSerializer,
+  type inferParserType,
+  parseAsString,
+} from 'nuqs';
 import type { z } from 'zod';
 
 import type { City } from '@/api/cities/citySchema';
 import { FLAG_TRUE } from '@/api/client/toSearchParams';
 import {
+  FIRST_PAGE,
   type VacancyListParams,
   vacancyFieldSchemas,
   vacancyListParamsSchema,
@@ -36,10 +43,8 @@ const VACANCY_URL_PARSERS = {
   city: parseAsNumberField(vacancyFieldSchemas.city),
   salaryFrom: parseAsNumberField(vacancyFieldSchemas.salaryFrom),
   remote: parseAsRemoteFlag,
-  // Raw text: the filters only drop a page or put back one a pending write would drop, and putting
-  // it back must spell it as the URL does (`0002`, `abc`). `toVacancyListParams` parses it.
-  // A replace, so a page drop that lands apart from its `q` write (the two debounce apart) adds no entry.
-  // A write that changes only `page` (pagination) must pass `history: 'push'`.
+  // Raw text, so a put-back page is spelled as the URL does (`0002`, `abc`); `toVacancyListParams` parses it.
+  // A replace: a page drop landing apart from its `q` write adds no entry. Pagination navigates by link.
   page: parseAsString.withOptions({ history: 'replace' }),
 };
 
@@ -48,6 +53,16 @@ type VacancyUrlValues = inferParserType<typeof VACANCY_URL_PARSERS>;
 
 /** Reads the list's keys from a query string; an invalid value is `null`, and the URL is never rewritten. */
 const loadVacancyUrl = createLoader(VACANCY_URL_PARSERS);
+
+const serializeVacancyUrl = createSerializer(VACANCY_URL_PARSERS);
+
+/**
+ * The query string of another page of the list the URL holds: every other key stays, an invalid
+ * one included, and page 1 drops `page`. Empty when nothing is left.
+ */
+function toPageSearch(searchParams: URLSearchParams, page: number): string {
+  return serializeVacancyUrl(searchParams, { page: page === FIRST_PAGE ? null : String(page) });
+}
 
 /**
  * The values with a `city` the loaded cities lack set to `null`: the one rule both readers
@@ -66,4 +81,4 @@ function toVacancyListParams(values: VacancyUrlValues): VacancyListParams {
 }
 
 export type { VacancyUrlValues };
-export { loadVacancyUrl, toVacancyListParams, VACANCY_URL_PARSERS, withKnownCity };
+export { loadVacancyUrl, toPageSearch, toVacancyListParams, VACANCY_URL_PARSERS, withKnownCity };

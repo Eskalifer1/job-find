@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { FilterForm } from '@/features/vacancies/components/FilterForm';
+import { Pagination } from '@/features/vacancies/components/Pagination';
 import { VacancyList } from '@/features/vacancies/components/VacancyList';
 import { VacancyListHeading } from '@/features/vacancies/components/VacancyListHeading';
 import { CITIES_STATUS, useCities } from '@/features/vacancies/hooks/useCities';
@@ -11,9 +12,10 @@ import { COPY } from '@/shared/copy';
 import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
 
 /**
- * The `/` route: the result count, the filters and the vacancies the URL's params ask for. A
- * reset link's plain click or the error block's retry moves focus to the heading, which survives
- * both (no keyboard opens on a touch device); a reset also starts the salary box over.
+ * The `/` route: the result count, the filters, the vacancies the URL's params ask for and their
+ * pages. A reset link's plain click, the error block's retry or a page link moves focus to the
+ * heading, which survives them all (no keyboard opens on a touch device); a reset also starts the
+ * salary box over.
  */
 function VacancyListPage() {
   const { params, isWaitingForCities } = useVacancyListParams();
@@ -26,6 +28,9 @@ function VacancyListPage() {
     runAction: resetFilters,
     focusTarget: focusHeading,
   } = useFocusBeforeAction<HTMLHeadingElement>(() => setResetNonce((nonce) => nonce + 1));
+
+  // The router scrolls to the top once the new URL is in; focus must not scroll ahead of it.
+  const changePage = () => headingRef.current?.focus({ preventScroll: true });
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +54,9 @@ function VacancyListPage() {
           retry();
         }}
         onFiltersReset={resetFilters}
+        onPageChange={changePage}
       />
+      <Pagination state={state} onPageChange={changePage} />
     </div>
   );
 }

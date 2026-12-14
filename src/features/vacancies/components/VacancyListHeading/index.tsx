@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 
 import { COPY } from '@/shared/copy';
 
-import { VACANCY_LIST_STATUS, type VacancyListState } from '../../lib/vacancyListState';
+import type { VacancyListState } from '../../lib/vacancyListState';
 import { ResetFiltersLink } from '../ResetFiltersLink';
 
 /** Props of the list heading. */
@@ -18,7 +18,8 @@ interface VacancyListHeadingProps {
 
 /**
  * The page's `<h1>` — the result count once there is one, 0 included, the list's name otherwise —
- * with the reset link on its right while a filter is on; below `sm:` the link wraps under it.
+ * with the reset link on its right while a filter is on; below `sm:` the link wraps under it. From
+ * `sm:` the row keeps the link's 44px height, so the link appearing does not move what is below.
  */
 function VacancyListHeading({
   state,
@@ -26,12 +27,11 @@ function VacancyListHeading({
   showReset,
   onResetClick,
 }: VacancyListHeadingProps) {
-  const hasCount =
-    state.status === VACANCY_LIST_STATUS.READY || state.status === VACANCY_LIST_STATUS.EMPTY;
-  const text = hasCount ? COPY.list.count(state.total) : COPY.list.title;
+  // Every state with an answer has a total; loading and failure have none.
+  const text = state.total === null ? COPY.list.title : COPY.list.count(state.total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:min-h-11">
       <h1 ref={headingRef} tabIndex={-1} className="font-semibold text-page-title">
         {text}
       </h1>
