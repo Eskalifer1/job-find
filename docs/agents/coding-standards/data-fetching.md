@@ -19,7 +19,8 @@ type for that shape (`typescript.md`). A parse failure throws and renders the er
 **`signal` from the query function goes to `fetch`**, so a superseded request is aborted.
 
 **Defaults** live once in the `QueryClient` (`src/app/`): `staleTime` 30 s; reference data that
-does not change within a session (cities) overrides with `Infinity`; retry up to 2 times on a
+does not change within a session (cities) overrides `staleTime` and `gcTime` with `Infinity`, and a
+list a User returns to with Back keeps `gcTime` 30 min; retry up to 2 times on a
 network error or 5xx, never on 4xx; refetch on window focus stays on.
 
 **A paginated or filtered list keeps the previous result** (`placeholderData: keepPreviousData`)

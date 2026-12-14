@@ -10,6 +10,11 @@ import { afterEach } from 'vitest';
 interface RenderWithProvidersOptions {
   /** The URL the browser starts at; any path renders `ui`. */
   url?: string;
+  /**
+   * The route pattern `ui` renders at, such as `/vacancies/:id`, so `useParams` works. Any other
+   * path renders nothing. The default `*` renders `ui` at every path.
+   */
+  routePath?: string;
   /** Pass one to read the cache after the render; the default is fresh per call. */
   queryClient?: QueryClient;
 }
@@ -34,15 +39,24 @@ function createTestQueryClient(): QueryClient {
 
 /**
  * Renders `ui` under a fresh `QueryClient` (retries off), the nuqs adapter and a browser router at
- * `url`. The router runs on jsdom's real history, because the nuqs adapter writes to it: assert
- * what nuqs or a `<Link>` did on `window.location` and `window.history.length`.
+ * `url`, with `ui` mounted at `routePath`. The router runs on jsdom's real history, because the
+ * nuqs adapter writes to it: assert what nuqs or a `<Link>` did on `window.location` and
+ * `window.history.length`.
  */
 function renderWithProviders(
   ui: ReactElement,
-  { url = '/', queryClient = createTestQueryClient() }: RenderWithProvidersOptions = {},
+  {
+    url = '/',
+    routePath = '*',
+    queryClient = createTestQueryClient(),
+  }: RenderWithProvidersOptions = {},
 ): RenderWithProvidersResult {
   window.history.replaceState(null, '', url);
-  const router = createBrowserRouter([{ path: '*', element: <NuqsAdapter>{ui}</NuqsAdapter> }]);
+  const router = createBrowserRouter([
+    { path: routePath, element: <NuqsAdapter>{ui}</NuqsAdapter> },
+    // A navigation away from `routePath` (a Back to the list) must not land on the router's error page.
+    { path: '*', element: null },
+  ]);
 
   routersToDispose.push(router);
   const result = render(

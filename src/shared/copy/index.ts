@@ -76,7 +76,20 @@ const COPY = {
     hoursAgo: (hours: number): string => RELATIVE_TIME.format(-hours, 'hour'),
     daysAgo: (days: number): string => RELATIVE_TIME.format(-days, 'day'),
   },
+  details: {
+    /** The skeleton's status text, and the tab title while it shows. */
+    loading: 'Завантаження вакансії',
+    notFoundTitle: 'Вакансію не знайдено',
+    errorMessage: 'Не вдалося завантажити вакансію. Перевірте з’єднання і спробуйте ще раз.',
+    factCity: 'Місто',
+    factSalary: 'Зарплата',
+    factPublished: 'Опубліковано',
+    descriptionHeading: 'Опис вакансії',
+  },
   favorites: {
+    /** The details toggle's visible text and name: the action it offers. */
+    save: 'Зберегти',
+    saved: 'Збережено',
     /** The card heart's name; the title tells twenty identical buttons apart. */
     saveVacancy: (title: string): string => `Зберегти вакансію «${title}»`,
   },

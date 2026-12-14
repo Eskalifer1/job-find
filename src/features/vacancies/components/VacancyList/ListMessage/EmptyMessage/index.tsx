@@ -1,7 +1,7 @@
 import { COPY } from '@/shared/copy';
 
+import { MessageBlock } from '../../../MessageBlock';
 import { ResetFiltersLink } from '../../../ResetFiltersLink';
-import { MessageBlock } from '../MessageBlock';
 
 /** Props of the empty block. */
 interface EmptyMessageProps {

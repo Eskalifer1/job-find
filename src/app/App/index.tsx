@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
 
+import { loadVacancyDetailsPage } from '@/app/loadVacancyDetailsPage';
+import { preloadWhenIdle } from '@/app/preloadWhenIdle';
 import { createQueryClient } from '@/app/queryClient';
 import { appRouter } from '@/app/router';
 
-/** Application root: the query cache around the router. */
+/**
+ * Application root: the query cache around the router. Once rendered, it warms the details
+ * chunk when the browser is idle, so the first click on a vacancy does not wait for it.
+ */
 function App() {
   const [queryClient] = useState(createQueryClient);
+
+  useEffect(() => preloadWhenIdle(loadVacancyDetailsPage), []);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -3,8 +3,10 @@ import { useRef } from 'react';
 import { COPY } from '@/shared/copy';
 import { useVisibleItemCount } from '@/shared/hooks/useVisibleItemCount';
 
+import { CARD_CLASSES } from '../../../lib/cardClasses';
+import { keyByOccurrence } from '../../../lib/keyByOccurrence';
+import { TagChip } from '../../TagChip';
 import { HiddenTagsChip } from './HiddenTagsChip';
-import { TagChip } from './TagChip';
 
 // What the "+N" chip takes at the end of the line: its padding and text, and the gap before it.
 // The row publishes it as `--chip-width`, which `TagChip` leaves free in the first tag. Inline
@@ -12,28 +14,9 @@ import { TagChip } from './TagChip';
 // the two stay equal.
 const CHIP_WIDTH_PX = 52;
 
-/** A tag with a React key that stays unique when the API repeats it. */
-interface KeyedTag {
-  /** The tag with its occurrence number, so a tag the API repeats still has its own key. */
-  key: string;
-  tag: string;
-}
-
 /** Props of the tag row. */
 interface TagListProps {
   tags: string[];
-}
-
-function keyTags(tags: string[]): KeyedTag[] {
-  const seen = new Map<string, number>();
-
-  return tags.map((tag) => {
-    const occurrence = seen.get(tag) ?? 0;
-
-    seen.set(tag, occurrence + 1);
-
-    return { key: `${tag}#${occurrence}`, tag };
-  });
 }
 
 /**
@@ -43,7 +26,7 @@ function keyTags(tags: string[]): KeyedTag[] {
 function TagList({ tags }: TagListProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const visibleCount = useVisibleItemCount(listRef, tags, CHIP_WIDTH_PX);
-  const visibleTags = keyTags(tags.slice(0, visibleCount));
+  const visibleTags = keyByOccurrence(tags.slice(0, visibleCount));
   const hiddenTags = tags.slice(visibleCount);
 
   return (
@@ -53,8 +36,10 @@ function TagList({ tags }: TagListProps) {
       data-overflow={hiddenTags.length ? '' : undefined}
       className="group flex min-w-0 gap-2 overflow-hidden [--chip-width:52px]"
     >
-      {visibleTags.map(({ key, tag }) => (
-        <TagChip key={key}>{tag}</TagChip>
+      {visibleTags.map(({ key, text }) => (
+        <TagChip key={key} className={CARD_CLASSES.TAG_IN_ROW}>
+          {text}
+        </TagChip>
       ))}
       {hiddenTags.length ? <HiddenTagsChip hiddenTags={hiddenTags} /> : null}
     </ul>

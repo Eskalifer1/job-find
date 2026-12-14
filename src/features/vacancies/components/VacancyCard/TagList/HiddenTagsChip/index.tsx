@@ -1,6 +1,7 @@
 import { COPY } from '@/shared/copy';
 
-import { TagChip } from '../TagChip';
+import { CARD_CLASSES } from '../../../../lib/cardClasses';
+import { TagChip } from '../../../TagChip';
 
 /** Props of the "+N" chip. */
 interface HiddenTagsChipProps {
@@ -13,7 +14,7 @@ function HiddenTagsChip({ hiddenTags }: HiddenTagsChipProps) {
   const names = hiddenTags.join(', ');
 
   return (
-    <TagChip>
+    <TagChip className={CARD_CLASSES.TAG_IN_ROW}>
       <span aria-hidden="true" title={names}>
         +{hiddenTags.length}
       </span>

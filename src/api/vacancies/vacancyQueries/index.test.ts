@@ -16,3 +16,9 @@ describe('vacancyQueries.list', () => {
     expect(vacancyQueries.list({ page: 2 }).queryKey).not.toEqual(vacancyQueries.list({}).queryKey);
   });
 });
+
+describe('vacancyQueries.list cache lifetime', () => {
+  it('keeps a page for 30 minutes after its last reader goes, so Back finds it after a long stay', () => {
+    expect(vacancyQueries.list({}).gcTime).toBe(30 * 60 * 1000);
+  });
+});

@@ -3,11 +3,8 @@ import { useState } from 'react';
 import { DIMMED } from '@/shared/constants/dimmed';
 import { cn } from '@/shared/lib/cn';
 
-import { CARD_CLASSES } from '../../../lib/cardClasses';
+import { LOGO_SIZES, type LogoSize } from '../../lib/logoSizes';
 import { LetterLogo } from './LetterLogo';
-
-// The size the mock draws on desktop; CSS shrinks it below `md:`. The attributes reserve the box.
-const LOGO_SIZE_PX = 56;
 
 /** Props of the company logo. */
 interface CompanyLogoProps {
@@ -15,26 +12,28 @@ interface CompanyLogoProps {
   /** Image URL, or `null` for a company without a logo. */
   logo: string | null;
   isClosed: boolean;
+  /** Where the logo is drawn; the card's by default. */
+  size?: LogoSize;
 }
 
 /** The company's logo image, or its letter when there is none or the image does not load. */
-function CompanyLogo({ name, logo, isClosed }: CompanyLogoProps) {
+function CompanyLogo({ name, logo, isClosed, size = 'card' }: CompanyLogoProps) {
   // Keyed by URL, so a card that gets a different logo tries the image again.
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
   if (!logo || failedLogo === logo) {
-    return <LetterLogo name={name} isClosed={isClosed} />;
+    return <LetterLogo name={name} isClosed={isClosed} size={size} />;
   }
 
   return (
     <img
       src={logo}
       alt=""
-      width={LOGO_SIZE_PX}
-      height={LOGO_SIZE_PX}
+      width={LOGO_SIZES[size].imagePx}
+      height={LOGO_SIZES[size].imagePx}
       loading="lazy"
       className={cn(
-        CARD_CLASSES.LOGO_BOX,
+        LOGO_SIZES[size].box,
         'border border-divider bg-surface object-contain',
         isClosed && DIMMED,
       )}

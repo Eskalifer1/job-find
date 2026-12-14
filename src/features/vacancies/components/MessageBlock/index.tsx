@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/shared/lib/cn';
 
-import { CARD_CLASSES } from '../../../../lib/cardClasses';
+import { CARD_CLASSES } from '../../lib/cardClasses';
 
 /** Props of the message box. */
 interface MessageBlockProps {

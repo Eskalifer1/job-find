@@ -26,7 +26,9 @@ with no body; the result surfaces as `isFavorite` on the next read of the vacanc
 
 - **Card**: an icon-only `<button aria-pressed>`, 44×44, named for its vacancy so twenty hearts are
   told apart ("Зберегти вакансію «Frontend-розробник»").
-- **Details**: the same button with visible text "Зберегти" / "Збережено".
+- **Details**: a button with visible text "Зберегти" / "Збережено" and no `aria-pressed` — the
+  text already names the state, and a pressed state on top would announce it twice. Disabled while
+  the page shows the list's copy (placeholder data).
 - **Look**: hover puts a `--color-accent-soft` circle behind the icon; pressed is a filled
   `--color-accent` heart.
 

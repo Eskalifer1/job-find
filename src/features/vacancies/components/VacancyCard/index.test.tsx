@@ -193,7 +193,7 @@ describe('VacancyCard', () => {
     expect(company.compareDocumentPosition(closed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('does not retry a failed prefetch', async () => {
+  it('retries a failed prefetch as any read does', async () => {
     let requests = 0;
     server.use(
       http.get(buildApiUrl('/vacancies/:id').href, () => {
@@ -214,6 +214,6 @@ describe('VacancyCard', () => {
     await waitFor(() =>
       expect(queryClient.getQueryState(vacancyKeys.detail(1))?.status).toBe('error'),
     );
-    expect(requests).toBe(1);
+    expect(requests).toBe(3);
   });
 });

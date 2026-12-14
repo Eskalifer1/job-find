@@ -3,8 +3,12 @@ import { createRoot } from 'react-dom/client';
 
 import { ENV } from '@/api/env';
 import { App } from '@/app/App';
+import { reloadOnPreloadError } from '@/app/reloadOnPreloadError';
 
 import './styles/index.css';
+
+// A tab on an old build asks for chunks a newer deploy removed; one reload fetches the new build.
+reloadOnPreloadError();
 
 const root = document.getElementById('root');
 

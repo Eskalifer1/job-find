@@ -1,6 +1,6 @@
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
 
-import { Badges } from './Badges';
+import { Badges } from '../../Badges';
 import { VacancyTitle } from './VacancyTitle';
 
 /** Props of the card header. */
@@ -25,7 +25,11 @@ function CardHeader({ id, title, companyName, isHot, isClosed }: CardHeaderProps
       <p className="col-start-2 row-start-2 mt-0.5 min-w-0 break-words text-card-body text-muted md:order-2 md:mt-0 md:basis-full">
         {companyName}
       </p>
-      <Badges isHot={isHot} isClosed={isClosed} />
+      <Badges
+        isHot={isHot}
+        isClosed={isClosed}
+        className="col-span-full row-start-3 mt-3 md:order-1 md:mt-0"
+      />
     </div>
   );
 }
