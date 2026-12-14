@@ -4,14 +4,15 @@ import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
 
 /**
  * Returns a function that warms the cache for a vacancy's details page, called when the User
- * hovers or focuses a link to it. A fresh cache entry is not fetched again (`staleTime`), and a
- * failed prefetch is not retried: the details page fetches on its own if the User opens it.
+ * hovers or focuses a link to it. A fresh cache entry is not fetched again (`staleTime`). It retries
+ * as any read does: the details page opened meanwhile joins this request, which must not fail on
+ * the first transient error.
  */
 function usePrefetchVacancyDetail(): (vacancyId: number) => void {
   const queryClient = useQueryClient();
 
   return (vacancyId) => {
-    void queryClient.query({ ...vacancyQueries.detail(vacancyId), retry: false }).catch(noop);
+    void queryClient.query(vacancyQueries.detail(vacancyId)).catch(noop);
   };
 }
 

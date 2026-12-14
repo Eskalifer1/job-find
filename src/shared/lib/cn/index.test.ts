@@ -25,6 +25,14 @@ describe('cn', () => {
       'text-logo-letter',
       'text-logo-letter-mobile',
       'text-card-date',
+      'text-logo-letter-details',
+      'text-logo-letter-details-mobile',
+      'text-details-title-mobile',
+      'text-details-company',
+      'text-details-label',
+      'text-details-action',
+      'text-details-heading',
+      'text-details-body',
     ])('%s keeps a text color beside it', (step) => {
       expect(cn(step, 'text-link')).toBe(`${step} text-link`);
       expect(cn('text-link', step)).toBe(`text-link ${step}`);

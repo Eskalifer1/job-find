@@ -58,6 +58,25 @@
   --text-logo-letter--line-height: 1.625rem;
   --text-logo-letter-mobile: 1.25rem;
   --text-logo-letter-mobile--line-height: 1.625rem;
+
+  /* Details type steps: desktop 91:434, mobile 91:475; title and company 91:438, facts 91:449,
+     description 91:470, toggle 91:425, back link 91:431, letter logo 91:438. */
+  --text-details-title-mobile: 1.375rem;
+  --text-details-title-mobile--line-height: 1.75rem;
+  --text-details-company: 1rem;
+  --text-details-company--line-height: 1.375rem;
+  --text-details-label: 0.8125rem;
+  --text-details-label--line-height: 1.125rem;
+  --text-details-action: 0.9375rem;
+  --text-details-action--line-height: 1.5rem;
+  --text-details-heading: 1.25rem;
+  --text-details-heading--line-height: 1.75rem;
+  --text-details-body: 1rem;
+  --text-details-body--line-height: 1.625rem;
+  --text-logo-letter-details: 1.75rem;
+  --text-logo-letter-details--line-height: 2.4375rem;
+  --text-logo-letter-details-mobile: 1.5rem;
+  --text-logo-letter-details-mobile--line-height: 2.125rem;
 }
 
 @layer base {

@@ -2,7 +2,7 @@ import { COPY } from '@/shared/copy';
 import { cn } from '@/shared/lib/cn';
 
 import { ACTION_CLASSES } from '../../../../lib/actionClasses';
-import { MessageBlock } from '../MessageBlock';
+import { MessageBlock } from '../../../MessageBlock';
 
 /** Props of the error block. */
 interface ErrorMessageProps {

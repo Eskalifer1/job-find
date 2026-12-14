@@ -2,6 +2,8 @@
 const ROUTES = {
   LIST: '/',
   VACANCIES: '/vacancies',
+  /** The details route's pattern; `vacancyPath` builds a concrete one. */
+  VACANCY: '/vacancies/:id',
 } as const;
 
 /** The path of one vacancy's details page. */

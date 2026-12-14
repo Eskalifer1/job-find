@@ -2,10 +2,10 @@ import type { Vacancy } from '@/api/vacancies/vacancySchema';
 import { cn } from '@/shared/lib/cn';
 
 import { CARD_CLASSES } from '../../lib/cardClasses';
+import { CompanyLogo } from '../CompanyLogo';
 import { FavoriteButton } from '../FavoriteButton';
 import { CardHeader } from './CardHeader';
 import { CardMeta } from './CardMeta';
-import { CompanyLogo } from './CompanyLogo';
 import { PublishedDate } from './PublishedDate';
 import { TagList } from './TagList';
 
