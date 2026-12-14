@@ -37,8 +37,9 @@ so the project can be reviewed without a token.
 - **React Router (data mode)** for routing, **TanStack Query** for server state, **the URL** as
   the single source of truth for filters and the page, so every search is a shareable link and the
   back button works.
-- **Zod** validates every API response and the URL params; invalid params are dropped and the URL
-  is normalized.
+- **Zod** validates every API response and the URL params.
+- **nuqs** for the URL state the filter form edits — the live search's debounce, Back/Forward sync
+  and history entries come from it instead of a hand-written layer.
 - **Tailwind v4** with the Figma tokens in `@theme`; no UI kit. Classes combine through `cn()`
   (`clsx` + `tailwind-merge`, told about the custom type steps), and icons are `.svg` files
   imported as components with `vite-plugin-svgr`.

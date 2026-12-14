@@ -8,9 +8,6 @@ const CARD_CLASSES = {
   LOGO_BOX: 'size-12 shrink-0 rounded-logo md:size-14',
   /** The text color of what a closed vacancy mutes. */
   CLOSED_TEXT: 'text-muted',
-  /** A button or link inside a list message block. */
-  MESSAGE_ACTION:
-    'inline-flex min-h-11 items-center rounded-control px-5 font-semibold motion-safe:transition-colors',
 } as const;
 
 export { CARD_CLASSES };

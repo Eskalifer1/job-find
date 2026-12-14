@@ -8,11 +8,8 @@ from a Figma mock; the UI is Ukrainian.
 
 **Vacancy**: one job posting from `GET /vacancies`. Never "job" or "offer" in code.
 
-**Filters**: `q`, `city`, `salaryFrom`, `remote` — the search the User submits; with `page` they are
+**Filters**: `q`, `city`, `salaryFrom`, `remote` — the search the User applies; with `page` they are
 the **list params**, held in the URL.
-
-**Draft**: the filter form's local copy of the filters before submit.
-_Avoid_: form state.
 
 **Favorite**: a vacancy the User saved with the heart (`isFavorite`, `POST` / `DELETE
 /favorites/:id`).

@@ -1,7 +1,7 @@
 import { COPY } from '@/shared/copy';
 import { cn } from '@/shared/lib/cn';
 
-import { CARD_CLASSES } from '../../../../lib/cardClasses';
+import { ACTION_CLASSES } from '../../../../lib/actionClasses';
 import { MessageBlock } from '../MessageBlock';
 
 /** Props of the error block. */
@@ -17,7 +17,7 @@ function ErrorMessage({ onRetry }: ErrorMessageProps) {
       <button
         type="button"
         onClick={onRetry}
-        className={cn(CARD_CLASSES.MESSAGE_ACTION, 'bg-accent text-surface hover:bg-accent-hover')}
+        className={cn(ACTION_CLASSES.BASE, ACTION_CLASSES.PRIMARY)}
       >
         {COPY.list.retry}
       </button>

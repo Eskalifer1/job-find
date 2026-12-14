@@ -1,24 +1,21 @@
-import { Link } from 'react-router';
-
-import { ROUTES } from '@/shared/constants/routes';
 import { COPY } from '@/shared/copy';
-import { cn } from '@/shared/lib/cn';
 
-import { CARD_CLASSES } from '../../../../lib/cardClasses';
+import { ResetFiltersLink } from '../../../ResetFiltersLink';
 import { MessageBlock } from '../MessageBlock';
 
+/** Props of the empty block. */
+interface EmptyMessageProps {
+  /** Runs on the reset link's click, before the navigation unmounts the block holding it. */
+  onResetClick: () => void;
+}
+
 /** No vacancy matches: what happened, a hint, and a link back to the unfiltered list. */
-function EmptyMessage() {
+function EmptyMessage({ onResetClick }: EmptyMessageProps) {
   return (
     <MessageBlock>
       <p className="font-semibold text-card-title">{COPY.list.emptyTitle}</p>
       <p className="text-muted">{COPY.list.emptyHint}</p>
-      <Link
-        to={ROUTES.LIST}
-        className={cn(CARD_CLASSES.MESSAGE_ACTION, 'border border-line text-ink hover:border-ink')}
-      >
-        {COPY.list.resetFilters}
-      </Link>
+      <ResetFiltersLink onPlainClick={onResetClick} />
     </MessageBlock>
   );
 }

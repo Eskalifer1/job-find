@@ -13,14 +13,15 @@ runs them is `scripts/gate.sh`; CI is `.github/workflows/ci.yml`.
 
 **Test behavior through what the User perceives**: `getByRole` with the accessible name first,
 `getByLabelText` for fields, `getByText` for copy. `getByTestId` only when no role or text exists.
-`userEvent`, never `fireEvent`.
+`userEvent`, never `fireEvent` — except an event no User can cause, such as an `<img>` `error`.
 
 **HTTP is mocked at the network, never at the module.** Integration tests use the MSW handlers
 from `src/mocks/` and override one per test with `server.use(...)` for an error or an edge case.
 `vi.mock` of `api/` or of `fetch` is not used.
 
 **A test that needs the router or the query cache renders through the helper in `src/test/`**,
-which gives each test a fresh `QueryClient` (retries off) and a memory router at a given URL.
+which gives each test a browser router on jsdom's history at a given URL — nuqs writes to `window.history`, which a memory router never sees.
+Assert URL state on `window.location` and `history.length`.
 
 **Time is fixed** with `vi.setSystemTime` in any test touching relative dates.
 

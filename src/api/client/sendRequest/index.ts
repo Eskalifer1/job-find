@@ -29,5 +29,5 @@ async function sendRequest(path: string, options: SendRequestOptions = {}): Prom
   return response;
 }
 
-export type { SendRequestOptions };
+export type { RequestMethod, SendRequestOptions };
 export { sendRequest };

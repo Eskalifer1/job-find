@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { cityListSchema } from '@/api/cities/citySchema';
 import { vacancySchema } from '@/api/vacancies/vacancySchema';
@@ -90,5 +90,26 @@ describe('fixtures', () => {
     expect(
       Date.parse(later[0]?.publishedAt ?? '') - Date.parse(vacancies[0]?.publishedAt ?? ''),
     ).toBe(MS_PER_DAY);
+  });
+
+  describe('yesterday', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    // 22:30 UTC is 01:30 on June 16 in Kyiv, but still June 15 in Los Angeles and already June 16 in Auckland.
+    it.each(['America/Los_Angeles', 'Pacific/Auckland', 'UTC'])(
+      'is noon of the previous Kyiv day on a machine in %s',
+      (zone) => {
+        vi.stubEnv('TZ', zone);
+
+        const published = createVacancyFixtures(new Date('2026-06-15T22:30:00.000Z')).map(
+          (vacancy) => vacancy.publishedAt,
+        );
+
+        // Noon on June 15 in Kyiv (UTC+3 in summer).
+        expect(published).toContain('2026-06-15T09:00:00.000Z');
+      },
+    );
   });
 });

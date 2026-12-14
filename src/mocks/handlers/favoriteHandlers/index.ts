@@ -16,7 +16,7 @@ interface FavoriteResolverArgs {
 // One handler per verb: `204` for a digits id, `404` otherwise, and `change` does the work.
 function respondToFavorite(change: (id: number) => void) {
   return ({ params }: FavoriteResolverArgs) => {
-    const id = readNonNegativeInt(params['id']);
+    const id = readNonNegativeInt(params.id);
 
     if (id == null) {
       return new HttpResponse(null, { status: HTTP_STATUS.NOT_FOUND });

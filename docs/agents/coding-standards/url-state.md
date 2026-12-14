@@ -4,31 +4,37 @@ How state that must survive a reload, the back button or a shared link lives in 
 params a feature owns and what they mean is its doc in `docs/features/`; the requests built from
 them are `data-fetching.md`.
 
-**The URL is the single source of truth** for that state. One hook per feature, in
-`features/<feature>/hooks/`, reads it through React Router's `useSearchParams`, parses it with a
-Zod schema and returns typed values plus the setters. No component reads `searchParams` directly.
+**The URL is the single source of truth** for that state, read and written through **nuqs**. No component reads
+`searchParams` directly. A feature has two hooks in `features/<feature>/hooks/`, one per reader:
 
-**Parsing drops what is invalid and normalizes the URL with `replace`** — a malformed or
-out-of-domain value vanishes without a history entry. A well-formed value the data cannot satisfy
-(a page past the last) is not invalid; the feature doc says what it renders. A check that needs
-loaded data (an id from a reference list) runs once that data is in.
+- **The form's hook** (`useVacancyFilters`) holds nuqs state — every key as raw text, so a field
+  shows each keystroke and a typed trailing space — plus the setters, each with its write timing.
+- **The request's hook** (`useVacancyListParams`) reads the committed URL through `useSearchParams`
+  (nuqs writes with `shallow: false`), so a debounced write reaches the request once, when it lands.
 
-**One schema per param set holds every rule** — trim, domain, default-to-absent — declared field by
-field, each with its own `.catch`, so one bad value drops only itself. The URL hook, the query key
-and the request all go through it, and one generic serializer writes the result back to a query
-string.
+**One Zod schema per param set decides what the text means** — trim, domain, default-to-absent —
+field by field, each with its own `.catch`, so one bad value drops only itself. The nuqs parsers
+are built from those field schemas (`createParser`), the request's hook reads through a nuqs
+`createLoader`, and the query key and the request go through the schema; one generic serializer
+writes params back to a query string. A key a no-op write must put back as spelled (`page`) stays
+raw text in nuqs and is parsed for the request only.
+
+**An invalid value is ignored, and the URL is left as it is.** It is absent from the request and
+shows as empty in its field. A well-formed value the data cannot satisfy (a page past the last) is
+not invalid; the feature doc says what it renders. A check that needs loaded data (an id from a
+reference list) runs once that data is in, through one predicate both readers share.
 
 **Empty and default values never reach the URL** — no `q=`, no `page=1`, no `remote=false`.
 
-**A User change pushes a history entry; normalization replaces.** Back walks through what the User
-did, never through a URL the app corrected.
+**A User change pushes a history entry; a change that means the same list writes none.** Compare
+parsed values, never raw text; a same-list write only cancels what is pending and leaves every
+other key as spelled. Text typed into a live field is debounced (nuqs `limitUrlUpdates`), so a
+burst is one entry, and another filter written meanwhile carries the pending text in the same
+entry. When the state paginates, every filter write drops the page.
 
-**A form editing URL state is a draft.** It is seeded from the URL, edited locally, and written back
-on submit. A URL change from outside — back, forward, a pasted link — re-seeds it. When the state
-paginates, a submit resets the page.
-
-**The URL holds the plain value, the field holds the display.** A formatted input (digits grouped
-with spaces) strips its formatting before writing.
+**A field applied only on submit keeps local state**, seeded from its URL key and re-seeded during
+render (not in an effect, not by a `key` remount, so focus stays) only when that key's value
+changes or a reset counter bumps; writes of other keys leave its unapplied text alone.
 
 **Navigation is links** — pagination, a reset, a filter shortcut are `<Link>` with the other params
 kept, so they open in a new tab and need no JavaScript to be a valid target.

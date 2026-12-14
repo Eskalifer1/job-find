@@ -23,7 +23,7 @@ the gate.
 **Focus comes from one rule and needs no class.** `:focus-visible` in `src/styles/index.css` draws
 the 2px link-colored ring on everything. Write no `focus:` / `focus-visible:` ring utilities, and
 never `outline-none` without a replacement. The exceptions are a stretched-link card (`components.md`) and a
-`tabIndex={-1}` element that only receives focus from code, such as a region focused after a retry.
+`tabIndex={-1}` element that only receives focus from code, such as a page heading focused after a reset or a retry.
 
 **Classes are combined with `cn()`** from `src/shared/lib/cn` (`clsx` + `tailwind-merge`), so a
 conditional class and an override from a prop never fight. A component with more than two visual variants maps them in a `const` object

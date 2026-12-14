@@ -13,8 +13,10 @@ root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
 cd "$root" || exit 1
 mkdir -p .scratch
 
-# Fingerprint: the commit, plus every uncommitted change and untracked file on top of it.
-now=$( { git rev-parse -q --verify HEAD; git diff HEAD 2>/dev/null; git ls-files -z --others --exclude-standard | xargs -0 cat 2>/dev/null; } | shasum | cut -d' ' -f1)
+# Fingerprint: the commit, plus every uncommitted change and untracked file on top of it, plus the
+# mtime and size of `.env` (never its content), so switching the API URL invalidates the cache.
+env_stamp=$(stat -c '%Y %s' .env 2>/dev/null || stat -f '%m %z' .env 2>/dev/null)
+now=$( { git rev-parse -q --verify HEAD; git diff HEAD 2>/dev/null; git ls-files -z --others --exclude-standard | xargs -0 cat 2>/dev/null; echo "$env_stamp"; } | shasum | cut -d' ' -f1)
 green=$(cat .scratch/gate.green 2>/dev/null)
 case "$green" in
   "e2e $now") echo "$level gate: green, inputs unchanged since the last green e2e gate"; exit 0 ;;

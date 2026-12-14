@@ -1,4 +1,4 @@
-import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
+import { useHasMounted } from '@/shared/hooks/useHasMounted';
 
 import { VACANCY_LIST_STATUS, type VacancyListState } from '../../lib/vacancyListState';
 import { ListMessage } from './ListMessage';
@@ -8,22 +8,24 @@ import { VacancyCards } from './VacancyCards';
 /** Props of the list region. */
 interface VacancyListProps {
   state: VacancyListState;
+  /** Runs on the error block's retry button; the page moves focus, since the button unmounts as the list changes. */
   onRetry: () => void;
+  /** Runs on a plain click of the empty block's reset link, before it navigates; the page moves focus to the heading. */
+  onFiltersReset: () => void;
 }
 
 /**
  * The list region in every state it can be in: skeleton cards on first load, the cards (dimmed
  * while the previous page stays on screen), the empty block and the error block with its retry.
  */
-function VacancyList({ state, onRetry }: VacancyListProps) {
-  // The retry button unmounts as the list reloads; focus moves to the region instead of the body.
-  const { targetRef, runAction: retryAndKeepFocus } = useFocusBeforeAction<HTMLDivElement>(onRetry);
+function VacancyList({ state, onRetry, onFiltersReset }: VacancyListProps) {
+  // Empty at first mount, so the text that follows is a change a screen reader announces.
+  const hasMounted = useHasMounted();
   const isBusy = state.status === VACANCY_LIST_STATUS.LOADING || state.isPlaceholderData;
 
   return (
     <div>
-      {/* A focus target for retry, not a tab stop, so it draws no ring of its own. */}
-      <div ref={targetRef} aria-busy={isBusy} tabIndex={-1} className="outline-none">
+      <div aria-busy={isBusy}>
         {state.status === VACANCY_LIST_STATUS.LOADING ? <SkeletonList /> : null}
         {state.status === VACANCY_LIST_STATUS.READY ? (
           <VacancyCards items={state.items} isPlaceholderData={state.isPlaceholderData} />
@@ -31,7 +33,9 @@ function VacancyList({ state, onRetry }: VacancyListProps) {
       </div>
       {/* Outside the busy region, which a screen reader may hold back; mounted in every state. */}
       <div role="status">
-        <ListMessage state={state} onRetry={retryAndKeepFocus} />
+        {hasMounted ? (
+          <ListMessage state={state} onRetry={onRetry} onResetClick={onFiltersReset} />
+        ) : null}
       </div>
     </div>
   );
