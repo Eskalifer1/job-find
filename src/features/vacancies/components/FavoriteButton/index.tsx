@@ -1,5 +1,4 @@
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
-import { DIMMED } from '@/shared/constants/dimmed';
 import { COPY } from '@/shared/copy';
 import HeartIcon from '@/shared/icons/heart.svg?react';
 import { cn } from '@/shared/lib/cn';
@@ -15,32 +14,24 @@ interface FavoriteButtonProps {
 }
 
 /**
- * The heart on a vacancy card. A click saves or removes the vacancy; the heart keeps its state,
- * disabled and `aria-busy`, until the request answers, as does every other button for the vacancy.
+ * The heart on a vacancy card. A click saves or removes the vacancy and the heart flips at once,
+ * as does every other button for the vacancy; it stays enabled, so the last click wins.
  */
 function FavoriteButton({ id, title, isFavorite }: FavoriteButtonProps) {
-  const { isPending, setFavorite } = useToggleFavorite(id);
+  const { isFavorite: isSaved, toggle } = useToggleFavorite(id, isFavorite);
 
   return (
     <button
       type="button"
-      aria-pressed={isFavorite}
+      aria-pressed={isSaved}
       aria-label={COPY.favorites.saveVacancy(title)}
-      aria-busy={isPending}
-      aria-disabled={isPending || undefined}
-      onClick={() => {
-        if (!isPending) {
-          setFavorite(!isFavorite);
-        }
-      }}
+      onClick={toggle}
       className={cn(
-        'relative z-10 flex size-11 items-center justify-center rounded-full motion-safe:transition-colors',
-        isFavorite ? 'text-accent' : 'text-ink',
-        !isPending && 'hover:bg-accent-soft',
-        isPending && DIMMED,
+        'relative z-10 flex size-11 items-center justify-center rounded-full motion-safe:transition-colors hover:bg-accent-soft',
+        isSaved ? 'text-accent' : 'text-ink',
       )}
     >
-      <HeartIcon className={cn('size-6', isFavorite && 'fill-current')} />
+      <HeartIcon className={cn('size-6', isSaved && 'fill-current')} />
     </button>
   );
 }

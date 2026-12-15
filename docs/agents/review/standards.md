@@ -20,8 +20,8 @@ docs are the rule book; a finding cites one of them by path and line.
    (`typescript.md`).
 3. **State** — the ladder in `components.md`: URL state read only through the URL hook, server data
    only through `api/` query options, nothing from the query cache copied into `useState`.
-4. **Data** — keys from the factory, `signal` passed, an optimistic mutation's three steps and its
-   `scope` (`data-fetching.md`); empty values out of the URL, normalization with `replace`
+4. **Data** — keys from the factory, `signal` passed, an optimistic mutation's pending value and
+   its `scope` (`data-fetching.md`); empty values out of the URL, normalization with `replace`
    (`url-state.md`).
 5. **Styling** — tokens over arbitrary values, `motion-safe:`, no focus utilities (`styling.md`).
 6. **Tests** — the layer matches `docs/testing.md`; queries by role; MSW at the network, no

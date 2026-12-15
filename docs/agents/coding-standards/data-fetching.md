@@ -47,24 +47,23 @@ its failure as loading until the value is checked, instead of disabling the requ
 For a server-confirmed update, block repeat activation during the request. In `onSuccess`, cancel
 matching reads before patching existing cache entries, then invalidate the affected queries. A
 single-field patch preserves each entry's server-read timestamp. On failure, leave the cache intact
-and show the feature's error feedback. See `docs/features/favorites.md` for an example.
+and show the feature's error feedback.
 
 **A write that fails without an answer from the server** (not an `ApiError`: a timeout, a dropped
 connection) may have been applied, so the entity's lists and detail are invalidated.
 
 ### Optimistic mutations
 
-1. `onMutate`: `cancelQueries` for the domain's `all` key, snapshot every cached copy of the
-   entity (each list page and the detail), then write the new value into each with
-   `setQueriesData` / `setQueryData`.
-2. `onError`: restore the snapshot and show the failure toast the feature doc names.
-3. `onSettled`: `invalidateQueries` for the domain's `all` key so the server's truth wins — only
-   when this is the last mutation with its `mutationKey` in flight
-   (`isMutating({ mutationKey }) === 1`). A refetch that starts while another entity's mutation is
-   pending overwrites that one's optimistic value.
+**Show the pending write; keep the cache confirmed.** The mutation hook returns the `variables` of
+the latest pending mutation with its `mutationKey` (`useMutationState`), else the cached value.
+Nothing is written in `onMutate`, so there is no snapshot to restore, and a read that answers
+during the write cannot show the old value. `onSuccess` patches the cache as for a
+server-confirmed update. See `useToggleFavorite`.
 
-**Mutations of one entity are serialized** with a `scope` id of `<action>-<entityId>`, so a fast
-double click lands in order and the last click wins.
+- **Mutations of one entity are serialized** with a `scope` id per entity, and the control stays
+  enabled: the last click wins.
+- **Only the last write in a chain reports its failure.**
+- **`networkMode: 'always'`**, so an offline write fails instead of showing as done until reconnect.
 
 **An idempotent endpoint answering `204`** is safe to retry on a network error, and its mutation
 parses no body.

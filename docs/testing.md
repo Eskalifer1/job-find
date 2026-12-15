@@ -8,7 +8,7 @@ runs them is `scripts/gate.sh`; CI is `.github/workflows/ci.yml`.
 | Layer | Tool | Where | What it proves |
 | --- | --- | --- | --- |
 | Unit | Vitest | `src/**/index.test.ts` | A pure function: parsing, formatting, pagination range, plural forms. |
-| Integration | Vitest + RTL + MSW | `src/**/index.test.tsx` | A component or page against mocked HTTP: filters write the URL, pagination, the heart's rollback. |
+| Integration | Vitest + RTL + MSW | `src/**/index.test.tsx` | A component or page against mocked HTTP: filters write the URL, pagination, the heart's return on a failure. |
 | End to end | Playwright + axe | `e2e/<flow>.spec.ts` | A User flow in a real browser on demo mode, desktop and mobile, with zero axe violations. |
 
 **Test behavior through what the User perceives**: `getByRole` with the accessible name first,
