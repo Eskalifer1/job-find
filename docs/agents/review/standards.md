@@ -2,11 +2,11 @@
 
 The review axis that judges a change against this repo's written coding standards. What may be
 reported at all is `docs/agents/coding-standards/review-boundaries.md`; accessibility is its own
-axis (`.claude/skills/a11y-review/SKILL.md`).
+axis (`.agents/skills/a11y-review/SKILL.md`).
 
 ## Read first
 
-`.claude/bin/standards.sh` with the profiles the changed files earn — `ui` for a `.tsx`, `data` for
+`.agents/bin/standards.sh` with the profiles the changed files earn — `ui` for a `.tsx`, `data` for
 `src/api/` or a hook reading the query cache or the URL, `test` for a test file — in one call. Those
 docs are the rule book; a finding cites one of them by path and line.
 

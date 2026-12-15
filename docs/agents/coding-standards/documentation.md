@@ -7,8 +7,8 @@ props is `components.md`.
 changing it. **Two lines, and three is the exception that has earned it.** A comment grown into a
 paragraph is a decision, and decisions live in the standards, feature or design doc they shape;
 the comment then carries one line and the doc's path. **A fourth line is refused as a file is written** — Biome has
-no such rule, so `.claude/hooks/long-comment.awk` counts the run and the `PostToolUse` hook hands it
-back (`.claude/hooks/gate-written-file.sh`). JSDoc is exempt, being the export's contract, and is still read
+no such rule, so `.agents/hooks/long-comment.awk` counts the run and the `PostToolUse` hook hands it
+back (`.agents/hooks/gate-written-file.sh`). JSDoc is exempt, being the export's contract, and is still read
 against the rest of this file. Where code needs a comment to be followed at all, rename the
 thing or split the function instead.
 

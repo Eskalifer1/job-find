@@ -9,7 +9,7 @@
   "skillListingMaxDescChars": 220,
 
   "_comment_deny": "The first deny block trims the system prompt as well as permissions: every denied bare tool name drops that tool's schema from each request, and each Agent(<type>) line drops a row from the agent listing. Delete a line to bring that tool back.",
-  "_comment_git": "Agents never commit, push or open a PR: the user does all three from the handoff /build prints (docs/git-workflow.md). Bash rules are prefix patterns; `git -C . commit` would slip past, so the rule is also stated in CLAUDE.md.",
+  "_comment_git": "Agents never commit, push or open a PR: the user does all three from the handoff /build prints (docs/git-workflow.md). Bash rules are prefix patterns; `git -C . commit` would slip past, so the rule is also stated in AGENTS.md.",
 
   "hooks": {
     "PostToolUse": [
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gate-written-file.sh",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/hooks/post-write.mjs\"",
             "timeout": 360
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/implementer-stop.sh",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.agents/hooks/implementer-stop.sh",
             "timeout": 360
           }
         ]
@@ -41,8 +41,9 @@
   "permissions": {
     "allow": [
       "Bash(scripts/gate.sh *)",
-      "Bash(.claude/bin/standards.sh *)",
-      "Bash(.claude/bin/review-context.sh *)",
+      "Bash(.agents/bin/build-context.sh)",
+      "Bash(.agents/bin/standards.sh *)",
+      "Bash(.agents/bin/review-context.sh *)",
       "Bash(yarn check*)",
       "Bash(yarn typecheck)",
       "Bash(yarn spellcheck*)",

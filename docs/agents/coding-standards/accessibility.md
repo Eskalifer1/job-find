@@ -1,7 +1,7 @@
 # Accessibility
 
 What this project promises a keyboard and screen-reader user, and who enforces each part. How a
-surface is reviewed against it is `.claude/skills/a11y-review/SKILL.md`; what a review may report at
+surface is reviewed against it is `.agents/skills/a11y-review/SKILL.md`; what a review may report at
 all is `review-boundaries.md`.
 
 **The target is WCAG 2.2 level AA**, and a finding cites its success criterion by number.
@@ -16,7 +16,7 @@ in that set needs a doc or a review; it is red at the gate.
 accessible name, keyboard reach and focus movement, ARIA state that tracks real state, forms and
 authentication, dynamic content and timing, pointer and target, page level, non-visual cues, locale
 markup, and layout resilience. Which Level A and AA criterion falls under which category — and which
-are held by a token or a browser instead — is `.claude/skills/a11y-review/checklist.md`, the one
+are held by a token or a browser instead — is `.agents/skills/a11y-review/checklist.md`, the one
 place the mapping lives.
 
 **Tokens hold contrast and focus rings.** Color and focus styling come from the `@theme` tokens and

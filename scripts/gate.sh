@@ -8,7 +8,7 @@
 # prints the head of each failed log itself — callers never read the logs back.
 
 level="${1:-full}"
-case "$level" in fast|e2e) ;; *) level=full ;; esac
+case "$level" in fast|e2e|--cached-full) ;; *) level=full ;; esac
 root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 cd "$root" || exit 1
 mkdir -p .scratch
@@ -18,6 +18,9 @@ mkdir -p .scratch
 env_stamp=$(stat -c '%Y %s' .env 2>/dev/null || stat -f '%m %z' .env 2>/dev/null)
 now=$( { git rev-parse -q --verify HEAD; git diff HEAD 2>/dev/null; git ls-files -z --others --exclude-standard | xargs -0 cat 2>/dev/null; echo "$env_stamp"; } | shasum | cut -d' ' -f1)
 green=$(cat .scratch/gate.green 2>/dev/null)
+if [ "$level" = --cached-full ]; then
+  case "$green" in "full $now"|"e2e $now") exit 0 ;; *) exit 1 ;; esac
+fi
 case "$green" in
   "e2e $now") echo "$level gate: green, inputs unchanged since the last green e2e gate"; exit 0 ;;
   "full $now") [ "$level" = e2e ] || { echo "$level gate: green, inputs unchanged since the last green full gate"; exit 0; } ;;
@@ -36,6 +39,7 @@ run() {
 }
 
 failed=""
+run agent-config node scripts/sync-agent-config.mjs --check
 run check yarn check
 run typecheck yarn typecheck
 run spellcheck yarn spellcheck

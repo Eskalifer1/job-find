@@ -4,7 +4,7 @@
   // English for code and docs, Ukrainian for UI copy: both dictionaries apply to every file.
   "language": "en,uk",
   "import": ["@cspell/dict-uk-ua/cspell-ext.json"],
-  "files": ["**", ".claude/**", ".github/**"],
+  "files": ["**", ".agents/**", ".claude/**", ".codex/**", ".github/**"],
   "useGitignore": true,
   "ignorePaths": [
     ".git/**",
