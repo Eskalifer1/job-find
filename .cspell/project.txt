@@ -5,6 +5,7 @@ devtools
 docnote
 fontsource
 frontmatter
+focusable
 jsdom
 lefthook
 LLMS
@@ -23,6 +24,7 @@ unmatch
 unstub
 viewports
 vite
+vercel
 vitest
 Wakeup
 WCAG

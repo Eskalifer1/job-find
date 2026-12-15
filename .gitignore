@@ -27,9 +27,12 @@
 *.log
 .vercel
 
-# Claude Code: personal settings stay local; a global gitignore may hide skills, so re-include them
+# Agent adapters and shared skills are tracked. Personal Claude settings stay local.
 .claude/settings.local.json
 !.claude/skills/
+!.agents/
+!.agents/skills/
+!.codex/
 
 # Agent scratch space: gate logs, briefs, review snapshots. The folder itself is tracked.
 .scratch/*

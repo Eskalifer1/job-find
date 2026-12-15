@@ -18,4 +18,4 @@ icon gets the size from padding, not from a bigger glyph.
 **Images reserve their box**: `width` and `height` on every `<img>`, so the list does not shift as
 logos load.
 
-The browser check measures all of this at 320, 768, 1024, 1279 and 1280 (`.claude/agents/browser-check.md`).
+The browser check measures all of this at 320, 768, 1024, 1279 and 1280 (`.agents/roles/browser-check.md`).

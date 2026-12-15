@@ -60,28 +60,17 @@ so the project can be reviewed without a token.
 
 ## Working with AI agents
 
-I use Claude Code personally, so the repo is set up **Claude-first**: `CLAUDE.md` is a short
-switchboard that routes each kind of task to the one doc that answers it, and everything else loads
-on demand.
+[AGENTS.md](AGENTS.md) routes Claude Code and Codex to the same repository rules and workflows.
+Start work with `/build` in Claude Code, `$build` in Codex, or a plain-language request.
 
-- **One flow for every change, `/build`**: a brief → an `implementer` subagent (Sonnet) builds it
-  test-first on its own branch → in parallel, `/review-changes` (requirements, coding standards,
-  accessibility), `/adversarial-review` (1–4 read-only bug hunters sized to the diff, with a
-  context-free refuter for serious claims) and a `browser-check` subagent measuring the UI in
-  headless Chrome from 320 to 1280px → triage, at most two fix rounds → docs sync. The code is never
-  judged by the context that wrote it.
-- **Deterministic guardrails over instructions**: a post-write hook formats, spell-checks and runs
-  the colocated test on every file an agent writes; a stop hook keeps the implementer working until
-  the gate is green; the same `scripts/gate.sh` runs in the agent, the git hook and CI.
-- **Agents never commit, push or open PRs** (denied in `.claude/settings.json`); I review the diff
-  and do those myself from the text the flow prepares.
-- **Token budget**: unused tools denied so their schemas leave the prompt, skills inject the gate
-  and diff output through shell blocks instead of spending turns, review axes split across
-  subagents only when the diff is large, the gate skips itself when nothing changed.
+1. The implementer works test-first from a brief. Independent agents review requirements,
+   standards, accessibility, regressions and, for UI changes, the rendered app in headless Chrome.
+2. The parent triages findings, runs at most two fix rounds and syncs the docs. The same gate
+   runs for agents, pre-commit and CI.
+3. The handoff gives me the exact paths, commit message and PR text to use.
 
-**In a team** with mixed agents, the shared rules would move to `AGENTS.md` and `.agents/skills/`
-(read by Codex, Cursor, Copilot and others), with `CLAUDE.md` importing `AGENTS.md` and keeping only
-Claude-specific settings, hooks and subagents.
+Skills and roles load on demand. Review effort scales with the diff, and the gate reuses checks
+when inputs are unchanged. Setup and maintenance are in the [AI workflow guide](docs/agents/workflows.md).
 
 ## Deliberately not done
 

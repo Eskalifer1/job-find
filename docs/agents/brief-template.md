@@ -2,7 +2,7 @@
 
 The template `/build` fills before spawning `implementer`. The implementer has no memory of the
 conversation, so the brief is the whole spec; what the brief does not say, the implementer guesses.
-How the run itself goes is `.claude/skills/build/SKILL.md`.
+How the run itself goes is `.agents/skills/build/SKILL.md`.
 
 **Fill every section; write `none` rather than delete one.** Paste facts (an API shape, Figma
 values, copy) instead of pointing at the conversation. Point at a repo doc instead of restating it.
