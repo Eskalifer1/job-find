@@ -1,16 +1,20 @@
 import { noop, QueryClient, QueryObserver } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { toast } from 'sonner';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildApiUrl } from '@/api/client/buildApiUrl';
 import { HTTP_STATUS } from '@/api/client/httpStatus';
+import { REQUEST_TIMEOUT_MS } from '@/api/client/sendRequest';
 import { vacancyKeys } from '@/api/vacancies/vacancyKeys';
 import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
 import { mockFavorites } from '@/mocks/mockFavorites';
 import { server } from '@/mocks/server';
+import { COPY } from '@/shared/copy';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { vacancyFixture } from '@/test/vacancyFixture';
+import { waitForRealTick } from '@/test/waitForRealTick';
 
 import { useToggleFavorite } from '.';
 
@@ -266,5 +270,90 @@ describe('useToggleFavorite', () => {
       firstResponse.release();
       secondResponse.release();
     }
+  });
+
+  describe('a write that fails', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function seededWithList(): {
+      queryClient: QueryClient;
+      list: ReturnType<typeof vacancyQueries.list>;
+    } {
+      const queryClient = seededClient();
+      const list = vacancyQueries.list({});
+
+      queryClient.setQueryData(list.queryKey, { items: [VACANCY], page: 1, pages: 1, total: 1 });
+
+      return { queryClient, list };
+    }
+
+    function renderCaller(queryClient: QueryClient): () => (isFavorite: boolean) => void {
+      let setFavorite: (isFavorite: boolean) => void = noop;
+
+      renderWithProviders(
+        <Caller
+          onReady={(next) => {
+            setFavorite = next;
+          }}
+        />,
+        { queryClient },
+      );
+
+      return () => setFavorite;
+    }
+
+    it('times out after 10 s: the failure toast, the mutation done, and the vacancy’s lists and detail invalidated', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const toastError = vi.spyOn(toast, 'error');
+      const { queryClient, list } = seededWithList();
+      server.use(http.post(FAVORITE_URL, () => new Promise<never>(() => {})));
+      const setFavorite = renderCaller(queryClient);
+
+      act(() => setFavorite()(true));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(queryClient.isMutating()).toBe(1);
+
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      // The abort settles the request on real ticks.
+      while (queryClient.isMutating() > 0) {
+        await waitForRealTick();
+      }
+
+      expect(toastError).toHaveBeenCalledWith(COPY.favorites.saveFailed);
+      expect(queryClient.getQueryState(list.queryKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(vacancyKeys.detail(VACANCY.id))?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryData(vacancyKeys.detail(VACANCY.id))).toMatchObject({
+        isFavorite: false,
+      });
+    });
+
+    it('invalidates the vacancy’s lists and detail on a dropped connection', async () => {
+      const { queryClient, list } = seededWithList();
+      server.use(http.post(FAVORITE_URL, () => HttpResponse.error()));
+      const setFavorite = renderCaller(queryClient);
+
+      act(() => setFavorite()(true));
+      await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+
+      expect(queryClient.getQueryState(list.queryKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(vacancyKeys.detail(VACANCY.id))?.isInvalidated).toBe(true);
+    });
+
+    it('leaves the cache alone when the server answered with an error', async () => {
+      const { queryClient, list } = seededWithList();
+      server.use(
+        http.post(FAVORITE_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+      );
+      const setFavorite = renderCaller(queryClient);
+
+      act(() => setFavorite()(true));
+      await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+
+      expect(queryClient.getQueryState(list.queryKey)?.isInvalidated).toBe(false);
+      expect(queryClient.getQueryState(vacancyKeys.detail(VACANCY.id))?.isInvalidated).toBe(false);
+    });
   });
 });

@@ -14,15 +14,13 @@ interface VacancyCardProps {
   vacancy: Vacancy;
   /** The moment dates are read against; the caller owns the clock so tests can pin it. */
   now: Date;
-  /** The card still shows the previous search result, so its surface is dimmed. */
-  isPlaceholderData?: boolean;
 }
 
 /**
  * One vacancy as a card: the grid its parts sit in. The whole card opens the details through the
  * title's stretched link; the heart and any other control sit above it.
  */
-function VacancyCard({ vacancy, now, isPlaceholderData = false }: VacancyCardProps) {
+function VacancyCard({ vacancy, now }: VacancyCardProps) {
   const {
     id,
     title,
@@ -43,8 +41,6 @@ function VacancyCard({ vacancy, now, isPlaceholderData = false }: VacancyCardPro
         'relative grid grid-cols-[3rem_minmax(0,1fr)_auto] gap-x-3 hover:border-ink/30 hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-link has-[a:focus-visible]:outline-offset-2 motion-safe:transition-[background-color,border-color,box-shadow] md:grid-cols-[3.5rem_minmax(0,1fr)_auto] md:grid-rows-[auto_auto_auto_1fr] md:gap-x-4',
         CARD_CLASSES.SURFACE,
         CARD_CLASSES.PADDING,
-        // Dimming the entire card reduces text and focus indicator contrast.
-        isPlaceholderData && 'border-line/70 bg-surface/70',
       )}
     >
       <div className="col-start-1 row-span-2 row-start-1 self-start md:row-span-4">

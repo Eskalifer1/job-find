@@ -6,22 +6,62 @@ import { COPY } from '@/shared/copy';
 import { FIELD_CLASSES } from '../../../lib/fieldClasses';
 import { FieldFrame } from '../FieldFrame';
 
-const NON_DIGITS = /\D/g;
-// A zero followed by another digit; a lone zero is a real salary filter and stays.
-const LEADING_ZEROS = /^0+(?=\d)/;
+const DIGIT = /\d/;
+const INSERTED_INPUT_TYPES: ReadonlySet<string> = new Set(['insertFromPaste', 'insertFromDrop']);
+// A separator and one or two digits that no digit follows: "25 000,50", "25000.5 грн". Three digits
+// ("25.000") are a thousand separator, and the digits stay.
+const FRACTION = /[.,]\d{1,2}(?!\d)/g;
+// A hyphen or a minus sign before any digit: the text is a negative number.
+const MINUS_BEFORE_FIRST_DIGIT = /^\D*[-\u2212]/;
 
-/**
- * What the box should hold for what it now contains: digits only, no leading zeros. `null` when
- * that is more than the limit, so the edit is rejected whole and the box keeps its value.
- */
-function readSalaryEdit(text: string): string | null {
-  const digits = text.replace(NON_DIGITS, '').replace(LEADING_ZEROS, '');
-
-  return digits.length > SALARY_FROM_MAX_DIGITS ? null : digits;
+/** What the box should hold for an edit, and where in the edited text each of its digits came from. */
+interface SalaryEdit {
+  /** Digits only, no leading zeros, at most the limit. */
+  digits: string;
+  /** The index in the edited text of each digit in `digits`, so the caret can follow them. */
+  sources: number[];
 }
 
-function countDigits(text: string): number {
-  return text.replace(NON_DIGITS, '').length;
+/**
+ * What the box should hold for what it now contains: digits only, no leading zeros, an inserted
+ * fraction dropped. The box never holds a separator, so any in `text` came from this edit. The
+ * fraction is looked for only in what precedes the caret, where an insertion ends, so digits that
+ * were already there are never part of it; a single typed character is never a fraction (typing
+ * `.` inside `2500` must not cut it). `null` when the edit is negative or leaves more than the
+ * limit, so it is rejected whole and the box keeps its value.
+ * @param caret where the caret is after the edit
+ * @param isInsertedText a paste or a drop, which can replace a selection of any length
+ */
+function readSalaryEdit(text: string, caret: number, isInsertedText: boolean): SalaryEdit | null {
+  if (MINUS_BEFORE_FIRST_DIGIT.test(text)) {
+    return null;
+  }
+
+  const fraction = new Set<number>();
+
+  if (isInsertedText) {
+    for (const { 0: matched, index } of text.slice(0, caret).matchAll(FRACTION)) {
+      for (let offset = 0; offset < matched.length; offset += 1) {
+        fraction.add(index + offset);
+      }
+    }
+  }
+
+  const sources: number[] = [];
+
+  for (let index = 0; index < text.length; index += 1) {
+    if (DIGIT.test(text.charAt(index)) && !fraction.has(index)) {
+      sources.push(index);
+    }
+  }
+  // A lone zero is a real salary filter and stays.
+  while (sources.length > 1 && text.charAt(sources[0] ?? 0) === '0') {
+    sources.shift();
+  }
+
+  return sources.length > SALARY_FROM_MAX_DIGITS
+    ? null
+    : { digits: sources.map((index) => text.charAt(index)).join(''), sources };
 }
 
 /** Props of the salary field. */
@@ -36,7 +76,7 @@ interface SalaryFieldProps {
 }
 
 /**
- * The "Зарплата від" box: only digits are kept, without leading zeros, at most 7. It owns what is
+ * The "Зарплата від" box: only digits are kept, without leading zeros or a pasted fraction, at most 7. It owns what is
  * typed, and starts over when the URL's salary changes (Back, Forward, a submit) or on a reset;
  * nothing is applied until the form is submitted.
  */
@@ -65,28 +105,29 @@ function SalaryField({ initialDigits, resetNonce, name, className }: SalaryField
         onChange={(event) => {
           const input = event.target;
           const text = input.value;
-          const edited = readSalaryEdit(text);
           const caretInText = input.selectionStart ?? text.length;
+          // A keyboard that inserts a clipboard as text reports no paste, but grows the box by more than a key.
+          const isInsertedText =
+            text.length - digits.length > 1 ||
+            (event.nativeEvent instanceof InputEvent &&
+              INSERTED_INPUT_TYPES.has(event.nativeEvent.inputType));
+          const edit = readSalaryEdit(text, caretInText, isInsertedText);
 
-          if (edited != null) {
-            setDigits(edited);
+          if (edit) {
+            setDigits(edit.digits);
           }
 
-          if (edited === text) {
+          if (edit?.digits === text) {
             return;
           }
 
           // React sets the kept value back after this handler, which sends the caret to the end;
           // set it again once that is done.
-          const caret =
-            edited == null
-              ? // Rejected: the text after the new caret is what followed the old one.
-                digits.length - (text.length - caretInText)
-              : // Normalized: after the same digits as before, less any leading zeros dropped.
-                Math.max(
-                  0,
-                  countDigits(text.slice(0, caretInText)) - (countDigits(text) - edited.length),
-                );
+          const caret = edit
+            ? // Normalized: after the digits that were before it and are kept.
+              edit.sources.filter((source) => source < caretInText).length
+            : // Rejected: the text after the new caret is what followed the old one.
+              digits.length - (text.length - caretInText);
 
           queueMicrotask(() => input.setSelectionRange(caret, caret));
         }}

@@ -1,11 +1,12 @@
 import { HttpResponse, http } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { server } from '@/mocks/server';
 
 import { API_ERROR, ApiError } from '../ApiError';
 import { buildApiUrl } from '../buildApiUrl';
+import { REQUEST_TIMEOUT_MS } from '../sendRequest';
 import { apiFetch } from '.';
 
 const pingSchema = z.object({ ok: z.boolean() });
@@ -75,5 +76,126 @@ describe('apiFetch', () => {
     controller.abort();
 
     await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('apiFetch timeout', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('aborts a request that has not answered after 10 s, with a TimeoutError', async () => {
+    vi.useFakeTimers();
+    server.use(http.get(pingUrl, () => new Promise<never>(() => {})));
+
+    const outcome = apiFetch('/ping', { schema: pingSchema }).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(await outcome).toMatchObject({ name: 'TimeoutError' });
+  });
+
+  it('aborts a body that stalls after the headers arrived', async () => {
+    vi.useFakeTimers();
+    const encoder = new TextEncoder();
+    server.use(
+      http.get(pingUrl, () => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(encoder.encode('{"ok":'));
+          },
+        });
+
+        // A length past what was sent: the body is still on its way when the limit passes.
+        return new HttpResponse(body, {
+          headers: { 'Content-Type': 'application/json', 'Content-Length': '100' },
+        });
+      }),
+    );
+
+    const outcome = apiFetch('/ping', { schema: pingSchema }).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+
+    expect(await outcome).toMatchObject({ name: 'TimeoutError' });
+  });
+
+  it.each([
+    ['the body has been read', () => HttpResponse.json({ ok: true })],
+    ['the answer was not 2xx', () => new HttpResponse(null, { status: 503 })],
+  ])('leaves no timer behind once %s', async (_label, respond) => {
+    vi.useFakeTimers();
+    server.use(http.get(pingUrl, respond));
+    async function timersLeftBy(request: () => Promise<unknown>): Promise<number> {
+      const before = vi.getTimerCount();
+      await request().catch(() => undefined);
+
+      return vi.getTimerCount() - before;
+    }
+
+    // The mock server leaves timers of its own after a request; the client may add none.
+    const leftByMockServer = await timersLeftBy(() =>
+      fetch(pingUrl).then((response) => response.text()),
+    );
+
+    expect(await timersLeftBy(() => apiFetch('/ping', { schema: pingSchema }))).toBe(
+      leftByMockServer,
+    );
+  });
+
+  it('rejects at once, with the caller’s reason, for a signal that is already aborted', async () => {
+    vi.useFakeTimers();
+    const reason = new Error('superseded');
+    const controller = new AbortController();
+    controller.abort(reason);
+
+    await expect(apiFetch('/ping', { schema: pingSchema, signal: controller.signal })).rejects.toBe(
+      reason,
+    );
+  });
+
+  it('passes the caller’s reason on when it aborts mid-flight', async () => {
+    vi.useFakeTimers();
+    server.use(http.get(pingUrl, () => new Promise<never>(() => {})));
+    const reason = new Error('superseded');
+    const controller = new AbortController();
+
+    const outcome = apiFetch('/ping', { schema: pingSchema, signal: controller.signal }).catch(
+      (error: unknown) => error,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    controller.abort(reason);
+
+    expect(await outcome).toBe(reason);
+  });
+
+  it.each([
+    ['the body has been read', () => HttpResponse.json({ ok: true })],
+    ['the answer was not 2xx', () => new HttpResponse(null, { status: 503 })],
+  ])('leaves no listener on the caller’s signal once %s', async (_label, respond) => {
+    server.use(http.get(pingUrl, respond));
+    const controller = new AbortController();
+    const added = vi.spyOn(controller.signal, 'addEventListener');
+    const removed = vi.spyOn(controller.signal, 'removeEventListener');
+
+    await apiFetch('/ping', { schema: pingSchema, signal: controller.signal }).catch(
+      () => undefined,
+    );
+
+    expect(added).toHaveBeenCalledOnce();
+    expect(removed).toHaveBeenCalledWith('abort', added.mock.calls[0]?.[1]);
+  });
+
+  it('keeps an abort from the caller an AbortError, not a timeout', async () => {
+    vi.useFakeTimers();
+    server.use(http.get(pingUrl, () => new Promise<never>(() => {})));
+    const controller = new AbortController();
+
+    const outcome = apiFetch('/ping', { schema: pingSchema, signal: controller.signal }).catch(
+      (error: unknown) => error,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    controller.abort();
+
+    expect(await outcome).toMatchObject({ name: 'AbortError' });
   });
 });

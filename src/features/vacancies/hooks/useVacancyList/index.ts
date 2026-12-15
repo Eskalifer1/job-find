@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { keepPreviousData, noop, useQuery, useQueryClient } from '@tanstack/react-query';
+import { noop, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   FIRST_PAGE,
@@ -24,26 +24,25 @@ interface UseVacancyListResult {
 
 /** What the list hook may be told besides the params. */
 interface UseVacancyListOptions {
-  /** `false` holds the request, so the list stays in its first-load state; default `true`. */
-  enabled?: boolean;
+  /**
+   * `true` presents a failure as loading, because a URL value still being checked (a city, until
+   * the cities load) may be what made the request fail; default `false`.
+   */
+  isFailureProvisional?: boolean;
 }
 
 /**
- * Reads one page of `GET /vacancies` for `params`; with none, the unfiltered first page. The
- * previous result stays as placeholder data while new params load, so the list dims instead of
- * flashing a skeleton. Once the page itself is in and another follows it, the next one is
+ * Reads one page of `GET /vacancies` for `params`; with none, the unfiltered first page. Params
+ * whose result is not cached read as loading, so the previous result never stays on screen under
+ * new filters. Once the page itself is in and another follows it, the next one is
  * prefetched with the same filters, once per page. It retries as any read does: a click on the
  * next page while it is in flight joins its request, which must not fail on the first error.
  */
 function useVacancyList(
   params: VacancyListInput = {},
-  { enabled = true }: UseVacancyListOptions = {},
+  { isFailureProvisional = false }: UseVacancyListOptions = {},
 ): UseVacancyListResult {
-  const query = useQuery({
-    ...vacancyQueries.list(params),
-    placeholderData: keepPreviousData,
-    enabled,
-  });
+  const query = useQuery(vacancyQueries.list(params));
 
   // Taken apart so the prefetch depends on values: `params` is a new object on every render.
   const {
@@ -55,17 +54,11 @@ function useVacancyList(
   } = vacancyListParamsSchema.parse(params);
   const state = toVacancyListState({
     data: query.data,
-    isError: query.isError,
-    isPlaceholderData: query.isPlaceholderData,
+    isError: query.isError && !isFailureProvisional,
     requestedPage,
   });
   const nextPage =
-    enabled &&
-    state.status === VACANCY_LIST_STATUS.READY &&
-    !state.isPlaceholderData &&
-    state.page < state.pages
-      ? state.page + 1
-      : null;
+    state.status === VACANCY_LIST_STATUS.READY && state.page < state.pages ? state.page + 1 : null;
   const queryClient = useQueryClient();
 
   useEffect(() => {

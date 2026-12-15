@@ -1,6 +1,6 @@
 import { noop, useQueryClient } from '@tanstack/react-query';
 
-import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
+import { vacancyDetailQuery } from '../../lib/vacancyDetailQuery';
 
 /**
  * Returns a function that warms the cache for a vacancy's details page, called when the User
@@ -12,7 +12,7 @@ function usePrefetchVacancyDetail(): (vacancyId: number) => void {
   const queryClient = useQueryClient();
 
   return (vacancyId) => {
-    void queryClient.query(vacancyQueries.detail(vacancyId)).catch(noop);
+    void queryClient.query(vacancyDetailQuery(queryClient, vacancyId)).catch(noop);
   };
 }
 

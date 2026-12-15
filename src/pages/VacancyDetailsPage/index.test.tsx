@@ -2,19 +2,22 @@ import { QueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildApiUrl } from '@/api/client/buildApiUrl';
 import { HTTP_STATUS } from '@/api/client/httpStatus';
+import { REQUEST_TIMEOUT_MS } from '@/api/client/sendRequest';
 import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
 import { FROM_LIST_STATE } from '@/features/vacancies/lib/fromListState';
+import { vacancyDetailQuery } from '@/features/vacancies/lib/vacancyDetailQuery';
 import { mockFavorites } from '@/mocks/mockFavorites';
 import { server } from '@/mocks/server';
 import { ROUTES, vacancyPath } from '@/shared/constants/routes';
 import { COPY } from '@/shared/copy';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { vacancyFixture } from '@/test/vacancyFixture';
+import { waitForRealTick } from '@/test/waitForRealTick';
 
 import { VacancyDetailsPage } from '.';
 
@@ -80,8 +83,13 @@ function recordDetailRequests(): string[] {
 }
 
 const heading = () => screen.getByRole('heading', { level: 1 });
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
 
 describe('VacancyDetailsPage', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe('opened from a cached list page', () => {
     it('shows the listed vacancy at once, then the answer replaces it', async () => {
       const queryClient = createQueryClient();
@@ -128,18 +136,77 @@ describe('VacancyDetailsPage', () => {
       );
     });
 
-    it('replaces the listed copy with the error when the request fails', async () => {
+    it.each([
+      ['a 503', () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR + 3 })],
+      ['a network error', () => HttpResponse.error()],
+    ])(
+      'keeps the listed copy, and a working save button, when the request fails with %s',
+      async (_label, respond) => {
+        const queryClient = createQueryClient();
+        seedListPage(queryClient, 1, [LISTED]);
+        const requested: string[] = [];
+        server.use(
+          http.get(DETAIL_URL, ({ params }) => {
+            requested.push(String(params.id));
+
+            return respond();
+          }),
+          http.post(buildApiUrl('/favorites/:id').href, ({ params }) => {
+            mockFavorites.add(Number(params.id));
+
+            return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
+          }),
+        );
+
+        const { container } = openDetails(LISTED.id, queryClient);
+        await waitFor(() => expect(requested).toEqual([String(LISTED.id)]));
+        await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+
+        expect(heading()).toHaveTextContent(LISTED.title);
+        expect(screen.queryByText(COPY.details.errorMessage)).not.toBeInTheDocument();
+        expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();
+        const toggle = screen.getByRole('button', { name: COPY.favorites.save });
+
+        await userEvent.click(toggle);
+
+        expect(
+          await screen.findByRole('button', { name: COPY.favorites.saved }),
+        ).toBeInTheDocument();
+        expect(heading()).toHaveTextContent(LISTED.title);
+      },
+    );
+
+    it('keeps the listed copy when the request times out', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       const queryClient = createQueryClient();
       seedListPage(queryClient, 1, [LISTED]);
-      server.use(
-        http.get(DETAIL_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
-      );
+      server.use(http.get(DETAIL_URL, () => new Promise<never>(() => {})));
 
       openDetails(LISTED.id, queryClient);
-      expect(heading()).toHaveTextContent(LISTED.title);
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+      while (queryClient.isFetching() > 0) {
+        await waitForRealTick();
+      }
+      vi.useRealTimers();
 
-      expect(await screen.findByText(COPY.details.errorMessage)).toBeVisible();
-      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+      expect(queryClient.getQueryState(vacancyQueries.detail(LISTED.id).queryKey)?.status).toBe(
+        'error',
+      );
+      expect(heading()).toHaveTextContent(LISTED.title);
+      expect(screen.queryByText(COPY.details.errorMessage)).not.toBeInTheDocument();
+    });
+
+    it('replaces the listed copy with the not-found message when the answer is 404', async () => {
+      const queryClient = createQueryClient();
+      seedListPage(queryClient, 1, [LISTED]);
+      server.use(http.get(DETAIL_URL, () => new HttpResponse(null, { status: 404 })));
+
+      openDetails(LISTED.id, queryClient);
+
+      expect(
+        await screen.findByRole('heading', { name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: COPY.favorites.save })).not.toBeInTheDocument();
     });
   });
 
@@ -235,6 +302,82 @@ describe('VacancyDetailsPage', () => {
     );
   });
 
+  describe('a vacancy that is gone after it was cached', () => {
+    it('says so when the refetch answers 404, not showing the cached copy', async () => {
+      const queryClient = createQueryClient();
+      queryClient.setQueryData(vacancyQueries.detail(LISTED.id).queryKey, LISTED);
+      server.use(http.get(DETAIL_URL, () => new HttpResponse(null, { status: 404 })));
+
+      openDetails(LISTED.id, queryClient);
+
+      expect(
+        await screen.findByRole('heading', { name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      expect(screen.queryByRole('heading', { name: LISTED.title })).not.toBeInTheDocument();
+    });
+
+    it('keeps the cached vacancy when the refetch fails another way', async () => {
+      const queryClient = createQueryClient();
+      queryClient.setQueryData(vacancyQueries.detail(LISTED.id).queryKey, LISTED);
+      server.use(
+        http.get(DETAIL_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+      );
+
+      openDetails(LISTED.id, queryClient);
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+
+      expect(heading()).toHaveTextContent(LISTED.title);
+      expect(screen.queryByText(COPY.details.errorMessage)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('a direct visit whose early request failed before the page mounted', () => {
+    function countDetailRequestsAnswering(status: number): string[] {
+      const requested: string[] = [];
+
+      server.use(
+        http.get(DETAIL_URL, ({ params }) => {
+          requested.push(String(params.id));
+
+          return new HttpResponse(null, { status });
+        }),
+      );
+
+      return requested;
+    }
+
+    it('shows the 404 it holds, with one request in all', async () => {
+      const queryClient = createQueryClient();
+      const requested = countDetailRequestsAnswering(404);
+      // What the route's loader does while the page's chunk loads.
+      await queryClient.query(vacancyDetailQuery(queryClient, LISTED.id)).catch(() => undefined);
+
+      openDetails(LISTED.id, queryClient);
+
+      expect(
+        await screen.findByRole('heading', { name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      await settle();
+      expect(requested).toEqual([String(LISTED.id)]);
+    });
+
+    it('shows its error without asking again, and asks again on the retry button', async () => {
+      const queryClient = createQueryClient();
+      const requested = countDetailRequestsAnswering(HTTP_STATUS.SERVER_ERROR);
+      await queryClient.query(vacancyDetailQuery(queryClient, LISTED.id)).catch(() => undefined);
+
+      openDetails(LISTED.id, queryClient);
+
+      expect(await screen.findByText(COPY.details.errorMessage)).toBeVisible();
+      await settle();
+      expect(requested).toHaveLength(1);
+
+      await userEvent.click(screen.getByRole('button', { name: COPY.list.retry }));
+
+      await waitFor(() => expect(requested).toHaveLength(2));
+    });
+  });
+
   describe('a request that fails', () => {
     it('shows a message and a retry that asks again and keeps focus on the page', async () => {
       server.use(
@@ -254,29 +397,6 @@ describe('VacancyDetailsPage', () => {
       expect(await screen.findByRole('heading', { level: 1, name: LISTED.title })).toBeVisible();
       expect(screen.queryByText(COPY.details.errorMessage)).not.toBeInTheDocument();
       expect(container.querySelector('[tabindex="-1"]')).toHaveFocus();
-    });
-
-    it('shows the skeleton, not the listed copy, while a retry is on its way', async () => {
-      const queryClient = createQueryClient();
-      seedListPage(queryClient, 1, [LISTED]);
-      server.use(
-        http.get(DETAIL_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR }), {
-          once: true,
-        }),
-      );
-      openDetails(LISTED.id, queryClient);
-      await screen.findByText(COPY.details.errorMessage);
-      const { release } = holdDetailAnswer(ANSWERED);
-
-      await userEvent.click(screen.getByRole('button', { name: COPY.list.retry }));
-
-      expect(await screen.findByRole('status')).toHaveTextContent(COPY.details.loading);
-      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-      expect(screen.queryByText(COPY.details.errorMessage)).not.toBeInTheDocument();
-
-      release();
-
-      expect(await screen.findByRole('heading', { level: 1, name: ANSWERED.title })).toBeVisible();
     });
 
     it('keeps focus and announces a missing vacancy when a retry returns 404', async () => {
@@ -454,22 +574,34 @@ describe('VacancyDetailsPage', () => {
   describe('the save button', () => {
     const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 
-    it('is disabled while the list copy shows, and works once the answer lands', async () => {
+    it('works at once on the list copy, and keeps the vacancy when saved while the answer is on its way', async () => {
       const queryClient = createQueryClient();
       seedListPage(queryClient, 1, [LISTED]);
-      const { release } = holdDetailAnswer(LISTED);
+      const { release } = holdDetailAnswer({ ...LISTED, isFavorite: true });
+      server.use(
+        http.post(FAVORITE_URL, ({ params }) => {
+          mockFavorites.add(Number(params.id));
+
+          return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
+        }),
+      );
 
       openDetails(LISTED.id, queryClient);
+      const toggle = screen.getByRole('button', { name: COPY.favorites.save });
 
-      expect(screen.getByRole('button', { name: COPY.favorites.save })).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      );
+      expect(toggle).not.toHaveAttribute('aria-disabled');
+      await userEvent.click(toggle);
+
+      expect(await screen.findByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument();
+      expect(heading()).toHaveTextContent(LISTED.title);
+      expect(screen.queryByRole('button', { name: COPY.list.retry })).not.toBeInTheDocument();
+
       release();
 
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: COPY.favorites.save })).toBeEnabled(),
+        expect(screen.getByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument(),
       );
+      expect(heading()).toHaveTextContent(LISTED.title);
     });
 
     it('saves on click, then reads "Збережено" and updates the cached list page', async () => {
@@ -489,7 +621,6 @@ describe('VacancyDetailsPage', () => {
 
       const toggle = await screen.findByRole('button', { name: COPY.favorites.save });
 
-      await waitFor(() => expect(toggle).not.toHaveAttribute('aria-disabled'));
       await userEvent.click(toggle);
 
       expect(await screen.findByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument();

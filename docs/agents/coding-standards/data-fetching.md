@@ -16,19 +16,29 @@ share one cache entry.
 **Every response is parsed by its Zod schema** inside the fetcher; the inferred type is the only
 type for that shape (`typescript.md`). A parse failure throws and renders the error state.
 
-**`signal` from the query function goes to `fetch`**, so a superseded request is aborted.
+**`signal` from the query function goes to `fetch`**, so a superseded request is aborted. The
+client (`sendRequest`) also aborts every request, body read included, 10 s after it starts, with a
+`TimeoutError`.
 
 **Defaults** live once in the `QueryClient` (`src/app/`): `staleTime` 30 s; reference data that
 does not change within a session (cities) overrides `staleTime` and `gcTime` with `Infinity`, and a
 list a User returns to with Back keeps `gcTime` 30 min; retry up to 2 times on a
-network error or 5xx, never on 4xx; refetch on window focus stays on.
+network error or 5xx, never on 4xx or a timeout; refetch on window focus stays on.
 
-**A paginated or filtered list keeps the previous result** (`placeholderData: keepPreviousData`)
-so it dims instead of flashing a skeleton. Items shown from placeholder data are a frozen copy no
-cache write reaches, so actions on them are `disabled` until the new result lands.
+**A paginated or filtered list shows a skeleton while a result that is not cached loads**: no
+`placeholderData`, so old results never stay on screen under new params, and every item on screen
+is cache data a write reaches.
 
-**A detail starts from the list cache** (`placeholderData` from the item in any cached list page),
-and hovering or focusing a link to it prefetches its query.
+**A detail starts from the list cache**: `vacancyDetailQuery` (`features/vacancies/lib/`) seeds
+`initialData` from the freshest cached list page holding the item, dated at the epoch so it is
+always stale and always refetched. Every starter of the query uses it (the page, the hover
+prefetch, the route loader): the seed must be in the cache when the fetch starts, because
+`cancelQueries` reverts to the state at fetch start. Hovering or focusing a link to a detail
+prefetches it. The detail reads with `retryOnMount: false`, so a request the loader already
+failed is shown, not repeated.
+
+**A read whose error may be an unverified URL value** (a city before the cities load) presents
+its failure as loading until the value is checked, instead of disabling the request.
 
 ## Writing
 
@@ -38,6 +48,9 @@ For a server-confirmed update, block repeat activation during the request. In `o
 matching reads before patching existing cache entries, then invalidate the affected queries. A
 single-field patch preserves each entry's server-read timestamp. On failure, leave the cache intact
 and show the feature's error feedback. See `docs/features/favorites.md` for an example.
+
+**A write that fails without an answer from the server** (not an `ApiError`: a timeout, a dropped
+connection) may have been applied, so the entity's lists and detail are invalidated.
 
 ### Optimistic mutations
 

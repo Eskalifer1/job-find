@@ -1,10 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { vacancyKeys } from '@/api/vacancies/vacancyKeys';
-import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
-import type { VacancyPage } from '@/api/vacancies/vacancySchema';
-
-import { findListedVacancy } from '../../lib/findListedVacancy';
+import { vacancyDetailQuery } from '../../lib/vacancyDetailQuery';
 import { toVacancyDetailState, type VacancyDetailState } from '../../lib/vacancyDetailState';
 
 /** What the details hook hands the page: the state to render and the retry for its error block. */
@@ -15,40 +11,24 @@ interface UseVacancyDetailResult {
 }
 
 /**
- * Reads `GET /vacancies/:id`. While it is pending, the vacancy from the freshest cached list page
- * that holds it stands in (`isPlaceholderData`), so a details page opened from the list has no
- * skeleton; the request still runs and its answer replaces the copy. The copy is not cached.
- * Once the request has failed the copy is gone for good: the error replaces it, and a retry
- * shows the skeleton, not the copy again.
+ * Reads `GET /vacancies/:id`. Until it answers, the vacancy from the freshest cached list page
+ * that holds it is its data (`vacancyDetailQuery`), so a page opened from the list has no
+ * skeleton; the request still always runs and its answer replaces the copy. A failed request
+ * other than a 404 leaves the copy on screen. A request that failed before the page mounted
+ * (the route's loader) is not repeated on mount; the retry asks again.
  * @param id a valid vacancy id; the caller checks the route param before this runs
  */
 function useVacancyDetail(id: number): UseVacancyDetailResult {
   const queryClient = useQueryClient();
-  const query = useQuery({
-    ...vacancyQueries.detail(id),
-    placeholderData: () => {
-      if (queryClient.getQueryState(vacancyKeys.detail(id))?.errorUpdateCount) {
-        return undefined;
-      }
-
-      return findListedVacancy(
-        queryClient
-          .getQueriesData<VacancyPage>({ queryKey: vacancyKeys.lists() })
-          .map(([key, page]) => ({
-            page,
-            updatedAt: queryClient.getQueryState<VacancyPage>(key)?.dataUpdatedAt ?? 0,
-          })),
-        id,
-      );
-    },
-  });
+  const query = useQuery({ ...vacancyDetailQuery(queryClient, id), retryOnMount: false });
 
   return {
     state: toVacancyDetailState({
       status: query.status,
       data: query.data,
       error: query.error,
-      isPlaceholderData: query.isPlaceholderData,
+      // The copy is dated at the epoch, so it is the data until the first answer.
+      isListCopy: query.isFetching && query.dataUpdatedAt === 0,
     }),
     retry: () => {
       void query.refetch();

@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 import { CARD_CLASSES } from '../../lib/cardClasses';
 import { Skeleton } from '../Skeleton';
 
-/** A card-shaped placeholder shown while the first page loads. Decorative, so it carries no text. */
+/** A card-shaped placeholder shown while a list that is not cached loads. Decorative, so it carries no text. */
 function VacancyCardSkeleton() {
   return (
     <div

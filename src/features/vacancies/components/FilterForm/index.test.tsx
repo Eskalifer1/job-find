@@ -458,6 +458,94 @@ describe('FilterForm', () => {
       expect(salaryBox()).toHaveValue('25000');
     });
 
+    it.each([
+      ['a comma fraction', '25 000,50', '25000'],
+      ['a point fraction', '25000.50', '25000'],
+      ['a one-digit fraction followed by text', '25 000,5 грн', '25000'],
+      ['a point as the thousand separator', '25.000', '25000'],
+      ['a comma as the thousand separator', '25,000', '25000'],
+      ['a space as the thousand separator', '25 000', '25000'],
+      ['thousand separators of a larger number', '1.234.567', '1234567'],
+      ['a fraction after thousand separators', '1.234,56', '1234'],
+    ])('reads a pasted %s ("%s") as %s', async (_name, pasted, shown) => {
+      const user = userEvent.setup();
+
+      renderForm();
+      await user.click(salaryBox());
+      await user.paste(pasted);
+
+      expect(salaryBox()).toHaveValue(shown);
+    });
+
+    it.each<[string, string, [number, number], string, string]>([
+      ['over the whole box', '1234567', [0, 7], '25000,50', '25000'],
+      ['over the whole box, with a short fraction', '12345', [0, 5], '2,50', '2'],
+      ['before the digits already there, ending in a separator', '5', [0, 0], '1,', '15'],
+      ['inside the digits already there', '123', [1, 1], '5,5', '1523'],
+    ])(
+      'reads a fraction in a paste %s only by what was pasted',
+      async (_name, box, selection, pasted, shown) => {
+        const user = userEvent.setup();
+
+        renderForm(`/?salaryFrom=${box}`);
+        await user.click(salaryBox());
+        salaryBox().setSelectionRange(selection[0], selection[1]);
+        await user.paste(pasted);
+
+        expect(salaryBox()).toHaveValue(shown);
+      },
+    );
+
+    it.each(['-5', '−5', ' - 5', 'грн -5', '-25000'])(
+      'rejects a pasted "%s" whole: a minus before the first digit',
+      async (pasted) => {
+        const user = userEvent.setup();
+
+        renderForm('/?salaryFrom=123');
+        await user.click(salaryBox());
+        await user.keyboard('{Home}');
+        await user.paste(pasted);
+
+        expect(salaryBox()).toHaveValue('123');
+      },
+    );
+
+    it('keeps the digits after a pasted minus that is not before the first digit', async () => {
+      const user = userEvent.setup();
+
+      renderForm();
+      await user.click(salaryBox());
+      await user.paste('25-000');
+
+      expect(salaryBox()).toHaveValue('25000');
+    });
+
+    it('keeps the digits after a typed separator in the middle of the number', async () => {
+      const user = userEvent.setup();
+
+      renderForm('/?salaryFrom=2500');
+      await user.click(salaryBox());
+      salaryBox().setSelectionRange(2, 2);
+      await user.keyboard('.');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(salaryBox()).toHaveValue('2500');
+      expect(salaryBox().selectionStart).toBe(2);
+    });
+
+    it('puts the caret after the digits that are kept before it when a fraction is dropped', async () => {
+      const user = userEvent.setup();
+
+      renderForm('/?salaryFrom=1234');
+      await user.click(salaryBox());
+      salaryBox().setSelectionRange(2, 2);
+      await user.paste('9,50 ');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(salaryBox()).toHaveValue('12934');
+      expect(salaryBox().selectionStart).toBe(3);
+    });
+
     it('does not touch the URL while typing, and writes it on "Знайти"', async () => {
       const user = userEvent.setup();
 

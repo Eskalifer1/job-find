@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { buildApiUrl } from '@/api/client/buildApiUrl';
+import { REQUEST_TIMEOUT_MS } from '@/api/client/sendRequest';
 import { queryClient } from '@/app/queryClient';
 import { server } from '@/mocks/server';
 import { COPY } from '@/shared/copy';
@@ -107,6 +109,42 @@ describe('App', () => {
       expect(screen.getByText(COPY.demo.banner)).toBeVisible();
     },
   );
+
+  describe('a read that never answers', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('shows the error block after 10 s, without a retry of its own, and asks again on the button', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const calls = { count: 0 };
+      server.use(
+        http.get(buildApiUrl('/vacancies').href, () => {
+          calls.count += 1;
+
+          return new Promise<never>(() => {});
+        }),
+      );
+
+      render(<App />);
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+
+      expect(queryClient.isFetching()).toBe(1);
+
+      await vi.advanceTimersByTimeAsync(1);
+      // Past every backoff delay a retry would wait.
+      await vi.advanceTimersByTimeAsync(30_000);
+      // Fake timers hold back the render of the settled query; real ones let it through.
+      vi.useRealTimers();
+
+      expect(await screen.findByText(COPY.list.errorMessage)).toBeInTheDocument();
+      expect(calls.count).toBe(1);
+
+      await userEvent.setup().click(screen.getByRole('button', { name: COPY.list.retry }));
+
+      await vi.waitFor(() => expect(calls.count).toBe(2));
+    });
+  });
 
   describe('the vacancy details route', () => {
     async function openAt(path: string) {

@@ -2,6 +2,7 @@ import { debounce, type Options, useQueryStates } from 'nuqs';
 import { useSearchParams } from 'react-router';
 
 import type { City } from '@/api/cities/citySchema';
+import { vacancyFieldSchemas } from '@/api/vacancies/listParams';
 
 import {
   loadVacancyUrl,
@@ -57,8 +58,9 @@ function useVacancyFilters(cities?: City[]): VacancyFilters {
 
   const write = (patch: VacancyUrlPatch, options: Options = {}): void => {
     const next = { ...shown, ...patch };
+    // Through the schema: text that differs only in an apostrophe's form or padding is one search.
     const isSameList =
-      next.q.trim() === committed.q.trim() &&
+      vacancyFieldSchemas.q.parse(next.q) === vacancyFieldSchemas.q.parse(committed.q) &&
       next.city === committed.city &&
       next.salaryFrom === committed.salaryFrom &&
       next.remote === committed.remote;

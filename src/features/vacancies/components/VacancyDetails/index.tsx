@@ -3,7 +3,6 @@ import { useFocusAfterRemoval } from '@/shared/hooks/useFocusAfterRemoval';
 import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
 import { useHasMounted } from '@/shared/hooks/useHasMounted';
 
-import { FavoritePlaceholderContext } from '../../lib/FavoritePlaceholderContext';
 import { VACANCY_DETAIL_STATUS, type VacancyDetailState } from '../../lib/vacancyDetailState';
 import { BackToListLink } from '../BackToListLink';
 import { VacancyDetailsSkeleton } from '../VacancyDetailsSkeleton';
@@ -32,7 +31,7 @@ function VacancyDetails({ state, onRetry }: VacancyDetailsProps) {
     focusTarget,
   } = useFocusBeforeAction<HTMLDivElement>(onRetry);
   const focusHandlers = useFocusAfterRemoval(focusTarget);
-  const isBusy = state.status === VACANCY_DETAIL_STATUS.LOADING || state.isPlaceholderData;
+  const isBusy = state.status === VACANCY_DETAIL_STATUS.LOADING || state.isListCopy;
 
   return (
     <div {...focusHandlers} className="flex flex-col gap-4 md:gap-6">
@@ -41,9 +40,7 @@ function VacancyDetails({ state, onRetry }: VacancyDetailsProps) {
         <div aria-busy={isBusy}>
           {state.status === VACANCY_DETAIL_STATUS.LOADING ? <VacancyDetailsSkeleton /> : null}
           {state.status === VACANCY_DETAIL_STATUS.READY ? (
-            <FavoritePlaceholderContext value={state.isPlaceholderData}>
-              <DetailsCard vacancy={state.vacancy} />
-            </FavoritePlaceholderContext>
+            <DetailsCard vacancy={state.vacancy} />
           ) : null}
         </div>
         {/* Outside the busy region, which a screen reader may hold back; mounted in every state. */}

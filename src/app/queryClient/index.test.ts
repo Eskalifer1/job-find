@@ -16,6 +16,7 @@ describe('shouldRetryQuery', () => {
     ['a 404', 0, new ApiError(404, API_ERROR.NOT_FOUND), false],
     ['a 400', 0, new ApiError(400, API_ERROR.CLIENT), false],
     ['a schema mismatch', 0, new z.ZodError([]), false],
+    ['a timeout', 0, new DOMException('The operation timed out.', 'TimeoutError'), false],
   ])('for %s answers %s', (_label, failureCount, error, expected) => {
     expect(shouldRetryQuery(failureCount, error)).toBe(expected);
   });
