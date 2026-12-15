@@ -1,19 +1,49 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { queryClient } from '@/app/queryClient';
+import { server } from '@/mocks/server';
 import { COPY } from '@/shared/copy';
 import { vacancyFixture } from '@/test/vacancyFixture';
 
 import { App } from '.';
 
+const API_ORIGIN = 'https://api.example.test';
+
 describe('App', () => {
   afterEach(() => {
+    // Tests on the statically imported App share this cache, so a cached page would leak on.
+    queryClient.clear();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.resetModules();
     window.history.pushState({}, '', '/');
   });
+
+  // Opens `path` with the details chunk held; an `apiUrl` sets API mode, none is demo mode.
+  async function openWithHeldChunk(path: string, apiUrl: string | null = null) {
+    if (apiUrl) {
+      vi.stubEnv('VITE_API_BASE_URL', apiUrl);
+    }
+    window.history.pushState({}, '', path);
+    vi.resetModules();
+    const loader = await import('@/app/loadVacancyDetailsPage');
+    const loadDetails = loader.loadVacancyDetailsPage;
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.spyOn(loader, 'loadVacancyDetailsPage').mockImplementation(async () => {
+      await held;
+      return loadDetails();
+    });
+    const { App: RoutedApp } = await import('.');
+    const view = render(<RoutedApp />);
+
+    return { ...view, release };
+  }
 
   it('renders the vacancy list at /', async () => {
     render(<App />);
@@ -134,21 +164,8 @@ describe('App', () => {
     });
 
     it('keeps keyboard focus in details when the lazy route replaces its loading view', async () => {
-      window.history.pushState({}, '', '/vacancies/1');
-      vi.resetModules();
-      const loader = await import('@/app/loadVacancyDetailsPage');
-      const loadDetails = loader.loadVacancyDetailsPage;
-      let release: () => void = () => undefined;
-      const held = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      vi.spyOn(loader, 'loadVacancyDetailsPage').mockImplementation(async () => {
-        await held;
-        return loadDetails();
-      });
-      const { App: RoutedApp } = await import('.');
+      const { release } = await openWithHeldChunk('/vacancies/1');
       const user = userEvent.setup();
-      render(<RoutedApp />);
 
       await user.tab();
       expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
@@ -166,6 +183,98 @@ describe('App', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: COPY.details.notFoundTitle }),
       ).toBeVisible();
+    });
+  });
+
+  describe('the early vacancy request', () => {
+    // Answers `GET <url>` with the first vacancy, or `status`, and counts the requests.
+    function countDetailRequests(url: string, status = 200) {
+      const calls = { count: 0 };
+
+      server.use(
+        http.get(url, () => {
+          calls.count += 1;
+
+          return status === 200
+            ? HttpResponse.json(vacancyFixture(1))
+            : new HttpResponse(null, { status });
+        }),
+      );
+
+      return calls;
+    }
+
+    it('sends the request before the chunk has loaded and shows its answer from that one request', async () => {
+      const calls = countDetailRequests(`${API_ORIGIN}/vacancies/1`);
+      const { release } = await openWithHeldChunk('/vacancies/1', API_ORIGIN);
+
+      await vi.waitFor(() => expect(calls.count).toBe(1));
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+      release();
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: vacancyFixture(1).title }),
+      ).toBeVisible();
+      expect(calls.count).toBe(1);
+    });
+
+    it.each(['abc', '0', '007'])('sends no request for the id %s', async (id) => {
+      const calls = countDetailRequests(`${API_ORIGIN}/vacancies/:id`);
+      const { release } = await openWithHeldChunk(`/vacancies/${id}`, API_ORIGIN);
+
+      release();
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      expect(calls.count).toBe(0);
+    });
+
+    it("shows the page's not-found state, not the root error, when the early request answers 404", async () => {
+      const calls = countDetailRequests(`${API_ORIGIN}/vacancies/1`, 404);
+      const { release } = await openWithHeldChunk('/vacancies/1', API_ORIGIN);
+
+      await vi.waitFor(() => expect(calls.count).toBe(1));
+      release();
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      expect(screen.queryByText(COPY.error.title)).not.toBeInTheDocument();
+    });
+
+    it("shows the page's error with a working retry, not the root error, when the early request answers 400", async () => {
+      const user = userEvent.setup();
+      const calls = countDetailRequests(`${API_ORIGIN}/vacancies/1`, 400);
+      const { release } = await openWithHeldChunk('/vacancies/1', API_ORIGIN);
+
+      await vi.waitFor(() => expect(calls.count).toBe(1));
+      release();
+
+      const retry = await screen.findByRole('button', { name: COPY.list.retry });
+
+      expect(screen.getByText(COPY.details.errorMessage)).toBeVisible();
+      expect(screen.queryByText(COPY.error.title)).not.toBeInTheDocument();
+      server.use(http.get(`${API_ORIGIN}/vacancies/1`, () => HttpResponse.json(vacancyFixture(1))));
+      await user.click(retry);
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: vacancyFixture(1).title }),
+      ).toBeVisible();
+    });
+
+    it('sends nothing before the chunk loads in demo mode, where the mock worker may not run yet', async () => {
+      const calls = countDetailRequests(`${window.location.origin}/api/vacancies/1`);
+      const { release } = await openWithHeldChunk('/vacancies/1', null);
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(calls.count).toBe(0);
+      release();
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: vacancyFixture(1).title }),
+      ).toBeVisible();
+      expect(calls.count).toBe(1);
     });
   });
 });

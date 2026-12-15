@@ -47,7 +47,8 @@ handoff says so.
 ## Running
 
 - `scripts/gate.sh fast` — Biome, tsc, cspell, the motion rule, Vitest.
-- `scripts/gate.sh full` — fast + `vite build`. The lefthook pre-commit runs this.
+- `scripts/gate.sh full` — fast + `vite build` + the size budgets (`size`, which runs only after a
+  green build). The lefthook pre-commit runs this.
 - `scripts/gate.sh e2e` — full + Playwright. CI runs this.
 - `yarn test:e2e` — Playwright alone. `playwright.config.ts` builds the app with
   `VITE_API_BASE_URL` empty into `node_modules/.tmp/e2e-dist` and serves it with `vite preview` on
@@ -55,6 +56,17 @@ handoff says so.
   Chromium must be installed (`yarn playwright install chromium`).
 - `yarn test:coverage` — Vitest with v8 coverage over `src/**/*.{ts,tsx}`, tests, `src/test/` and
   `src/mocks/` excluded. Untested files show as 0%. Not in the gate.
+- `yarn size` — gzip budgets, checked by size-limit against an existing `dist/`: first-load JS 190 kB,
+  details page chunk 6 kB, CSS 8 kB. Vite writes `dist/.vite/manifest.json` (`build.manifest`) and
+  `.size-limit.ts` reads it, so no hashed chunk name is configured. First load is the `index.html`
+  entry plus every chunk it imports statically, transitively, so a newly split initial chunk is
+  counted with no edit. The details budget is the `VacancyDetailsPage` chunk plus static imports
+  not already in first load. CSS is every `.css` file in `dist/`. The mock worker chunk is a
+  dynamic import and in no budget. A missing manifest, entry, details key, chunk file or CSS file
+  fails with a message; nothing is skipped.
+- `yarn analyze` — treemap with gzip sizes in `bundle-report.html` (gitignored). Builds into
+  `node_modules/.tmp/analyze-dist`, leaves `dist/` alone, loads the visualizer only in
+  `--mode analyze`. Manual, not in the gate.
 - `yarn vitest run <path>` — one file while iterating.
 
 ## End-to-end specs

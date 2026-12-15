@@ -3,7 +3,8 @@
 #
 #   scripts/gate.sh [fast|full|e2e]
 #
-# fast: Biome, tsc, cspell, motion rule, Vitest. full: + vite build. e2e: + Playwright.
+# fast: Biome, tsc, cspell, motion rule, Vitest. full: + vite build + size budgets (`yarn size`).
+# e2e: + Playwright.
 # Every check runs even after one fails, logs go to .scratch/checks-<name>.log, and a red run
 # prints the head of each failed log itself — callers never read the logs back.
 
@@ -48,6 +49,7 @@ run test yarn test
 
 if [ -z "$failed" ] && [ "$level" != fast ]; then
   run build yarn build
+  [ -z "$failed" ] && run size yarn size
 fi
 
 reached="$level"

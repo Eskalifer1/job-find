@@ -30,4 +30,10 @@ function createQueryClient(): QueryClient {
   });
 }
 
-export { createQueryClient, shouldRetryQuery };
+/**
+ * The app's one cache. The router's loader and the `QueryClientProvider` read the same instance,
+ * so a request the loader starts is the one the page then joins.
+ */
+const queryClient = createQueryClient();
+
+export { createQueryClient, queryClient, shouldRetryQuery };

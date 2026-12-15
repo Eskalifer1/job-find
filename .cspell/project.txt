@@ -35,3 +35,4 @@ workua
 refetched
 loadingdone
 nuqs
+treemap

@@ -15,6 +15,12 @@ Figma: details desktop `91:434`, mobile `91:475` (`docs/design.md` → Figma).
   the chunk lands. If the temporary back link has focus, focus moves to the route container.
   A chunk that fails to load (a tab on an old deploy) reloads the page, at most
   once per 30 s.
+- **With an API URL, `GET /vacancies/:id` starts in parallel with the chunk**, from the route's
+  static loader, on every entry to the route; a direct visit gains most, because it starts before
+  the chunk lands. The page joins that request: one request, not one after the chunk. An invalid
+  id sends none. A failure of this early request is swallowed there; the page shows its own error
+  or not-found state and its retry. If it fails before the page mounts, the page asks again. In
+  demo mode the loader does nothing, because the router is made before the mock worker runs.
 - **Opened from the list, it renders at once** from the vacancy already in the list cache (the
   freshest cached page that holds it), then refreshes from `GET /vacancies/:id`. Opened directly,
   it shows a skeleton until the answer lands.

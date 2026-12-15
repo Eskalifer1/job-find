@@ -25,6 +25,8 @@ so the project can be reviewed without a token.
 | `yarn test` | Vitest (unit and integration) |
 | `yarn test:coverage` | Vitest with a coverage report that also counts source files no test imports (not part of the gate) |
 | `yarn test:e2e` | Playwright on demo mode, desktop and mobile, with axe; builds and serves its own demo-mode copy of the app |
+| `yarn size` | Gzip size budgets on an existing `dist/` (run `yarn build` first): first-load JS 190 kB, details chunk 6 kB, CSS 8 kB |
+| `yarn analyze` | Treemap of the bundle with gzip sizes, written to the gitignored `bundle-report.html`; builds into `node_modules/.tmp`, so `dist/` stays as it was (not part of the gate) |
 | `yarn check` / `yarn check:fix` | Biome lint and format |
 | `yarn typecheck` / `yarn spellcheck` | `tsc -b` / cspell (English + Ukrainian) |
 | `scripts/gate.sh [fast\|full\|e2e]` | Everything above in one call — what CI and the pre-commit hook run |
@@ -55,9 +57,11 @@ so the project can be reviewed without a token.
 - Coverage of `src/` (`yarn test:coverage`, Vitest with the v8 provider, untested files counted):
   **95.4% statements, 91.7% branches, 99.2% functions, 99.2% lines**. It is a number to watch, not a
   gate.
-- `scripts/gate.sh` runs Biome, `tsc`, cspell, a reduced-motion rule, Vitest, the build and
-  Playwright. lefthook runs it before every commit and commitlint on the message; GitHub Actions runs
-  it on every PR.
+- Bundle budgets, gzipped: first-load JS 190 kB, details page chunk 6 kB, CSS 8 kB. The mock server
+  chunk is excluded because only demo mode loads it. CI fails a PR that goes over a budget.
+- `scripts/gate.sh` runs Biome, `tsc`, cspell, a reduced-motion rule, Vitest, the build, the size
+  budgets and Playwright. lefthook runs it before every commit and commitlint on the message; GitHub
+  Actions runs it on every PR.
 
 ## Working with AI agents
 
