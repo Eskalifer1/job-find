@@ -53,7 +53,7 @@ so the project can be reviewed without a token.
 - Vitest + React Testing Library + MSW for logic and integration; Playwright + `@axe-core/playwright`
   for the main flows on desktop and mobile.
 - Coverage of `src/` (`yarn test:coverage`, Vitest with the v8 provider, untested files counted):
-  **95.6% statements, 92.4% branches, 99.2% functions, 99.1% lines**. It is a number to watch, not a
+  **95.4% statements, 91.7% branches, 99.2% functions, 99.2% lines**. It is a number to watch, not a
   gate.
 - `scripts/gate.sh` runs Biome, `tsc`, cspell, a reduced-motion rule, Vitest, the build and
   Playwright. lefthook runs it before every commit and commitlint on the message; GitHub Actions runs
