@@ -258,7 +258,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/parser@npm:^7.29.17, @babel/parser@npm:^7.29.18, @babel/parser@npm:^7.29.19":
+"@babel/parser@npm:^7.29.17, @babel/parser@npm:^7.29.18, @babel/parser@npm:^7.29.19, @babel/parser@npm:^7.29.7":
   version: 7.29.19
   resolution: "@babel/parser@npm:7.29.19"
   dependencies:
@@ -339,7 +339,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/types@npm:^7.21.3, @babel/types@npm:^7.26.0, @babel/types@npm:^7.29.17, @babel/types@npm:^7.29.18":
+"@babel/types@npm:^7.21.3, @babel/types@npm:^7.26.0, @babel/types@npm:^7.29.17, @babel/types@npm:^7.29.18, @babel/types@npm:^7.29.7":
   version: 7.29.18
   resolution: "@babel/types@npm:7.29.18"
   dependencies:
@@ -356,6 +356,13 @@ __metadata:
     "@babel/helper-string-parser": "npm:^8.1.5"
     "@babel/helper-validator-identifier": "npm:^8.1.5"
   checksum: 10c0/09d783a7ea5c553dba1f6ccdb349037f89b2274d85970f60bff56275f55394b57237d7bae12d260fbdfa4f0670c0fc736007b25d198c41cfc3e14ef52af1ab3e
+  languageName: node
+  linkType: hard
+
+"@bcoe/v8-coverage@npm:^1.0.2":
+  version: 1.0.2
+  resolution: "@bcoe/v8-coverage@npm:1.0.2"
+  checksum: 10c0/1eb1dc93cc17fb7abdcef21a6e7b867d6aa99a7ec88ec8207402b23d9083ab22a8011213f04b2cf26d535f1d22dc26139b7929e6c2134c254bd1e14ba5e678c3
   languageName: node
   linkType: hard
 
@@ -2633,6 +2640,44 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@vitest/coverage-v8@npm:^5.1.2":
+  version: 5.1.2
+  resolution: "@vitest/coverage-v8@npm:5.1.2"
+  dependencies:
+    "@bcoe/v8-coverage": "npm:^1.0.2"
+    "@vitest/istanbul-lib-coverage": "npm:^2.1.1"
+    "@vitest/istanbul-lib-report": "npm:^2.1.1"
+    ast-v8-to-istanbul: "npm:^1.0.8"
+    magicast: "npm:^0.5.5"
+    obug: "npm:^3.0.0"
+    std-env: "npm:^4.3.0"
+    tinyrainbow: "npm:^3.2.0"
+  peerDependencies:
+    "@vitest/browser": 5.1.2
+    vitest: 5.1.2
+  peerDependenciesMeta:
+    "@vitest/browser":
+      optional: true
+  checksum: 10c0/3c6e19941b450d8f3f085c07028e184be144d226aa74b5335c8f71cdb36ff7c81dae282b93dea5675b132399470729800acd9f5d5dc4e95c03bea635b628a697
+  languageName: node
+  linkType: hard
+
+"@vitest/istanbul-lib-coverage@npm:2.1.2, @vitest/istanbul-lib-coverage@npm:^2.1.1":
+  version: 2.1.2
+  resolution: "@vitest/istanbul-lib-coverage@npm:2.1.2"
+  checksum: 10c0/59754ffa1e8edee861c257c03d7b779504e88ccb5b853eaf97656aef531fbc2958b20e8daae96740c4bb032b0351a373d29808c4895ff8abc40f2ed0ed1cc346
+  languageName: node
+  linkType: hard
+
+"@vitest/istanbul-lib-report@npm:^2.1.1":
+  version: 2.1.2
+  resolution: "@vitest/istanbul-lib-report@npm:2.1.2"
+  dependencies:
+    "@vitest/istanbul-lib-coverage": "npm:2.1.2"
+  checksum: 10c0/4a2821b53afec785d198147d310db53fdfa092dfea28750e26a46a94bde13d49b915abf15c0e459d0b07c08e816cd577cd4d4db7ee02f2cc9fa22e0d436cf18a
+  languageName: node
+  linkType: hard
+
 "@vitest/mocker@npm:5.1.2":
   version: 5.1.2
   resolution: "@vitest/mocker@npm:5.1.2"
@@ -2755,6 +2800,17 @@ __metadata:
   version: 2.0.1
   resolution: "assertion-error@npm:2.0.1"
   checksum: 10c0/bbbcb117ac6480138f8c93cf7f535614282dea9dc828f540cdece85e3c665e8f78958b96afac52f29ff883c72638e6a87d469ecc9fe5bc902df03ed24a55dba8
+  languageName: node
+  linkType: hard
+
+"ast-v8-to-istanbul@npm:^1.0.8":
+  version: 1.1.1
+  resolution: "ast-v8-to-istanbul@npm:1.1.1"
+  dependencies:
+    "@jridgewell/trace-mapping": "npm:^0.3.31"
+    estree-walker: "npm:^3.0.3"
+    js-tokens: "npm:^10.0.2"
+  checksum: 10c0/c5af2c60d9c6aba6f9cfdbfb6db7b2fe23af213522851c4602f3e722f6a4e8a3e4ce3280e96690e27fda468debc0bbc4f00bbc45efc9db1910da285961a3bedc
   languageName: node
   linkType: hard
 
@@ -3626,7 +3682,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-tokens@npm:^10.0.0":
+"js-tokens@npm:^10.0.0, js-tokens@npm:^10.0.2":
   version: 10.0.2
   resolution: "js-tokens@npm:10.0.2"
   checksum: 10c0/6d380fff2c12007d0e8fceadf16eedbbbb697e60ed975581434f53445457195f2b52abce6b101b90e49dda0c44bec689892a55c010e7a6b37f9f62850d9df436
@@ -4002,6 +4058,17 @@ __metadata:
   dependencies:
     "@jridgewell/sourcemap-codec": "npm:^1.6.0"
   checksum: 10c0/79295b85e19f2e18bb01b81671d27ae192546e88534dfcef2e36f2c04f45b39db497ce85a62efda0336356308cdc037a1c73fc0f1bd0945d12ae1e794163b247
+  languageName: node
+  linkType: hard
+
+"magicast@npm:^0.5.5":
+  version: 0.5.5
+  resolution: "magicast@npm:0.5.5"
+  dependencies:
+    "@babel/parser": "npm:^7.29.7"
+    "@babel/types": "npm:^7.29.7"
+    source-map-js: "npm:^1.2.1"
+  checksum: 10c0/d27e94cd1e85f1736f97ab0c6e542170a818c7e573261722d056b3ec4a520e16d836ce4c6b0cd3dd215b1171d83592d48a3736f3da5997a55629a0de05f66e7d
   languageName: node
   linkType: hard
 
@@ -4701,6 +4768,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tinyrainbow@npm:^3.2.0":
+  version: 3.2.1
+  resolution: "tinyrainbow@npm:3.2.1"
+  checksum: 10c0/f7d46f9da719b6f73e6a66477590c233878727ffdc3568cf38874aa8cff0c85b3e40d0642189e93e96dfa6e1ddc09ee91e258ec0ab354450150895331217862a
+  languageName: node
+  linkType: hard
+
 "tldts-core@npm:^7.6.7":
   version: 7.6.7
   resolution: "tldts-core@npm:7.6.7"
@@ -5164,6 +5238,7 @@ __metadata:
     "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
     "@vitejs/plugin-react": "npm:^6.3.1"
+    "@vitest/coverage-v8": "npm:^5.1.2"
     babel-plugin-react-compiler: "npm:^1.0.0"
     clsx: "npm:^2.1.1"
     cspell: "npm:^10.7.0"

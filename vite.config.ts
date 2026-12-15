@@ -21,5 +21,12 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
     restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      // `include` makes Vitest count source files no test imports, so they show as 0% and not as absent.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/mocks/**', 'src/**/*.d.ts'],
+      reporter: ['text'],
+    },
   },
 });

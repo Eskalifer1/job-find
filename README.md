@@ -18,15 +18,13 @@ yarn dev                # http://localhost:5173
 **Without an API URL the app runs in demo mode** on mocked data (MSW), with a banner saying so,
 so the project can be reviewed without a token.
 
-> The app is built in stages, one PR each; until the last one, some commands below (`test:e2e`)
-> describe where the project is going rather than what is merged.
-
 | Command | What it does |
 | --- | --- |
 | `yarn dev` / `yarn build` / `yarn preview` | Vite dev server, production build, preview of the build |
 | `yarn dev:demo` | Dev server in demo mode even when `.env` holds an API URL |
 | `yarn test` | Vitest (unit and integration) |
-| `yarn test:e2e` | Playwright on demo mode, desktop and mobile, with axe |
+| `yarn test:coverage` | Vitest with a coverage report that also counts source files no test imports (not part of the gate) |
+| `yarn test:e2e` | Playwright on demo mode, desktop and mobile, with axe; builds and serves its own demo-mode copy of the app |
 | `yarn check` / `yarn check:fix` | Biome lint and format |
 | `yarn typecheck` / `yarn spellcheck` | `tsc -b` / cspell (English + Ukrainian) |
 | `scripts/gate.sh [fast\|full\|e2e]` | Everything above in one call — what CI and the pre-commit hook run |
@@ -54,6 +52,9 @@ so the project can be reviewed without a token.
 
 - Vitest + React Testing Library + MSW for logic and integration; Playwright + `@axe-core/playwright`
   for the main flows on desktop and mobile.
+- Coverage of `src/` (`yarn test:coverage`, Vitest with the v8 provider, untested files counted):
+  **95.6% statements, 92.4% branches, 99.2% functions, 99.1% lines**. It is a number to watch, not a
+  gate.
 - `scripts/gate.sh` runs Biome, `tsc`, cspell, a reduced-motion rule, Vitest, the build and
   Playwright. lefthook runs it before every commit and commitlint on the message; GitHub Actions runs
   it on every PR.
