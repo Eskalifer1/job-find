@@ -28,13 +28,13 @@ function DetailsHeader({ id, title, company, isHot, isClosed, isFavorite }: Deta
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
           <h1
             className={cn(
-              'wrap-break-word font-semibold text-details-title-mobile text-ink md:text-page-title',
+              'max-w-full wrap-anywhere font-semibold text-details-title-mobile text-ink md:text-page-title',
               isClosed && CARD_CLASSES.CLOSED_TEXT,
             )}
           >
             {title}
           </h1>
-          <p className="wrap-break-word text-card-salary text-muted md:text-details-company">
+          <p className="max-w-full wrap-anywhere text-card-salary text-muted md:text-details-company">
             {company.name}
           </p>
           <Badges isHot={isHot} isClosed={isClosed} />

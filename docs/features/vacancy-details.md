@@ -12,7 +12,8 @@ Figma: details desktop `91:434`, mobile `91:475` (`docs/design.md` → Figma).
 - **The route is lazy** — its own chunk, fetched in the background once the app is idle, or on
   the first visit if that comes sooner. On a direct visit the shell draws at
   once and the route's outlet shows the back link, the skeleton and "Завантаження вакансії" until
-  the chunk lands. A chunk that fails to load (a tab on an old deploy) reloads the page, at most
+  the chunk lands. If the temporary back link has focus, focus moves to the route container.
+  A chunk that fails to load (a tab on an old deploy) reloads the page, at most
   once per 30 s.
 - **Opened from the list, it renders at once** from the vacancy already in the list cache (the
   freshest cached page that holds it), then refreshes from `GET /vacancies/:id`. Opened directly,
@@ -38,6 +39,8 @@ Figma: details desktop `91:434`, mobile `91:475` (`docs/design.md` → Figma).
 
 ## Back link
 
+Opening a vacancy from its list card moves focus to "До списку вакансій".
+
 "До списку вакансій" goes back only when the User came from the list: with the card link's
 `fromList` state, a plain click calls `navigate(-1)`, so the filters, page and scroll return.
 Without the state (a pasted link, a new tab) or with a modifier key held, it is an ordinary link
@@ -50,7 +53,8 @@ is still the previous entry.
   `0`, `1.5`, `1e2`, `007` — rejected before any request) → "Вакансію не знайдено" with a link to
   the list.
 - **Any other error** → a message and "Спробувати ще раз"; focus moves to the details region
-  before the button unmounts.
+  before the button unmounts. That region keeps focus if the retry returns 404.
+- **Announcements**: the details status region announces loading and the loaded vacancy title.
 
 ## Look
 

@@ -32,12 +32,19 @@ in a CSS comment, by the change that first needs it.
 ## App-wide states the mock does not draw
 
 - **Focus**: the global 2px `--color-link` ring, offset 2px.
+- **Route focus**: in-app path changes move focus into the destination. Back from a vacancy opened
+  from the list restores focus to its card link if present.
 - **Primary button hover**: `--color-accent-hover`.
 - **Input focus**: border `--color-ink`.
 - **Unknown path**: "Сторінку не знайдено" and a link to the list, inside the shell; a render
-  error shows "Щось пішло не так" with the same link (`src/app/RootError`).
+  error focuses "Щось пішло не так" and offers the same link (`src/app/RootError`).
 
 A state that belongs to one surface — a card's hover, a closed vacancy — is in its feature doc.
+
+## Document
+
+`index.html` preloads the self-hosted Inter Variable Cyrillic and Latin WOFF2 faces. The build uses
+the same hashed URLs in the preload links and in the font CSS.
 
 ## Container
 

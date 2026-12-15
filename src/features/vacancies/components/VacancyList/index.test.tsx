@@ -74,7 +74,7 @@ describe('VacancyList', () => {
     });
 
     expect(busyRegion(container)).toHaveAttribute('aria-busy', 'false');
-    expect(screen.getByRole('list')).not.toHaveClass('opacity-70');
+    expect(screen.getByRole('article')).not.toHaveClass('bg-surface/70');
   });
 
   it('dims the previous result and marks the region busy while the next one loads', () => {
@@ -88,7 +88,8 @@ describe('VacancyList', () => {
     });
 
     expect(screen.getByRole('heading', { level: 2, name: 'QA-інженер' })).toBeInTheDocument();
-    expect(screen.getByRole('list')).toHaveClass('opacity-70', 'motion-safe:transition-opacity');
+    expect(screen.getByRole('article')).toHaveClass('bg-surface/70', 'border-line/70');
+    expect(screen.getByRole('list')).not.toHaveClass('opacity-70');
     expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
   });
 

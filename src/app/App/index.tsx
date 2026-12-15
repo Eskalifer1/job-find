@@ -23,7 +23,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={appRouter} />
-      <Toaster containerAriaLabel={COPY.notifications} />
+      <Toaster containerAriaLabel={COPY.notifications} className="motion-reduce:transition-none!" />
     </QueryClientProvider>
   );
 }

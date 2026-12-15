@@ -180,7 +180,8 @@ describe('FavoriteButton', () => {
 
     await userEvent.setup().click(heart);
 
-    expect(heart).toBeDisabled();
+    expect(heart).toHaveAttribute('aria-disabled', 'true');
+    expect(heart).toHaveAttribute('tabindex', '-1');
     expect(heart).toHaveAttribute('aria-busy', 'false');
     expect(verbs).toEqual([]);
   });

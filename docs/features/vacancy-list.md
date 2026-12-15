@@ -44,6 +44,7 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
   While the cities are loading or failed, a city from the URL shows as "Обране місто", so the
   active filter is visible and clearable. When the cities fail, a line under the form says
   "Не вдалося завантажити міста." with "Спробувати ще раз"; focus returns to the select.
+  The same live region announces retry progress and completion.
 - **Salary**: `type="text"` + `inputMode="numeric"`, digits only, no leading zeros (a lone `0`
   stays), at most 7, no grouping; an edit that would make 8 digits is rejected whole and the caret
   stays put.
@@ -60,8 +61,9 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
   (`Intl.PluralRules('uk')`), "Знайдено 0 вакансій" for an empty result, "Вакансії" while loading. `document.title` follows the page.
 - **10 per page, newest first** — the API's order; the client never re-sorts.
 - **First load**: skeleton cards.
-- **A later change** keeps the previous page on screen, dimmed to 70%, `aria-busy`, hearts
-  disabled until the new page lands.
+- **A later change** keeps the previous page on screen with `aria-busy` and hearts disabled.
+  The card surface and border use 70% opacity to preserve text and focus contrast. If the new
+  result removes the focused control, focus moves to the results region.
 - **Empty**: "Нічого не знайдено", a hint, and "Скинути фільтри" — the same reset as the title's.
   While the next result loads over it, only the status text "Завантаження вакансій" stays.
 - **Error**: a message and "Спробувати ще раз"; focus moves to the title, since the button unmounts.

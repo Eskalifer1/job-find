@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { COPY } from '@/shared/copy';
@@ -98,6 +99,25 @@ describe('App', () => {
       expect(screen.getByText(COPY.demo.banner)).toBeVisible();
     });
 
+    it('focuses the back link in details and restores focus to the originating card', async () => {
+      const user = userEvent.setup();
+      const { title } = vacancyFixture(1);
+
+      await openAt('/?q=React');
+      const card = await screen.findByRole('link', { name: title });
+      card.focus();
+
+      await user.keyboard('{Enter}');
+      await screen.findByRole('heading', { level: 1, name: title });
+
+      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
+
+      await user.keyboard('{Enter}');
+
+      expect(await screen.findByRole('link', { name: title })).toHaveFocus();
+      expect(window.location.search).toBe('?q=React');
+    });
+
     it('draws the shell, the back link and a skeleton while the chunk loads, then the page', async () => {
       await openAt('/vacancies/1');
 
@@ -111,6 +131,33 @@ describe('App', () => {
       expect(document.querySelector('[aria-busy="true"]')).toBeInTheDocument();
 
       await screen.findByRole('heading', { level: 1, name: vacancyFixture(1).title });
+    });
+
+    it('keeps keyboard focus in details when the lazy route replaces its loading view', async () => {
+      window.history.pushState({}, '', '/vacancies/1');
+      vi.resetModules();
+      const loader = await import('@/app/loadVacancyDetailsPage');
+      const loadDetails = loader.loadVacancyDetailsPage;
+      let release: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      vi.spyOn(loader, 'loadVacancyDetailsPage').mockImplementation(async () => {
+        await held;
+        return loadDetails();
+      });
+      const { App: RoutedApp } = await import('.');
+      const user = userEvent.setup();
+      render(<RoutedApp />);
+
+      await user.tab();
+      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
+      release();
+
+      await screen.findByRole('heading', { level: 1, name: vacancyFixture(1).title });
+      expect(screen.getByRole('main').contains(document.activeElement)).toBe(true);
+      await user.tab();
+      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
     });
 
     it('shows the not-found message for an id that is not a number', async () => {

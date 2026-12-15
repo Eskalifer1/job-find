@@ -11,7 +11,6 @@ import type { Vacancy, VacancyPage } from '@/api/vacancies/vacancySchema';
 import { createVacancyFixtures } from '@/mocks/fixtures/vacancies';
 import { mockFavorites } from '@/mocks/mockFavorites';
 import { server } from '@/mocks/server';
-import { DIMMED } from '@/shared/constants/dimmed';
 import { COPY } from '@/shared/copy';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
@@ -124,6 +123,7 @@ describe('VacancyListPage', () => {
         name: `Знайдено ${fixtures.length} вакансій`,
       }),
     ).toBeInTheDocument();
+    expect(document.title).toBe(COPY.list.count(fixtures.length));
     const titles = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent);
@@ -153,6 +153,7 @@ describe('VacancyListPage', () => {
 
     expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: COPY.list.count(0) })).toBeInTheDocument();
+    expect(document.title).toBe(COPY.list.count(0));
     expect(screen.getByText('Спробуйте змінити запит або скинути фільтри.')).toBeInTheDocument();
     // One in the heading row, one under the list.
     for (const link of screen.getAllByRole('link', RESET)) {
@@ -178,6 +179,20 @@ describe('VacancyListPage', () => {
     expect(await screen.findAllByRole('heading', { level: 2 })).toHaveLength(PAGE_SIZE);
     expect(screen.queryByRole('button', { name: 'Спробувати ще раз' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('distinguishes the retry buttons when both requests fail', async () => {
+    server.use(
+      http.get(CITIES_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+      http.get(VACANCIES_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+    );
+    renderWithProviders(<VacancyListPage />);
+
+    for (const description of [COPY.filters.citiesError, COPY.list.errorMessage]) {
+      expect(
+        await screen.findByRole('button', { name: COPY.list.retry, description }),
+      ).toBeVisible();
+    }
   });
 
   it('keeps the cards when a background refetch fails', async () => {
@@ -360,23 +375,38 @@ describe('VacancyListPage', () => {
         expect(screen.getByRole('option', { name: 'Обране місто' })).toBeInTheDocument();
       });
 
-      it('retries the cities from a text button, and puts focus on the select', async () => {
+      it('retries and announces the cities while keeping focus and the selected filter', async () => {
         const user = userEvent.setup();
+        let release: () => void = () => undefined;
+        const held = new Promise<void>((resolve) => {
+          release = resolve;
+        });
 
         server.use(
           http.get(CITIES_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR }), {
             once: true,
           }),
+          http.get(CITIES_URL, async () => {
+            await held;
+          }),
         );
-        renderWithProviders(<VacancyListPage />);
-        await screen.findByText('Не вдалося завантажити міста.');
+        renderWithProviders(<VacancyListPage />, { url: '/?city=1' });
+        const error = await screen.findByText('Не вдалося завантажити міста.');
+        const status = error.closest('[role="status"]');
         await screen.findAllByRole('heading', { level: 2 });
 
-        await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
+        const retry = screen.getByRole('button', { name: 'Спробувати ще раз' });
+        retry.focus();
+        await user.keyboard('{Enter}');
 
-        expect(await screen.findByRole('option', { name: 'Київ' })).toBeInTheDocument();
-        expect(screen.queryByText('Не вдалося завантажити міста.')).not.toBeInTheDocument();
+        await waitFor(() => expect(status).toHaveTextContent('Завантаження міст'));
         expect(citySelect()).toHaveFocus();
+        release();
+        expect(await screen.findByRole('option', { name: 'Київ' })).toBeInTheDocument();
+        expect(status).toHaveTextContent('Міста завантажено');
+        expect(citySelect()).toHaveFocus();
+        expect(citySelect()).toHaveValue('1');
+        expect(locationOf()).toBe('/?city=1');
       });
 
       it('says nothing while the cities load or once they have', async () => {
@@ -500,7 +530,7 @@ describe('VacancyListPage', () => {
       await waitFor(() => expect(region).toHaveAttribute('aria-busy', 'true'));
 
       expect(shownTitles()).toEqual(titlesBefore);
-      expect(screen.getAllByRole('list')[0]).toHaveClass(DIMMED);
+      expect(screen.getAllByRole('article')[0]).toHaveClass('bg-surface/70');
 
       await waitFor(() => expect(hasRequestArrived).toBe(true));
       release();
@@ -775,7 +805,7 @@ describe('VacancyListPage', () => {
       expect(focus).toHaveBeenCalledWith({ preventScroll: true });
       expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
       expect(shownTitles()).toEqual(titlesOf(everything()));
-      expect(screen.getAllByRole('list')[0]).toHaveClass(DIMMED);
+      expect(screen.getAllByRole('article')[0]).toHaveClass('bg-surface/70');
       expect(pageLink(1)).toHaveAttribute('aria-current', 'page');
       expect(pageLink(3)).not.toHaveAttribute('aria-current');
       await settle();
@@ -1065,7 +1095,8 @@ describe('VacancyListPage', () => {
       expect(heart).not.toHaveAttribute('aria-disabled');
     });
 
-    it('are disabled while the previous page stays on screen for new filters', async () => {
+    it('keeps the focused heart disabled during a search and continues to the empty result action', async () => {
+      const user = userEvent.setup();
       let release: () => void = () => undefined;
       let hasRequestArrived = false;
 
@@ -1083,16 +1114,43 @@ describe('VacancyListPage', () => {
       );
       const hearts = screen.getAllByRole('button', { name: /^Зберегти вакансію/ });
 
-      expect(hearts[0]).toBeEnabled();
-      await userEvent.setup().type(searchBox(), 'nothing');
-      await userEvent.setup().click(submitButton());
+      const focused = screen.getByRole('button', { name: SENIOR });
+      expect(focused).not.toHaveAttribute('aria-disabled');
+      await user.type(searchBox(), 'nothing');
+      focused.focus();
       await waitFor(() => expect(hasRequestArrived).toBe(true));
 
       for (const heart of hearts) {
-        expect(heart).toBeDisabled();
+        expect(heart).toHaveAttribute('aria-disabled', 'true');
       }
+      expect(focused).toHaveFocus();
+
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
       release();
       expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
+      expect(document.activeElement).not.toBe(document.body);
+      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+      focus.mockRestore();
+      await user.tab();
+      expect(screen.getAllByRole('link', RESET).at(-1)).toHaveFocus();
+    });
+
+    it('leaves focus on the background when an unfocused result is removed', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<VacancyListPage />);
+      const heart = await screen.findByRole('button', { name: SENIOR });
+      const { release } = holdPage(null);
+
+      await user.type(searchBox(), 'nothing');
+      heart.focus();
+      await waitFor(() => expect(heart).toHaveAttribute('aria-disabled', 'true'));
+
+      await user.click(document.body);
+      expect(document.body).toHaveFocus();
+      release();
+
+      expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
     });
 
     it('save a closed vacancy as any other', async () => {

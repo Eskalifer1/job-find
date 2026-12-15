@@ -145,6 +145,8 @@ describe('FavoriteToggle', () => {
   it('is disabled while the page shows the list copy', async () => {
     renderToggle(NOT_SAVED, true);
 
-    expect(await screen.findByRole('button', { name: COPY.favorites.save })).toBeDisabled();
+    const toggle = await screen.findByRole('button', { name: COPY.favorites.save });
+    expect(toggle).toHaveAttribute('aria-disabled', 'true');
+    expect(toggle).toHaveAttribute('tabindex', '-1');
   });
 });

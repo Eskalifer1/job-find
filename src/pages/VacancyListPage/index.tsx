@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { FilterForm } from '@/features/vacancies/components/FilterForm';
 import { Pagination } from '@/features/vacancies/components/Pagination';
@@ -10,6 +10,7 @@ import { useVacancyList } from '@/features/vacancies/hooks/useVacancyList';
 import { useVacancyListParams } from '@/features/vacancies/hooks/useVacancyListParams';
 import { VacancyListActionsContext } from '@/features/vacancies/lib/VacancyListActionsContext';
 import { COPY } from '@/shared/copy';
+import { useFocusAfterRemoval } from '@/shared/hooks/useFocusAfterRemoval';
 import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
 
 /**
@@ -23,7 +24,12 @@ function VacancyListPage() {
   const { status: citiesStatus, cities, retry: retryCities } = useCities();
   const filters = useVacancyFilters(cities);
   const { state, retry } = useVacancyList(params, { enabled: !isWaitingForCities });
+  const title = state.total == null ? COPY.list.title : COPY.list.count(state.total);
   const [resetNonce, setResetNonce] = useState(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const focusHandlers = useFocusAfterRemoval(() =>
+    resultsRef.current?.focus({ preventScroll: true }),
+  );
   const {
     targetRef: headingRef,
     runAction: resetFilters,
@@ -44,20 +50,23 @@ function VacancyListPage() {
   return (
     <VacancyListActionsContext value={actions}>
       <div className="flex flex-col gap-6">
-        <title>{COPY.list.title}</title>
-        <VacancyListHeading
-          total={state.total}
-          headingRef={headingRef}
-          showReset={filters.hasFilters}
-        />
+        <title>{title}</title>
+        <VacancyListHeading text={title} headingRef={headingRef} showReset={filters.hasFilters} />
         <FilterForm
           filters={filters}
           resetNonce={resetNonce}
           cities={cities}
           onCitiesRetry={citiesStatus === CITIES_STATUS.ERROR ? retryCities : undefined}
         />
-        <VacancyList state={state} />
-        <Pagination state={state} />
+        <div
+          {...focusHandlers}
+          ref={resultsRef}
+          tabIndex={-1}
+          className="flex flex-col gap-6 rounded-control"
+        >
+          <VacancyList state={state} />
+          <Pagination state={state} />
+        </div>
       </div>
     </VacancyListActionsContext>
   );

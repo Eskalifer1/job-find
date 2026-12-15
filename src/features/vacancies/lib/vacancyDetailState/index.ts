@@ -48,9 +48,6 @@ type VacancyDetailState =
   | FailedVacancyDetail
   | ReadyVacancyDetail;
 
-/** Every state that draws the details region itself; not found is a page of its own. */
-type ShownVacancyDetailState = Exclude<VacancyDetailState, MissingVacancyDetail>;
-
 /** The part of a query result the details state is made from. */
 interface VacancyDetailQuery {
   /** The query's own status; `'success'` always comes with data. */
@@ -96,5 +93,5 @@ function toVacancyDetailState({
   }
 }
 
-export type { ShownVacancyDetailState, VacancyDetailState };
+export type { VacancyDetailState };
 export { toVacancyDetailState, VACANCY_DETAIL_STATUS };
