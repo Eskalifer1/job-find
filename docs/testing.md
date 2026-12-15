@@ -15,6 +15,9 @@ runs them is `scripts/gate.sh`; CI is `.github/workflows/ci.yml`.
 `getByLabelText` for fields, `getByText` for copy. `getByTestId` only when no role or text exists.
 `userEvent`, never `fireEvent` — except an event no User can cause, such as an `<img>` `error`.
 
+**A test reads UI text from `COPY`, at every layer.** Only data the API returns, such as a vacancy
+title or a city name, is written literally.
+
 **HTTP is mocked at the network, never at the module.** Integration tests use the MSW handlers
 from `src/mocks/` and override one per test with `server.use(...)` for an error or an edge case.
 `vi.mock` of `api/` or of `fetch` is not used.
@@ -59,12 +62,18 @@ handoff says so.
 - **One spec per flow** in `e2e/<flow>.spec.ts`: `filters`, `pagination`, `details`, `favorites`;
   `axe.spec.ts` scans six page states (list, empty result, page past the last, details, vacancy not
   found, unknown route) for WCAG 2.0–2.2 A and AA.
+- **Specs import `COPY` through the `@/` alias**: `tsconfig.e2e.json` extends the app config for
+  `e2e/` and `playwright.config.ts`, and Playwright resolves the alias from `tsconfig.json`.
 - **Two projects, both Chromium**: `desktop` (Desktop Chrome) and `mobile` (Pixel 7). CI installs
   Chromium only, so no iPhone (WebKit) device.
-- **Copy is written literally** in the specs; `tsconfig.node.json` has no `@/` alias.
 - **Assert, never wait**: Playwright's web-first assertions retry; no fixed timeouts. An axe scan
-  runs only after the state's own text is visible, because a dimmed list fails contrast.
+  runs only after the state's own text is visible, so the scan sees the state it names, not the
+  loading view.
+- **The details flow is also walked by keyboard**: focus on the back link after opening a card, on
+  the same card link after going back (`useRouteFocus`), and the tab title on list, search and
+  details.
 - **Failure paths stay in Vitest.** MSW answers in a service worker, which `page.route` does not
   see, and the integration tests already cover them.
-- **A failed CI run uploads `test-results/`**, where traces are kept (`retain-on-failure`). The
+- **A failed CI run uploads `test-results/` and `.scratch/checks-*.log`** (`include-hidden-files`,
+  because `.scratch/` is a dot folder). Traces are kept (`retain-on-failure`). The
   gate's `--reporter=line` means no HTML report is written there.

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { COPY } from '@/shared/copy';
+
 test('the next arrow opens page 2 with other cards and Back returns to page 1', async ({
   page,
 }) => {
@@ -8,7 +10,7 @@ test('the next arrow opens page 2 with other cards and Back returns to page 1', 
   await expect(cardTitles.first()).toBeVisible();
   const firstPageTitles = await cardTitles.allTextContents();
 
-  await page.getByRole('link', { name: 'Наступна сторінка' }).click();
+  await page.getByRole('link', { name: COPY.pagination.next }).click();
 
   await expect(page).toHaveURL(/[?&]page=2(&|$)/);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
