@@ -36,3 +36,6 @@ refetched
 loadingdone
 nuqs
 treemap
+nosniff
+geolocation
+jitless

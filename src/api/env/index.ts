@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Zod probes `eval` to compile schemas, which the CSP in `vercel.json` blocks and reports. It is off
+// here because `main.tsx` imports this module first, before any schema exists.
+z.config({ jitless: true });
+
 const envSchema = z.object({
   VITE_API_BASE_URL: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).optional(),
 });

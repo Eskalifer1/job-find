@@ -140,11 +140,14 @@ describe('App', () => {
       await user.keyboard('{Enter}');
       await screen.findByRole('heading', { level: 1, name: title });
 
-      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
+      // `useRouteFocus` moves focus in an effect, which can run just after the page is in the DOM.
+      await vi.waitFor(() =>
+        expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus(),
+      );
 
       await user.keyboard('{Enter}');
 
-      expect(await screen.findByRole('link', { name: title })).toHaveFocus();
+      await vi.waitFor(() => expect(screen.getByRole('link', { name: title })).toHaveFocus());
       expect(window.location.search).toBe('?q=React');
     });
 
