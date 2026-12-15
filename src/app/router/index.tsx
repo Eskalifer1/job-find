@@ -1,12 +1,30 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { noop } from '@tanstack/react-query';
+import { createBrowserRouter, type LoaderFunctionArgs, type RouteObject } from 'react-router';
 
+import { ENV } from '@/api/env';
+import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
 import { AppShell } from '@/app/AppShell';
 import { loadVacancyDetailsPage } from '@/app/loadVacancyDetailsPage';
+import { queryClient } from '@/app/queryClient';
 import { RootError } from '@/app/RootError';
 import { RouteFallback } from '@/app/RouteFallback';
+import { parseVacancyId } from '@/features/vacancies/lib/parseVacancyId';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { VacancyListPage } from '@/pages/VacancyListPage';
 import { ROUTES } from '@/shared/constants/routes';
+
+// Starts the request while the chunk loads; the page joins it. Not awaited, and a failure is
+// swallowed here so the page shows its own error.
+function startVacancyRequest({ params }: LoaderFunctionArgs): null {
+  const id = parseVacancyId(params.id);
+
+  // In demo mode this runs at import, before the mock worker is up, and the request would miss it.
+  if (id && !ENV.isDemoMode) {
+    void queryClient.query(vacancyQueries.detail(id)).catch(noop);
+  }
+
+  return null;
+}
 
 const routes: RouteObject[] = [
   {
@@ -18,6 +36,8 @@ const routes: RouteObject[] = [
         path: ROUTES.VACANCY,
         // Drawn in the shell's outlet while the chunk loads on a direct visit.
         HydrateFallback: RouteFallback,
+        // Static, so the router runs it in parallel with the chunk below.
+        loader: startVacancyRequest,
         // Its own chunk, fetched on the first visit to a vacancy.
         lazy: {
           Component: async () => (await loadVacancyDetailsPage()).VacancyDetailsPage,

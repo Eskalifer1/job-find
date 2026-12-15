@@ -15,6 +15,7 @@
 /blob-report/
 *.tsbuildinfo
 /node_modules/.tmp
+/bundle-report.html
 
 # env: the personal API URL carries a token
 .env
