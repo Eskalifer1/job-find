@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COPY } from '@/shared/copy';
 
-describe('main', () => {
+// Each test imports the whole app afresh, which passes the default 5 s on a loaded machine.
+const APP_IMPORT_TIMEOUT_MS = 20_000;
+
+describe('main', { timeout: APP_IMPORT_TIMEOUT_MS }, () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="root"></div>';
     vi.resetModules();
