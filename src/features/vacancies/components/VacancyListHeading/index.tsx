@@ -2,19 +2,14 @@ import type { Ref } from 'react';
 
 import { ResetFiltersLink } from '../ResetFiltersLink';
 
-/** Props of the list heading. */
 interface VacancyListHeadingProps {
   text: string;
-  /** Goes on the `<h1>`, which holds focus after a reset: the link and the filters it cleared are gone or unchanged. */
   headingRef: Ref<HTMLHeadingElement>;
-  /** Whether to show the reset link: only while the URL holds a filter. */
   showReset: boolean;
 }
 
 /**
- * The page's `<h1>` — the result count once there is one, 0 included, the list's name otherwise —
- * with the reset link on its right while a filter is on; below `sm:` the link wraps under it. From
- * `sm:` the row keeps the link's 44px height, so the link appearing does not move what is below.
+ * From `sm:` the row keeps the link's 44px height, so the link appearing moves nothing below.
  */
 function VacancyListHeading({ text, headingRef, showReset }: VacancyListHeadingProps) {
   return (

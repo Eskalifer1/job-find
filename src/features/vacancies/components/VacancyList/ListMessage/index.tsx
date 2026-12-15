@@ -6,15 +6,13 @@ import { EmptyMessage } from './EmptyMessage';
 import { ErrorMessage } from './ErrorMessage';
 import { OutOfRangeMessage } from './OutOfRangeMessage';
 
-/** Props of the message below the list. */
 interface ListMessageProps {
   state: VacancyListState;
 }
 
 /**
- * The empty, out of range and error blocks, and the text a screen reader gets in the other states:
- * the loading note, then the result count once ready, so every filter change that returns a list
- * is announced.
+ * A screen reader hears the loading note, then the result count once ready, so every filter
+ * change that returns a list is announced.
  */
 function ListMessage({ state }: ListMessageProps) {
   switch (state.status) {

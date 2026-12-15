@@ -1,6 +1,5 @@
 import type { City } from '@/api/cities/citySchema';
 
-/** The cities the vacancy fixtures use. */
 const CITY_FIXTURES: City[] = [
   { id: 1, name: 'Київ' },
   { id: 2, name: 'Львів' },

@@ -43,7 +43,7 @@ describe('TagList', () => {
   });
 
   describe('when the row measures narrower than its tags', () => {
-    // jsdom has no layout: the row is 100px wide and each tag 40px, so one tag leaves room for the 52px chip.
+    // jsdom has no layout: the row is 100px wide and each tag 40px, so one tag fits with the chip.
     function mockRowLayout(): void {
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
         this: Element,

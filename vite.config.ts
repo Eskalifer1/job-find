@@ -5,7 +5,6 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig, type PluginOption, type UserConfig } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
-// The `yarn analyze` treemap with gzip sizes, written to the gitignored repo root.
 async function analyzePlugin(): Promise<PluginOption> {
   const { visualizer } = await import('rollup-plugin-visualizer');
   return visualizer({
@@ -42,7 +41,7 @@ export default defineConfig(
       restoreMocks: true,
       coverage: {
         provider: 'v8',
-        // `include` makes Vitest count source files no test imports, so they show as 0% and not as absent.
+        // `include` makes Vitest count source files no test imports, so they show 0%, not absent.
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/mocks/**', 'src/**/*.d.ts'],
         reporter: ['text'],

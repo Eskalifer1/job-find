@@ -1,13 +1,11 @@
 import { COPY } from '@/shared/copy';
 import CheckIcon from '@/shared/icons/check.svg?react';
 
-/** Props of the remote checkbox. */
 interface RemoteCheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
 }
 
-/** The "Віддалено" checkbox: a native one drawn as the mock's 20px box, a white check when on. */
 function RemoteCheckbox({ checked, onChange }: RemoteCheckboxProps) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2 text-base text-ink">

@@ -5,17 +5,14 @@ import { cn } from '@/shared/lib/cn';
 
 import { useToggleFavorite } from '../../hooks/useToggleFavorite';
 
-/** Props of the details toggle. */
 interface FavoriteToggleProps {
   id: Vacancy['id'];
   isFavorite: boolean;
 }
 
 /**
- * The details page's save button: a heart and visible text, "Зберегти" or "Збережено". The text
- * flips with the state, so it carries the state itself; `aria-pressed` on top would announce it
- * twice and contradict the name (WCAG 4.1.2). A click flips the text at once, as in every other
- * button for the vacancy; the button stays enabled, so the last click wins.
+ * The text flips with the state, so it carries the state itself; `aria-pressed` on top would
+ * announce it twice and contradict the name (WCAG 4.1.2).
  */
 function FavoriteToggle({ id, isFavorite }: FavoriteToggleProps) {
   const { isFavorite: isSaved, toggle } = useToggleFavorite(id, isFavorite);

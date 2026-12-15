@@ -70,7 +70,6 @@ const busyRegion = (container: HTMLElement) => container.querySelector('[aria-bu
 // The list's own status region, which follows its busy region; the filter form has one too.
 const listStatus = (container: HTMLElement) => busyRegion(container)?.nextElementSibling;
 
-/** Lets every request through to the real handlers, and returns their query strings as asked. */
 function recordRequests(): string[] {
   const requested: string[] = [];
 
@@ -83,7 +82,6 @@ function recordRequests(): string[] {
   return requested;
 }
 
-/** Holds the answer for one page number until `release` is called; other pages answer as usual. */
 function holdPage(page: string | null): { release: () => void } {
   let release: () => void = () => undefined;
   const released = new Promise<void>((resolve) => {
@@ -271,7 +269,7 @@ describe('VacancyListPage', () => {
       await screen.findAllByRole('heading', { level: 2 });
       await waitFor(() => expect(citySelect()).toHaveValue(''));
 
-      // The unknown city is asked for once, before the cities can say so; the list that stays is without it.
+      // The unknown city is asked for once, before the cities can say so.
       expect(requested.at(-1)).toBe('');
       expect(locationOf()).toBe('/?page=abc&city=999&remote=maybe&salaryFrom=-1&q=%20');
       expect(shownTitles()).toEqual(titlesOf(everything));

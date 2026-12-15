@@ -97,7 +97,7 @@ describe('fixtures', () => {
       vi.unstubAllEnvs();
     });
 
-    // 22:30 UTC is 01:30 on June 16 in Kyiv, but still June 15 in Los Angeles and already June 16 in Auckland.
+    // 22:30 UTC is 01:30 on June 16 in Kyiv, but June 15 in Los Angeles and June 16 in Auckland.
     it.each(['America/Los_Angeles', 'Pacific/Auckland', 'UTC'])(
       'is noon of the previous Kyiv day on a machine in %s',
       (zone) => {

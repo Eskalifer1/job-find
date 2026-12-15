@@ -6,7 +6,6 @@ import { Badges } from '../../../Badges';
 import { CompanyLogo } from '../../../CompanyLogo';
 import { FavoriteToggle } from '../../../FavoriteToggle';
 
-/** Props of the details header. */
 interface DetailsHeaderProps {
   id: Vacancy['id'];
   title: Vacancy['title'];
@@ -16,10 +15,6 @@ interface DetailsHeaderProps {
   isFavorite: Vacancy['isFavorite'];
 }
 
-/**
- * The logo, the title in full (the page's `<h1>`), the company and the badges, with the save
- * toggle beside them from `md:` and full width under them on a phone.
- */
 function DetailsHeader({ id, title, company, isHot, isClosed, isFavorite }: DetailsHeaderProps) {
   return (
     <header className="flex flex-col gap-4 md:flex-row md:gap-5">

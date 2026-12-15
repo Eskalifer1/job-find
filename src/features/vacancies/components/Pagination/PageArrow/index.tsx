@@ -6,18 +6,13 @@ import { PageLink } from '../../PageLink';
 
 const ARROW_CLASSES = 'inline-flex size-11 items-center justify-center rounded-control';
 
-/** Props of a previous or next arrow. */
 interface PageArrowProps {
   icon: FunctionComponent<SVGProps<SVGSVGElement>>;
-  /** The accessible name; the arrow shows only its icon. */
   label: string;
-  /** The page it leads to; unused while disabled. */
   page: number;
-  /** `true` at the first or last page: the arrow keeps its name and leads nowhere. */
   isDisabled: boolean;
 }
 
-/** One arrow of the pagination row. */
 function PageArrow({ icon: Icon, label, page, isDisabled }: PageArrowProps) {
   if (isDisabled) {
     return (

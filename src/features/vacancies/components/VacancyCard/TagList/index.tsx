@@ -8,21 +8,15 @@ import { keyByOccurrence } from '../../../lib/keyByOccurrence';
 import { TagChip } from '../../TagChip';
 import { HiddenTagsChip } from './HiddenTagsChip';
 
-// What the "+N" chip takes at the end of the line: its padding and text, and the gap before it.
-// The row publishes it as `--chip-width`, which `TagChip` leaves free in the first tag. Inline
-// `style` is banned and a class cannot read this constant, so the class below spells it too:
-// the two stay equal.
+// The "+N" chip's width plus the gap before it, published as `--chip-width`. A class cannot read
+// this constant and inline `style` is banned, so the class below repeats it: keep the two equal.
 const CHIP_WIDTH_PX = 52;
 
-/** Props of the tag row. */
 interface TagListProps {
   tags: string[];
 }
 
-/**
- * A vacancy's tags on one line. Every tag renders first, `useVisibleItemCount` measures the row,
- * and the tags that do not fit give way to a "+N" chip.
- */
+/** Every tag renders first so the row can be measured; tags that do not fit become a "+N" chip. */
 function TagList({ tags }: TagListProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const visibleCount = useVisibleItemCount(listRef, tags, CHIP_WIDTH_PX);

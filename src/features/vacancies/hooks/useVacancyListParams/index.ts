@@ -6,22 +6,18 @@ import type { VacancyListParams } from '@/api/vacancies/listParams';
 
 import { loadVacancyUrl, toVacancyListParams, withKnownCity } from '../../lib/vacancyUrl';
 
-/** What the hook hands the page: the params to request and whether their city is still unchecked. */
 interface UseVacancyListParamsResult {
-  /** The URL's params, parsed; an invalid value is absent, and so is a city the loaded cities lack. */
   params: VacancyListParams;
   /**
-   * `true` while the URL names a city and the cities have neither loaded nor failed once: the
-   * city cannot be checked yet, so a failed list request may only mean the city is unknown (a
-   * 422). The first failed attempt ends it for good, retries and a later retry by the User included.
+   * `true` while the URL names a city that cannot be checked yet, so a failed list request may only
+   * mean an unknown city (a 422). The first failed attempt ends it for good, retries included.
    */
   isCityUnverified: boolean;
 }
 
 /**
- * The list's params as the URL holds them now, for the request: a write the User is still
- * typing (the search's debounce) is not in the URL yet, so it is not in these params either.
- * The URL is never rewritten.
+ * A write still debouncing is not in the URL yet, so it is not in these params; the URL is never
+ * rewritten.
  */
 function useVacancyListParams(): UseVacancyListParamsResult {
   const [searchParams] = useSearchParams();

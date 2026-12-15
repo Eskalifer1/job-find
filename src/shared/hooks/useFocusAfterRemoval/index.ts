@@ -1,12 +1,10 @@
 import { type FocusEventHandler, useLayoutEffect, useRef } from 'react';
 
-/** Focus handlers to place on the surface that owns controls which may be removed. */
 interface RemovalFocusHandlers {
   onFocus: FocusEventHandler<HTMLElement>;
   onBlur: FocusEventHandler<HTMLElement>;
 }
 
-/** Returns focus to the surviving target if an update removed the focused control. */
 function useFocusAfterRemoval(focusTarget: () => void): RemovalFocusHandlers {
   const lastFocused = useRef<HTMLElement>(null);
 

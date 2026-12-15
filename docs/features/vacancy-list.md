@@ -20,7 +20,7 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 | `remote` | `1` | remote or not |
 | `page` | integer ≥ 1 | `1` |
 
-- **Invalid values are ignored, and the URL is left as it is** — including `city=999`, an id the
+- **Invalid values are ignored, and reading them never rewrites the URL** — including `city=999`, an id the
   cities list lacks. A URL with a `city` requests the list and `GET /cities` at once; until the
   cities land or fail once, a failed list request shows the skeleton instead of its error, since
   an unknown city is a 422. Once the cities land, an unknown city is dropped from the request.
@@ -29,17 +29,16 @@ The list params, all optional (`url-state.md` holds how any URL state is parsed 
 ## Filters
 
 - **Search applies as the User types**: the field shows each key at once, the URL follows 300 ms
-  after the last one. `type="search"`; a × on the right while it holds text clears it and keeps
-  focus in it. Spaces alone are no search: the field drops them and the URL is not written; a
-  `q` of spaces in a link shows as an empty field. The field and the URL keep the apostrophe as
-  typed; `?q=кур'єр` and `?q=кур’єр` are one list, one cache entry and one request.
-- **City and remote apply on change**, together with a search still waiting on its 300 ms — one
-  history entry.
-- **Salary applies on "Знайти" or Enter only.** "Знайти" also writes a search still waiting on its
-  300 ms.
-- **A change that means the list the URL already holds writes no history entry** — "Усі міста"
-  over an unknown city, a no-op "Знайти", a trailing space, another apostrophe form — and an
-  invalid `page` stays as spelled.
+  after the last one. It replaces the current history entry, so Back does not step through searches.
+  `type="search"`; a × on the right while it holds text clears it at once and keeps focus in it.
+  Spaces alone are no search: the field drops them and no `q` is written. The field and the URL keep
+  the apostrophe as typed; `?q=кур'єр` and `?q=кур’єр` are one list, one cache entry and one request.
+- **City and remote apply on change** as a new history entry, together with a search still waiting
+  on its 300 ms.
+- **Salary applies on "Знайти" or Enter only**, with a search still waiting. A changed salary is a
+  new history entry; an unchanged one replaces the current, so a second press adds no Back step.
+- **Every filter write drops the page**, even when the filters end up the same: a letter typed and
+  erased, or "Знайти" with nothing changed, leads to page 1.
 - **"Скинути фільтри"** sits at the right of the list title while the URL holds a valid filter (the
   row keeps 44px from `sm:`, so it does not jump; below `sm:` it wraps under the title); it
   links to `/`, empties the salary field and puts focus on the title.

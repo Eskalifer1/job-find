@@ -8,12 +8,10 @@ import { DetailsFacts } from './DetailsFacts';
 import { DetailsHeader } from './DetailsHeader';
 import { DetailsTags } from './DetailsTags';
 
-/** Props of the details card. */
 interface DetailsCardProps {
   vacancy: Vacancy;
 }
 
-/** One vacancy in full: header, facts, all the tags and the description, divided as the mock draws. */
 function DetailsCard({ vacancy }: DetailsCardProps) {
   const { title, company, city, remote, salary, tags, description } = vacancy;
   const paragraphs = splitDescription(description);

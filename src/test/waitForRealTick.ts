@@ -1,6 +1,6 @@
 /**
- * Resolves on a later turn of the real event loop. A test that fakes `setTimeout` uses it to
- * let an aborted request settle, since `waitFor` polls on the faked timer and would hang.
+ * A test that fakes `setTimeout` uses it to let an aborted request settle: `waitFor` polls on the
+ * faked timer and would hang.
  */
 function waitForRealTick(): Promise<void> {
   return new Promise((resolve) => {

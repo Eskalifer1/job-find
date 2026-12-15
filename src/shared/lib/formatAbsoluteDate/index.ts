@@ -8,9 +8,8 @@ const DATE_PARTS = new Intl.DateTimeFormat('uk', {
 });
 
 /**
- * The calendar date in Kyiv time as "28 листопада 2026", without the locale's "р." after the year.
- * Built from the formatter's parts, so the locale's own wording and word order are not patched.
- * @param publishedAt ISO date-time string
+ * Drops the locale's "р." after the year by building from the formatter's parts, so its own wording
+ * and word order are not patched.
  */
 function formatAbsoluteDate(publishedAt: string): string {
   const wanted = new Set<Intl.DateTimeFormatPartTypes>(['day', 'month', 'year']);

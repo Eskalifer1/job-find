@@ -5,7 +5,7 @@ import { PageContainer } from '@/shared/ui/PageContainer';
 
 import { useFocusOnMount } from './hooks/useFocusOnMount';
 
-/** What the root route shows when rendering throws: the shell may be what broke, so it has none. */
+/** Renders without the shell, which may be what broke. */
 function RootError() {
   const headingRef = useFocusOnMount();
 

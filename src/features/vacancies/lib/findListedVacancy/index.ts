@@ -1,18 +1,13 @@
 import type { Vacancy, VacancyPage } from '@/api/vacancies/vacancySchema';
 
-/** One cached list query, as far as the search needs it. */
 interface CachedListPage {
-  /** The page, or `undefined` while the query has no data yet. */
   page: VacancyPage | undefined;
-  /** When the page was last written, in ms since the epoch (`dataUpdatedAt`). */
+  /** Milliseconds since the epoch. */
   updatedAt: number;
 }
 
 /**
- * The vacancy with `id` from the cached list page that holds it and was written last, whatever
- * its filters or page: the same vacancy in two pages of different age is the freshest copy's,
- * so a stale flag does not flash. The item is the list's copy, complete in this API.
- * @returns `undefined` when no cached page has it
+ * The same vacancy in two pages of different age is the freshest copy's, so no stale flag flashes.
  */
 function findListedVacancy(pages: readonly CachedListPage[], id: number): Vacancy | undefined {
   let freshest: { vacancy: Vacancy; updatedAt: number } | undefined;

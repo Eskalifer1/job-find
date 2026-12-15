@@ -10,13 +10,8 @@ const LOGO_COLOR_CLASSES = [
   'bg-logo-6',
 ] as const;
 
-/** One of the six `bg-logo-N` classes. */
 type LogoColorClass = (typeof LOGO_COLOR_CLASSES)[number];
 
-/**
- * The background class of a company's letter logo, picked by a stable hash of its name, so the
- * same company is the same color on every card and every visit.
- */
 function pickLogoColorClass(companyName: string): LogoColorClass {
   const index = hashString(companyName) % LOGO_COLOR_CLASSES.length;
 

@@ -5,13 +5,12 @@ import { chooseVisibleCount } from '@/shared/lib/chooseVisibleCount';
 // Widths closer than this are the same width, whatever rounding the browser reports them with.
 const WIDTH_TOLERANCE_PX = 0.5;
 
-/** A measured count, and the items it was measured for. */
 interface Fit {
   items: readonly unknown[];
   count: number;
 }
 
-// Right edge of each of the list's first `itemCount` children, against the list's own edges.
+// Reads `list.children`: the items must be the list's direct children, on one line, not shrinking.
 function measureCount(list: HTMLElement, itemCount: number, chipWidth: number): number {
   const listRect = list.getBoundingClientRect();
   const itemRights = Array.from(list.children)
@@ -22,19 +21,8 @@ function measureCount(list: HTMLElement, itemCount: number, chipWidth: number): 
 }
 
 /**
- * How many leading items of a one-line list to render, so the rest can be replaced by one "+N"
- * element. Every item renders first; one layout effect reads their right edges and the list's
- * width and picks the count in one pass, before the browser paints. A `ResizeObserver` watches the
- * list and each rendered item, so a resize, a font swap or changed text renders every item and
- * measures again by itself.
- *
- * The list must lay its children out on one line without shrinking them, render the first `count`
- * items, then, only while `count < items.length`, one element for the chip, all as direct children.
- * @param items the items in order; a new array measures again, so pass one that is stable between
- * renders (a prop or state)
- * @param chipWidth pixels the chip needs at the end of the line, including the gap before it; it
- * must match the chip's own classes
- * @returns the number of items to render, never below 1 for a non-empty list
+ * Renders every item first, then measures in one layout effect and picks the count before paint.
+ * Pass stable `items` (a new array re-measures) and a `chipWidth` equal to the chip's own width.
  */
 function useVisibleItemCount(
   listRef: RefObject<HTMLElement | null>,
@@ -65,7 +53,7 @@ function useVisibleItemCount(
     const measuredWidths = new Map(
       targets.map((target) => [target, target.getBoundingClientRect().width]),
     );
-    // The observer reports every target once on observe; only a width other than the measured one counts.
+    // The observer reports every target once on observe; only a width other than measured counts.
     const observer = new ResizeObserver((entries) => {
       const hasResized = entries.some(({ target, borderBoxSize }) => {
         const inlineSize = borderBoxSize[0]?.inlineSize ?? Number.NaN;

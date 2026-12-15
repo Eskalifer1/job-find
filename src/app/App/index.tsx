@@ -10,11 +10,6 @@ import { queryClient } from '@/app/queryClient';
 import { appRouter } from '@/app/router';
 import { COPY } from '@/shared/copy';
 
-/**
- * Application root: the query cache around the router, and the toaster that failure toasts show
- * in (bottom-right; sonner spans a phone's width at its edge). Once rendered, it warms the
- * details chunk when the browser is idle, so the first click on a vacancy does not wait for it.
- */
 function App() {
   useEffect(() => preloadWhenIdle(loadVacancyDetailsPage), []);
 

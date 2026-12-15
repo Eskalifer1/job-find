@@ -4,12 +4,10 @@ import { cn } from '@/shared/lib/cn';
 
 import { CARD_CLASSES } from '../../lib/cardClasses';
 
-/** Props of the message box. */
 interface MessageBlockProps {
   children: ReactNode;
 }
 
-/** The card-shaped box a list message sits in, its lines and action centered. */
 function MessageBlock({ children }: MessageBlockProps) {
   return (
     <div

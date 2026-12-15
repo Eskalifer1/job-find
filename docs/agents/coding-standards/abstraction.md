@@ -74,10 +74,8 @@ component-local code that has not been inlined yet.
 
 ## Document what leaves the module
 
-**Every field of an exported options or result type carries its own line** — what it is for, what
-its edges are, who owns it. The interface is the contract a caller reads instead of the
-implementation; a field left bare is the one they will use wrongly. `documentation.md` holds the
-rest of the JSDoc rule.
+**A field of an exported options or result type is named so a caller cannot misuse it.** One whose
+unit, edge or owner the name and type cannot carry gets one line; `documentation.md` holds the rule.
 
 ## Build less
 

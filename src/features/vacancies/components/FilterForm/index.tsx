@@ -13,26 +13,19 @@ import { SearchField } from './SearchField';
 
 const SALARY_FIELD_NAME = 'salaryFrom';
 
-/** Props of the filter form. */
 interface FilterFormProps {
-  /** The form's URL state, from `useVacancyFilters`. */
   filters: VacancyFilters;
-  /** Changes when the page resets the filters: the salary box, which the URL cannot re-seed when it had no salary, starts over. */
+  /**
+   * A reset bumps it: the salary box starts over even when the URL had no salary to re-seed from.
+   */
   resetNonce?: number;
-  /** The cities to choose from; empty while they load. */
   cities?: City[] | undefined;
-  /** Set only while the cities request has failed: shows the failure line, whose retry button calls it. */
   onCitiesRetry?: (() => void) | undefined;
 }
 
-/**
- * The list's filters: search, city, salary, remote. Search, city and remote apply as they change
- * (search after a pause); the salary applies with "Знайти" or Enter, which also applies a search
- * still waiting. Stacked below `sm:`, a 2x2 grid to `lg:`, one row from it.
- */
 function FilterForm({ filters, resetNonce = 0, cities, onCitiesRetry }: FilterFormProps) {
   const [hasRetriedCities, setHasRetriedCities] = useState(false);
-  // The failure line, retry button included, goes once the cities load; focus moves to the city select.
+  // The retry button goes once the cities load, so focus moves to the city select.
   const { targetRef: cityRef, runAction: retryCities } = useFocusBeforeAction<HTMLSelectElement>(
     () => {
       setHasRetriedCities(true);

@@ -1,6 +1,5 @@
 import { createContext } from 'react';
 
-/** Actions coordinated by the list route so focus stays on its heading. */
 interface VacancyListActions {
   beforePageChange: () => void;
   beforeFiltersReset: () => void;

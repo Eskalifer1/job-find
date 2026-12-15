@@ -6,11 +6,10 @@ import { CITY_FIXTURES } from '../cities';
 const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_DAY = 24 * 60;
 
-/** How a fixture company gets its logo: an image URL, or none, so the letter fallback shows. */
 interface LogoSpec {
   letter: string;
   color: string;
-  /** Pixel size of the image; a wide logo makes the card handle non-square images. */
+  /** A wide logo makes the card handle non-square images. */
   width: number;
   height: number;
 }
@@ -27,7 +26,6 @@ const COMPANY_LOGOS: Record<string, LogoSpec | null> = {
   'Еко Маркет': { letter: 'Е', color: '#2e7d32', width: 96, height: 96 },
 };
 
-/** A fixture vacancy as written by hand: its date is `ago` minutes before the time it is built at. */
 interface VacancySpec {
   title: string;
   company: string;
@@ -35,7 +33,6 @@ interface VacancySpec {
   salary?: { from?: number; to?: number };
   remote?: boolean;
   tags?: string[];
-  /** Minutes before `now` the vacancy was published. */
   ago: number;
   isHot?: boolean;
   isClosed?: boolean;
@@ -119,7 +116,6 @@ function kyivWallClockAsUtc(instant: Date): number {
   );
 }
 
-/** Noon on the Kyiv calendar day before the one `now` falls in, whatever zone the machine is in. */
 function yesterdayNoonInKyiv(now: Date): Date {
   const kyivNow = new Date(kyivWallClockAsUtc(now));
   const noonAsUtc = Date.UTC(
@@ -139,10 +135,8 @@ function minutesSince(now: Date, then: Date): number {
 }
 
 /**
- * The vacancies the mock API serves, 35 of them across four pages. Dates are relative to `now`
- * (minutes, hours, yesterday, days, over a week, last year), so the list reads the same any day.
- * "Yesterday" is a day of the Europe/Kyiv calendar, so it reads the same on any machine's zone.
- * Ids run 1..35 and are stable.
+ * Dates are relative to `now`, so the list reads the same any day; "yesterday" is a Europe/Kyiv
+ * calendar day, so it reads the same in any machine zone.
  */
 function createVacancyFixtures(now: Date): Vacancy[] {
   const yesterday = minutesSince(now, yesterdayNoonInKyiv(now));

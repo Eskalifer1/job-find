@@ -22,14 +22,12 @@ const NOT_SAVED = vacancyFixture(1);
 const SAVED = { ...vacancyFixture(2), isFavorite: true };
 const NEIGHBOR = { ...vacancyFixture(3), isFavorite: false };
 
-/** The heart fed from the detail cache, as a card is fed from its list page. */
 function CachedHeart({ id }: { id: number }) {
   const { data } = useQuery(vacancyQueries.detail(id));
 
   return data ? <FavoriteButton id={id} title={data.title} isFavorite={data.isFavorite} /> : null;
 }
 
-/** A client that never goes stale on its own, holding `vacancies` as their detail entries. */
 function seededClient(...vacancies: Vacancy[]): QueryClient {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
@@ -42,10 +40,6 @@ function seededClient(...vacancies: Vacancy[]): QueryClient {
   return queryClient;
 }
 
-/**
- * Holds the answer to a favorite request until `release`, then changes the mock favorites as the
- * real handlers do. `verbs` lists the methods that arrived.
- */
 function holdFavoriteAnswer() {
   const verbs: string[] = [];
   let release: () => void = () => undefined;

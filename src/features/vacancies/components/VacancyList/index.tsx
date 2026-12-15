@@ -5,16 +5,10 @@ import { ListMessage } from './ListMessage';
 import { SkeletonList } from './SkeletonList';
 import { VacancyCards } from './VacancyCards';
 
-/** Props of the list region. */
 interface VacancyListProps {
   state: VacancyListState;
 }
 
-/**
- * The list region in every state it can be in: skeleton cards while a result that is not cached
- * loads, the cards, the empty and out of range blocks and the error block
- * with its retry.
- */
 function VacancyList({ state }: VacancyListProps) {
   // Empty at first mount, so the text that follows is a change a screen reader announces.
   const hasMounted = useHasMounted();
