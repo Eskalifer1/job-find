@@ -3,6 +3,8 @@ import { VacancyDetailsSkeleton } from '@/features/vacancies/components/VacancyD
 import { COPY } from '@/shared/copy';
 import { useHasMounted } from '@/shared/hooks/useHasMounted';
 
+import { useFallbackFocus } from './hooks/useFallbackFocus';
+
 /**
  * What the details route draws in its `<Outlet />` while its chunk loads on a direct visit (the
  * route's `HydrateFallback`; the shell around it renders as usual). It has the page's own layout:
@@ -11,9 +13,10 @@ import { useHasMounted } from '@/shared/hooks/useHasMounted';
 function RouteFallback() {
   // Empty at first mount, so the text that follows is a change a screen reader announces.
   const hasMounted = useHasMounted();
+  const fallbackRef = useFallbackFocus();
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div ref={fallbackRef} className="flex flex-col gap-4 md:gap-6">
       <title>{COPY.details.loading}</title>
       <BackToListLink />
       <div aria-busy="true">

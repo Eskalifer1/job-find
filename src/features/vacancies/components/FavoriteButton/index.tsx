@@ -30,8 +30,8 @@ function FavoriteButton({ id, title, isFavorite }: FavoriteButtonProps) {
       aria-pressed={isFavorite}
       aria-label={COPY.favorites.saveVacancy(title)}
       aria-busy={isPending}
-      aria-disabled={isPending || undefined}
-      disabled={isPlaceholderData}
+      aria-disabled={isDisabled || undefined}
+      tabIndex={isPlaceholderData ? -1 : undefined}
       onClick={() => {
         if (!isDisabled) {
           setFavorite(!isFavorite);

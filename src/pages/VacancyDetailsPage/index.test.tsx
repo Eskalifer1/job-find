@@ -91,7 +91,7 @@ describe('VacancyDetailsPage', () => {
       const { container } = openDetails(LISTED.id, queryClient);
 
       expect(heading()).toHaveTextContent(LISTED.title);
-      expect(screen.queryByText(COPY.details.loading)).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(COPY.details.loading);
       expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
       expect(document.title).toBe(LISTED.title);
 
@@ -99,6 +99,9 @@ describe('VacancyDetailsPage', () => {
       release();
 
       expect(await screen.findByRole('heading', { level: 1, name: ANSWERED.title })).toBeVisible();
+      expect(screen.getByRole('status')).toHaveTextContent(
+        `Вакансію «${ANSWERED.title}» завантажено`,
+      );
       expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();
       expect(document.title).toBe(ANSWERED.title);
     });
@@ -118,7 +121,7 @@ describe('VacancyDetailsPage', () => {
       const { container } = openDetails(other.id, queryClient);
 
       expect(heading()).toHaveTextContent(other.title);
-      expect(screen.queryByText(COPY.details.loading)).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(COPY.details.loading);
       release();
       await waitFor(() =>
         expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument(),
@@ -146,7 +149,8 @@ describe('VacancyDetailsPage', () => {
 
       const { container } = openDetails(LISTED.id);
 
-      expect(await screen.findByRole('status')).toHaveTextContent(COPY.details.loading);
+      const status = screen.getByRole('status');
+      expect(status).toHaveTextContent(COPY.details.loading);
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
       expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
       expect(document.title).toBe(COPY.details.loading);
@@ -154,7 +158,8 @@ describe('VacancyDetailsPage', () => {
       release();
 
       expect(await screen.findByRole('heading', { level: 1, name: LISTED.title })).toBeVisible();
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      expect(screen.getByRole('status')).toBe(status);
+      expect(status).toHaveTextContent(`Вакансію «${LISTED.title}» завантажено`);
       expect(document.title).toBe(LISTED.title);
     });
 
@@ -180,6 +185,32 @@ describe('VacancyDetailsPage', () => {
       ).toBeVisible();
       expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveAttribute('href', '/');
       expect(document.title).toBe(COPY.details.notFoundTitle);
+    });
+
+    it('keeps a keyboard position when the loading back link is replaced by a 404', async () => {
+      const user = userEvent.setup();
+      let release: () => void = () => undefined;
+      const hold = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.get(DETAIL_URL, async () => {
+          await hold;
+          return new HttpResponse(null, { status: HTTP_STATUS.NOT_FOUND });
+        }),
+      );
+      openDetails(99999);
+
+      await user.tab();
+      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
+      release();
+
+      expect(
+        await screen.findByRole('heading', { name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      expect(document.activeElement).not.toBe(document.body);
+      await user.tab();
+      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
     });
 
     it.each(['abc', '0', '1.5', '-3', '1e2'])(
@@ -246,6 +277,31 @@ describe('VacancyDetailsPage', () => {
       release();
 
       expect(await screen.findByRole('heading', { level: 1, name: ANSWERED.title })).toBeVisible();
+    });
+
+    it('keeps focus and announces a missing vacancy when a retry returns 404', async () => {
+      const user = userEvent.setup();
+      server.use(
+        http.get(DETAIL_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR }), {
+          once: true,
+        }),
+      );
+      const { container } = openDetails(99999);
+      const retry = await screen.findByRole('button', { name: COPY.list.retry });
+      const status = screen.getByRole('status');
+      const region = container.querySelector('[tabindex="-1"]');
+      retry.focus();
+
+      await user.keyboard('{Enter}');
+
+      expect(
+        await screen.findByRole('heading', { name: COPY.details.notFoundTitle }),
+      ).toBeVisible();
+      expect(screen.getByRole('status')).toBe(status);
+      expect(status).toHaveTextContent(COPY.details.notFoundTitle);
+      expect(region).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole('link', { name: COPY.nav.backToList })).toHaveFocus();
     });
 
     it('treats a network failure like any other error', async () => {
@@ -405,7 +461,10 @@ describe('VacancyDetailsPage', () => {
 
       openDetails(LISTED.id, queryClient);
 
-      expect(screen.getByRole('button', { name: COPY.favorites.save })).toBeDisabled();
+      expect(screen.getByRole('button', { name: COPY.favorites.save })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
       release();
 
       await waitFor(() =>

@@ -42,6 +42,8 @@ const COPY = {
     selectedCity: 'Обране місто',
     /** The line under the form when the cities request failed; its retry button reads `COPY.list.retry`. */
     citiesError: 'Не вдалося завантажити міста.',
+    citiesLoading: 'Завантаження міст',
+    citiesLoaded: 'Міста завантажено',
     salaryLabel: 'Зарплата від',
     remote: 'Віддалено',
     submit: 'Знайти',
@@ -79,6 +81,7 @@ const COPY = {
   details: {
     /** The skeleton's status text, and the tab title while it shows. */
     loading: 'Завантаження вакансії',
+    loaded: (title: string): string => `Вакансію «${title}» завантажено`,
     notFoundTitle: 'Вакансію не знайдено',
     errorMessage: 'Не вдалося завантажити вакансію. Перевірте з’єднання і спробуйте ще раз.',
     factCity: 'Місто',

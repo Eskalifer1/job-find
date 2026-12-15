@@ -1,4 +1,4 @@
-import type { SubmitEvent } from 'react';
+import { type SubmitEvent, useState } from 'react';
 
 import type { City } from '@/api/cities/citySchema';
 import { COPY } from '@/shared/copy';
@@ -31,10 +31,19 @@ interface FilterFormProps {
  * still waiting. Stacked below `sm:`, a 2x2 grid to `lg:`, one row from it.
  */
 function FilterForm({ filters, resetNonce = 0, cities, onCitiesRetry }: FilterFormProps) {
+  const [hasRetriedCities, setHasRetriedCities] = useState(false);
   // The failure line, retry button included, goes once the cities load; focus moves to the city select.
   const { targetRef: cityRef, runAction: retryCities } = useFocusBeforeAction<HTMLSelectElement>(
-    () => onCitiesRetry?.(),
+    () => {
+      setHasRetriedCities(true);
+      onCitiesRetry?.();
+    },
   );
+  const citiesRetryStatus = hasRetriedCities
+    ? cities
+      ? COPY.filters.citiesLoaded
+      : COPY.filters.citiesLoading
+    : undefined;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -75,7 +84,10 @@ function FilterForm({ filters, resetNonce = 0, cities, onCitiesRetry }: FilterFo
           className="lg:shrink-0"
         />
       </form>
-      <CitiesFailure onRetry={onCitiesRetry ? retryCities : undefined} />
+      <CitiesFailure
+        onRetry={onCitiesRetry ? retryCities : undefined}
+        retryStatus={citiesRetryStatus}
+      />
     </div>
   );
 }

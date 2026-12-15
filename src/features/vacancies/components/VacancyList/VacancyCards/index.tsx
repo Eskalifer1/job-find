@@ -1,7 +1,5 @@
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
-import { DIMMED } from '@/shared/constants/dimmed';
 import { useNow } from '@/shared/hooks/useNow';
-import { cn } from '@/shared/lib/cn';
 
 import { FavoritePlaceholderContext } from '../../../lib/FavoritePlaceholderContext';
 import { VacancyCard } from '../../VacancyCard';
@@ -19,15 +17,10 @@ function VacancyCards({ items, isPlaceholderData }: VacancyCardsProps) {
 
   return (
     <FavoritePlaceholderContext value={isPlaceholderData}>
-      <ul
-        className={cn(
-          'flex flex-col gap-4 motion-safe:transition-opacity',
-          isPlaceholderData && DIMMED,
-        )}
-      >
+      <ul className="flex flex-col gap-4">
         {items.map((vacancy) => (
           <li key={vacancy.id}>
-            <VacancyCard vacancy={vacancy} now={now} />
+            <VacancyCard vacancy={vacancy} now={now} isPlaceholderData={isPlaceholderData} />
           </li>
         ))}
       </ul>

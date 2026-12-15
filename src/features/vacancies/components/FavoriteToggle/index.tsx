@@ -28,8 +28,8 @@ function FavoriteToggle({ id, isFavorite }: FavoriteToggleProps) {
     <button
       type="button"
       aria-busy={isPending}
-      aria-disabled={isPending || undefined}
-      disabled={isPlaceholderData}
+      aria-disabled={isDisabled || undefined}
+      tabIndex={isPlaceholderData ? -1 : undefined}
       onClick={() => {
         if (!isDisabled) {
           setFavorite(!isFavorite);

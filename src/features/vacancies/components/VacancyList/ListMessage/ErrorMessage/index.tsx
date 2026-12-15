@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { COPY } from '@/shared/copy';
 import { cn } from '@/shared/lib/cn';
 
@@ -7,13 +9,17 @@ import { MessageBlock } from '../../../MessageBlock';
 
 /** The list failed to load: what happened and a button to ask again. */
 function ErrorMessage() {
+  const errorId = useId();
   const { retryList } = useVacancyListActions();
 
   return (
     <MessageBlock>
-      <p className="text-ink">{COPY.list.errorMessage}</p>
+      <p id={errorId} className="text-ink">
+        {COPY.list.errorMessage}
+      </p>
       <button
         type="button"
+        aria-describedby={errorId}
         onClick={retryList}
         className={cn(ACTION_CLASSES.BASE, ACTION_CLASSES.PRIMARY)}
       >
