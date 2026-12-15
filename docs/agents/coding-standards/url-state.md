@@ -7,8 +7,8 @@ them are `data-fetching.md`.
 **The URL is the single source of truth** for that state, read and written through **nuqs**. No component reads
 `searchParams` directly. A feature has two hooks in `features/<feature>/hooks/`, one per reader:
 
-- **The form's hook** (`useVacancyFilters`) holds nuqs state — every key as raw text, so a field
-  shows each keystroke and a typed trailing space — plus the setters, each with its write timing.
+- **The form's hook** (`useVacancyFilters`) holds nuqs state, with text fields as typed, so a field
+  shows each keystroke and a trailing space — plus the setters, each with its write timing.
 - **The request's hook** (`useVacancyListParams`) reads the committed URL through `useSearchParams`
   (nuqs writes with `shallow: false`), so a debounced write reaches the request once, when it lands.
 
@@ -16,21 +16,20 @@ them are `data-fetching.md`.
 field by field, each with its own `.catch`, so one bad value drops only itself. The nuqs parsers
 are built from those field schemas (`createParser`), the request's hook reads through a nuqs
 `createLoader`, and the query key and the request go through the schema; one generic serializer
-writes params back to a query string. A key a no-op write must put back as spelled (`page`) stays
-raw text in nuqs and is parsed for the request only.
+writes params back to a query string.
 
-**An invalid value is ignored, and the URL is left as it is.** It is absent from the request and
+**An invalid value is ignored, and reading never rewrites the URL.** It is absent from the request and
 shows as empty in its field. A well-formed value the data cannot satisfy (a page past the last) is
 not invalid; the feature doc says what it renders. A check that needs loaded data (an id from a
 reference list) runs once that data is in, through one predicate both readers share.
 
 **Empty and default values never reach the URL** — no `q=`, no `page=1`, no `remote=false`.
 
-**A User change pushes a history entry; a change that means the same list writes none.** Compare
-parsed values (an apostrophe's form included), never raw text; a same-list write only cancels what is pending and leaves every
-other key as spelled. Text typed into a live field is debounced (nuqs `limitUrlUpdates`), so a
-burst is one entry, and another filter written meanwhile carries the pending text in the same
-entry. When the state paginates, every filter write drops the page.
+**A choice pushes a history entry; live text replaces the current one**, so pauses while typing do
+not fill the history. Text is debounced through nuqs `limitUrlUpdates`. Every write carries the
+text field's current value, so a write still waiting lands with it as one entry. A submit that
+changes nothing replaces too. When the state paginates, every filter write drops the page. Do not
+compare the form with the URL to skip a write: the logic costs more than the page it saves.
 
 **A field applied only on submit keeps local state**, seeded from its URL key and re-seeded during
 render (not in an effect, not by a `key` remount, so focus stays) only when that key's value

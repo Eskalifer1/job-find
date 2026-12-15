@@ -19,7 +19,7 @@ describe('loadVacancyUrl', () => {
       city: 2,
       salaryFrom: 25000,
       remote: true,
-      page: '0003',
+      page: 3,
     });
   });
 
@@ -35,6 +35,9 @@ describe('loadVacancyUrl', () => {
   });
 
   it.each([
+    ['page', 'page=abc'],
+    ['page', 'page=1'],
+    ['page', 'page=-2'],
     ['city', 'city=abc'],
     ['city', 'city=0'],
     ['city', 'city=2abc'],
@@ -44,17 +47,18 @@ describe('loadVacancyUrl', () => {
     ['remote', 'remote=maybe'],
     ['remote', 'remote=true'],
   ])('reads an invalid or default %s (%s) as null', (key, query) => {
-    expect(loadVacancyUrl(query)[key as 'city' | 'salaryFrom' | 'remote']).toBeNull();
+    expect(loadVacancyUrl(query)[key as 'page' | 'city' | 'salaryFrom' | 'remote']).toBeNull();
   });
 
-  it('reads page as spelled, valid or not', () => {
-    expect(loadVacancyUrl('page=abc').page).toBe('abc');
+  it('reads page 0003 as the number 3', () => {
+    expect(loadVacancyUrl('page=0003').page).toBe(3);
   });
 });
 
 describe('the parsers', () => {
   it('write a number as decimal text and the remote flag as 1', () => {
     expect(VACANCY_URL_PARSERS.salaryFrom.serialize(25000)).toBe('25000');
+    expect(VACANCY_URL_PARSERS.page.serialize(3)).toBe('3');
     expect(VACANCY_URL_PARSERS.remote.serialize(true)).toBe('1');
   });
 });
@@ -75,11 +79,10 @@ describe('withKnownCity', () => {
 describe('toVacancyListParams', () => {
   it('gives the request params: q trimmed, an absent value missing', () => {
     expect(
-      toVacancyListParams({ q: ' react ', city: 2, salaryFrom: 0, remote: true, page: '0003' }),
+      toVacancyListParams({ q: ' react ', city: 2, salaryFrom: 0, remote: true, page: 3 }),
     ).toEqual({ q: 'react', city: 2, salaryFrom: 0, remote: true, page: 3 });
     expect(toVacancyListParams({ ...NONE, q: '   ' })).toEqual({});
-    expect(toVacancyListParams({ ...NONE, page: 'abc' })).toEqual({});
-    expect(toVacancyListParams({ ...NONE, page: '1' })).toEqual({});
+    expect(toVacancyListParams({ ...NONE, page: 1 })).toEqual({});
   });
 });
 
