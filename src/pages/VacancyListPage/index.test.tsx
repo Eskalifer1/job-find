@@ -9,6 +9,7 @@ import { HTTP_STATUS } from '@/api/client/httpStatus';
 import { vacancyKeys } from '@/api/vacancies/vacancyKeys';
 import type { Vacancy, VacancyPage } from '@/api/vacancies/vacancySchema';
 import { createVacancyFixtures } from '@/mocks/fixtures/vacancies';
+import { mockFavorites } from '@/mocks/mockFavorites';
 import { server } from '@/mocks/server';
 import { DIMMED } from '@/shared/constants/dimmed';
 import { COPY } from '@/shared/copy';
@@ -996,6 +997,119 @@ describe('VacancyListPage', () => {
 
         await waitFor(() => expect(shownTitles()).toEqual(titlesOf(everything())));
       });
+    });
+  });
+  describe('the hearts', () => {
+    const SENIOR = 'Зберегти вакансію «Senior React Developer»';
+    const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
+
+    it('save a vacancy: busy and unchanged until the 204, then pressed', async () => {
+      const verbs: string[] = [];
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      server.use(
+        http.post(FAVORITE_URL, async ({ request, params }) => {
+          verbs.push(request.method);
+          await gate;
+          mockFavorites.add(Number(params.id));
+
+          return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
+        }),
+      );
+      renderWithProviders(<VacancyListPage />);
+
+      const heart = await screen.findByRole('button', { name: SENIOR });
+
+      await userEvent.setup().click(heart);
+
+      await waitFor(() => expect(verbs).toEqual(['POST']));
+      await waitFor(() => expect(heart).toHaveAttribute('aria-disabled', 'true'));
+      expect(heart).toHaveAttribute('aria-busy', 'true');
+      expect(heart).toHaveAttribute('aria-pressed', 'false');
+      release();
+
+      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
+      await waitFor(() => expect(heart).not.toHaveAttribute('aria-disabled'));
+    });
+
+    it('remove a saved vacancy with a DELETE', async () => {
+      renderWithProviders(<VacancyListPage />);
+
+      const heart = await screen.findByRole('button', {
+        name: 'Зберегти вакансію «Frontend-розробник (Vue)»',
+      });
+
+      await userEvent.setup().click(heart);
+
+      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'false'));
+      const vue = createVacancyFixtures(NOW).find(
+        (vacancy) => vacancy.title === 'Frontend-розробник (Vue)',
+      );
+
+      expect(vue && mockFavorites.has(vue.id)).toBe(false);
+    });
+
+    it('keep their state and say so in a toast when the request fails', async () => {
+      server.use(http.post(FAVORITE_URL, () => HttpResponse.error()));
+      renderWithProviders(<VacancyListPage />);
+
+      const heart = await screen.findByRole('button', { name: SENIOR });
+
+      await userEvent.setup().click(heart);
+
+      expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
+      expect(heart).toHaveAttribute('aria-pressed', 'false');
+      expect(heart).not.toHaveAttribute('aria-disabled');
+    });
+
+    it('are disabled while the previous page stays on screen for new filters', async () => {
+      let release: () => void = () => undefined;
+      let hasRequestArrived = false;
+
+      renderWithProviders(<VacancyListPage />);
+      await screen.findAllByRole('heading', { level: 2 });
+      server.use(
+        http.get(VACANCIES_URL, async () => {
+          await new Promise<void>((resolve) => {
+            release = resolve;
+            hasRequestArrived = true;
+          });
+
+          return HttpResponse.json({ items: [], total: 0, page: 1, pages: 0 });
+        }),
+      );
+      const hearts = screen.getAllByRole('button', { name: /^Зберегти вакансію/ });
+
+      expect(hearts[0]).toBeEnabled();
+      await userEvent.setup().type(searchBox(), 'nothing');
+      await userEvent.setup().click(submitButton());
+      await waitFor(() => expect(hasRequestArrived).toBe(true));
+
+      for (const heart of hearts) {
+        expect(heart).toBeDisabled();
+      }
+      release();
+      expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
+    });
+
+    it('save a closed vacancy as any other', async () => {
+      const closed = createVacancyFixtures(NOW).find(
+        (vacancy) => vacancy.isClosed && !vacancy.isFavorite,
+      );
+
+      renderWithProviders(<VacancyListPage />, {
+        url: `/?q=${encodeURIComponent(closed?.title ?? '')}`,
+      });
+      const heart = await screen.findByRole('button', {
+        name: `Зберегти вакансію «${closed?.title}»`,
+      });
+
+      await userEvent.setup().click(heart);
+
+      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
     });
   });
 });

@@ -61,7 +61,7 @@ function VacancyCard({ vacancy, now }: VacancyCardProps) {
       ) : null}
       <div className="contents md:col-start-3 md:row-span-4 md:row-start-1 md:flex md:flex-col md:items-end md:justify-between">
         <div className="col-start-3 row-span-2 row-start-1 self-start md:self-auto">
-          <FavoriteButton title={title} isFavorite={isFavorite} />
+          <FavoriteButton id={id} title={title} isFavorite={isFavorite} />
         </div>
         <PublishedDate publishedAt={publishedAt} now={now} />
       </div>

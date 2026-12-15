@@ -15,11 +15,10 @@ interface PageArrowProps {
   page: number;
   /** `true` at the first or last page: the arrow keeps its name and leads nowhere. */
   isDisabled: boolean;
-  onPageChange: () => void;
 }
 
 /** One arrow of the pagination row. */
-function PageArrow({ icon: Icon, label, page, isDisabled, onPageChange }: PageArrowProps) {
+function PageArrow({ icon: Icon, label, page, isDisabled }: PageArrowProps) {
   if (isDisabled) {
     return (
       // biome-ignore lint/a11y/useSemanticElements: a disabled link has no href, and an <a> without one breaks useValidAnchor.
@@ -39,7 +38,6 @@ function PageArrow({ icon: Icon, label, page, isDisabled, onPageChange }: PageAr
     <PageLink
       page={page}
       label={label}
-      onPageChange={onPageChange}
       className={cn(ARROW_CLASSES, 'text-ink hover:bg-surface motion-safe:transition-colors')}
     >
       <Icon className="size-6" />

@@ -10,15 +10,13 @@ import { PageNumbers } from './PageNumbers';
 /** Props of the pagination row. */
 interface PaginationProps {
   state: VacancyListState;
-  /** Runs on a plain click of a link to another page, before the navigation. */
-  onPageChange: () => void;
 }
 
 /**
  * The page links under the list: an arrow, the page numbers, an arrow. Nothing unless the list
  * shows a page of more than one.
  */
-function Pagination({ state, onPageChange }: PaginationProps) {
+function Pagination({ state }: PaginationProps) {
   if (state.status !== VACANCY_LIST_STATUS.READY || state.pages <= FIRST_PAGE) {
     return null;
   }
@@ -35,17 +33,15 @@ function Pagination({ state, onPageChange }: PaginationProps) {
             label={COPY.pagination.previous}
             page={current - 1}
             isDisabled={current <= FIRST_PAGE}
-            onPageChange={onPageChange}
           />
         </li>
-        <PageNumbers current={current} pages={pages} onPageChange={onPageChange} />
+        <PageNumbers current={current} pages={pages} />
         <li>
           <PageArrow
             icon={ArrowRightIcon}
             label={COPY.pagination.next}
             page={current + 1}
             isDisabled={current >= pages}
-            onPageChange={onPageChange}
           />
         </li>
       </ul>

@@ -8,6 +8,7 @@ import { FavoriteToggle } from '../../../FavoriteToggle';
 
 /** Props of the details header. */
 interface DetailsHeaderProps {
+  id: Vacancy['id'];
   title: Vacancy['title'];
   company: Vacancy['company'];
   isHot: Vacancy['isHot'];
@@ -19,7 +20,7 @@ interface DetailsHeaderProps {
  * The logo, the title in full (the page's `<h1>`), the company and the badges, with the save
  * toggle beside them from `md:` and full width under them on a phone.
  */
-function DetailsHeader({ title, company, isHot, isClosed, isFavorite }: DetailsHeaderProps) {
+function DetailsHeader({ id, title, company, isHot, isClosed, isFavorite }: DetailsHeaderProps) {
   return (
     <header className="flex flex-col gap-4 md:flex-row md:gap-5">
       <div className="flex min-w-0 gap-4 md:flex-1">
@@ -40,7 +41,7 @@ function DetailsHeader({ title, company, isHot, isClosed, isFavorite }: DetailsH
         </div>
       </div>
       <div className="md:shrink-0">
-        <FavoriteToggle isFavorite={isFavorite} />
+        <FavoriteToggle id={id} isFavorite={isFavorite} />
       </div>
     </header>
   );

@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
+import { VacancyListActionsContext } from '../../lib/VacancyListActionsContext';
 import { VACANCY_LIST_STATUS, type VacancyListState } from '../../lib/vacancyListState';
 import { VacancyList } from '.';
 
@@ -37,12 +38,11 @@ function busyRegion(container: HTMLElement): HTMLElement {
 
 function renderList(state: VacancyListState, onRetry = vi.fn(), onFiltersReset = vi.fn()) {
   return renderWithProviders(
-    <VacancyList
-      state={state}
-      onRetry={onRetry}
-      onFiltersReset={onFiltersReset}
-      onPageChange={vi.fn()}
-    />,
+    <VacancyListActionsContext
+      value={{ beforePageChange: vi.fn(), beforeFiltersReset: onFiltersReset, retryList: onRetry }}
+    >
+      <VacancyList state={state} />
+    </VacancyListActionsContext>,
   );
 }
 
@@ -241,9 +241,6 @@ describe('VacancyList', () => {
           total: null,
           isPlaceholderData: false,
         }}
-        onRetry={vi.fn()}
-        onFiltersReset={vi.fn()}
-        onPageChange={vi.fn()}
       />,
     );
 

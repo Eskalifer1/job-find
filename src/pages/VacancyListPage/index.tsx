@@ -8,6 +8,7 @@ import { CITIES_STATUS, useCities } from '@/features/vacancies/hooks/useCities';
 import { useVacancyFilters } from '@/features/vacancies/hooks/useVacancyFilters';
 import { useVacancyList } from '@/features/vacancies/hooks/useVacancyList';
 import { useVacancyListParams } from '@/features/vacancies/hooks/useVacancyListParams';
+import { VacancyListActionsContext } from '@/features/vacancies/lib/VacancyListActionsContext';
 import { COPY } from '@/shared/copy';
 import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
 
@@ -31,33 +32,34 @@ function VacancyListPage() {
 
   // The router scrolls to the top once the new URL is in; focus must not scroll ahead of it.
   const changePage = () => headingRef.current?.focus({ preventScroll: true });
+  const actions = {
+    beforePageChange: changePage,
+    beforeFiltersReset: resetFilters,
+    retryList: () => {
+      focusHeading();
+      retry();
+    },
+  };
 
   return (
-    <div className="flex flex-col gap-6">
-      <title>{COPY.list.title}</title>
-      <VacancyListHeading
-        state={state}
-        headingRef={headingRef}
-        showReset={filters.hasFilters}
-        onResetClick={resetFilters}
-      />
-      <FilterForm
-        filters={filters}
-        resetNonce={resetNonce}
-        cities={cities}
-        onCitiesRetry={citiesStatus === CITIES_STATUS.ERROR ? retryCities : undefined}
-      />
-      <VacancyList
-        state={state}
-        onRetry={() => {
-          focusHeading();
-          retry();
-        }}
-        onFiltersReset={resetFilters}
-        onPageChange={changePage}
-      />
-      <Pagination state={state} onPageChange={changePage} />
-    </div>
+    <VacancyListActionsContext value={actions}>
+      <div className="flex flex-col gap-6">
+        <title>{COPY.list.title}</title>
+        <VacancyListHeading
+          total={state.total}
+          headingRef={headingRef}
+          showReset={filters.hasFilters}
+        />
+        <FilterForm
+          filters={filters}
+          resetNonce={resetNonce}
+          cities={cities}
+          onCitiesRetry={citiesStatus === CITIES_STATUS.ERROR ? retryCities : undefined}
+        />
+        <VacancyList state={state} />
+        <Pagination state={state} />
+      </div>
+    </VacancyListActionsContext>
   );
 }
 

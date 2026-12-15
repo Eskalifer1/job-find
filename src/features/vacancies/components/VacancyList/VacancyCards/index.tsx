@@ -3,6 +3,7 @@ import { DIMMED } from '@/shared/constants/dimmed';
 import { useNow } from '@/shared/hooks/useNow';
 import { cn } from '@/shared/lib/cn';
 
+import { FavoritePlaceholderContext } from '../../../lib/FavoritePlaceholderContext';
 import { VacancyCard } from '../../VacancyCard';
 
 /** Props of the card list. */
@@ -17,18 +18,20 @@ function VacancyCards({ items, isPlaceholderData }: VacancyCardsProps) {
   const now = useNow();
 
   return (
-    <ul
-      className={cn(
-        'flex flex-col gap-4 motion-safe:transition-opacity',
-        isPlaceholderData && DIMMED,
-      )}
-    >
-      {items.map((vacancy) => (
-        <li key={vacancy.id}>
-          <VacancyCard vacancy={vacancy} now={now} />
-        </li>
-      ))}
-    </ul>
+    <FavoritePlaceholderContext value={isPlaceholderData}>
+      <ul
+        className={cn(
+          'flex flex-col gap-4 motion-safe:transition-opacity',
+          isPlaceholderData && DIMMED,
+        )}
+      >
+        {items.map((vacancy) => (
+          <li key={vacancy.id}>
+            <VacancyCard vacancy={vacancy} now={now} />
+          </li>
+        ))}
+      </ul>
+    </FavoritePlaceholderContext>
   );
 }
 
