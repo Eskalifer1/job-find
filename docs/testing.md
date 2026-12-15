@@ -46,4 +46,25 @@ handoff says so.
 - `scripts/gate.sh fast` — Biome, tsc, cspell, the motion rule, Vitest.
 - `scripts/gate.sh full` — fast + `vite build`. The lefthook pre-commit runs this.
 - `scripts/gate.sh e2e` — full + Playwright. CI runs this.
+- `yarn test:e2e` — Playwright alone. `playwright.config.ts` builds the app with
+  `VITE_API_BASE_URL` empty into `node_modules/.tmp/e2e-dist` and serves it with `vite preview` on
+  port 4399, so the specs run on demo data whatever `.env` holds and never reach a real API.
+  Chromium must be installed (`yarn playwright install chromium`).
+- `yarn test:coverage` — Vitest with v8 coverage over `src/**/*.{ts,tsx}`, tests, `src/test/` and
+  `src/mocks/` excluded. Untested files show as 0%. Not in the gate.
 - `yarn vitest run <path>` — one file while iterating.
+
+## End-to-end specs
+
+- **One spec per flow** in `e2e/<flow>.spec.ts`: `filters`, `pagination`, `details`, `favorites`;
+  `axe.spec.ts` scans six page states (list, empty result, page past the last, details, vacancy not
+  found, unknown route) for WCAG 2.0–2.2 A and AA.
+- **Two projects, both Chromium**: `desktop` (Desktop Chrome) and `mobile` (Pixel 7). CI installs
+  Chromium only, so no iPhone (WebKit) device.
+- **Copy is written literally** in the specs; `tsconfig.node.json` has no `@/` alias.
+- **Assert, never wait**: Playwright's web-first assertions retry; no fixed timeouts. An axe scan
+  runs only after the state's own text is visible, because a dimmed list fails contrast.
+- **Failure paths stay in Vitest.** MSW answers in a service worker, which `page.route` does not
+  see, and the integration tests already cover them.
+- **A failed CI run uploads `test-results/`**, where traces are kept (`retain-on-failure`). The
+  gate's `--reporter=line` means no HTML report is written there.
