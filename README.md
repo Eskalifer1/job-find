@@ -90,5 +90,7 @@ Claude-specific settings, hooks and subagents.
   without touching the components.
 - **Dark mode, PWA/offline, SSR, error tracking (Sentry)** — out of scope for the task.
 - **A "my favorites" page** — the API has no endpoint that lists favorites.
+- **Optimistic favorite toggles** — the UI updates after the server confirms the change. A future
+  improvement could update the heart immediately and roll it back if the request fails.
 - **The token in the client bundle** — the API is designed to be called from the browser with a
   personal URL; a production app would proxy it through its own backend.

@@ -9,6 +9,7 @@ import { HTTP_STATUS } from '@/api/client/httpStatus';
 import { vacancyQueries } from '@/api/vacancies/vacancyQueries';
 import type { Vacancy } from '@/api/vacancies/vacancySchema';
 import { FROM_LIST_STATE } from '@/features/vacancies/lib/fromListState';
+import { mockFavorites } from '@/mocks/mockFavorites';
 import { server } from '@/mocks/server';
 import { ROUTES, vacancyPath } from '@/shared/constants/routes';
 import { COPY } from '@/shared/copy';
@@ -391,6 +392,67 @@ describe('VacancyDetailsPage', () => {
 
       await waitFor(() => expect(window.location.search).toBe('?q=react&page=2'));
       expect(window.location.pathname).toBe('/');
+    });
+  });
+
+  describe('the save button', () => {
+    const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
+
+    it('is disabled while the list copy shows, and works once the answer lands', async () => {
+      const queryClient = createQueryClient();
+      seedListPage(queryClient, 1, [LISTED]);
+      const { release } = holdDetailAnswer(LISTED);
+
+      openDetails(LISTED.id, queryClient);
+
+      expect(screen.getByRole('button', { name: COPY.favorites.save })).toBeDisabled();
+      release();
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: COPY.favorites.save })).toBeEnabled(),
+      );
+    });
+
+    it('saves on click, then reads "Збережено" and updates the cached list page', async () => {
+      const queryClient = createQueryClient();
+      const verbs: string[] = [];
+
+      server.use(
+        http.post(FAVORITE_URL, ({ request, params }) => {
+          verbs.push(request.method);
+          mockFavorites.add(Number(params.id));
+
+          return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
+        }),
+      );
+      seedListPage(queryClient, 1, [LISTED]);
+      openDetails(LISTED.id, queryClient);
+
+      const toggle = await screen.findByRole('button', { name: COPY.favorites.save });
+
+      await waitFor(() => expect(toggle).not.toHaveAttribute('aria-disabled'));
+      await userEvent.click(toggle);
+
+      expect(await screen.findByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument();
+      expect(verbs).toEqual(['POST']);
+      expect(queryClient.getQueryData(vacancyQueries.list({ page: 1 }).queryKey)).toMatchObject({
+        items: [{ id: LISTED.id, isFavorite: true }],
+      });
+    });
+
+    it('keeps "Зберегти" and toasts when the request fails', async () => {
+      server.use(
+        http.post(FAVORITE_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+      );
+      openDetails(LISTED.id);
+
+      const toggle = await screen.findByRole('button', { name: COPY.favorites.save });
+
+      await userEvent.click(toggle);
+
+      expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
+      expect(toggle).toHaveTextContent(COPY.favorites.save);
+      expect(toggle).not.toHaveAttribute('aria-disabled');
     });
   });
 });

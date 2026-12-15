@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type RenderResult, render } from '@testing-library/react';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v8';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { Toaster, toast } from 'sonner';
 import { afterEach } from 'vitest';
 
 /** What a test may set about the providers it renders under. */
@@ -28,6 +29,8 @@ interface RenderWithProvidersResult extends RenderResult {
 const routersToDispose: Array<ReturnType<typeof createBrowserRouter>> = [];
 
 afterEach(() => {
+  // The toast list is module state, so a toast would outlive its test.
+  toast.dismiss();
   for (const router of routersToDispose.splice(0)) {
     router.dispose();
   }
@@ -62,6 +65,7 @@ function renderWithProviders(
   const result = render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <Toaster />
     </QueryClientProvider>,
   );
 

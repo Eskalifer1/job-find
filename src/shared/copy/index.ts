@@ -86,12 +86,15 @@ const COPY = {
     factPublished: 'Опубліковано',
     descriptionHeading: 'Опис вакансії',
   },
+  notifications: 'Сповіщення',
   favorites: {
     /** The details toggle's visible text and name: the action it offers. */
     save: 'Зберегти',
     saved: 'Збережено',
     /** The card heart's name; the title tells twenty identical buttons apart. */
     saveVacancy: (title: string): string => `Зберегти вакансію «${title}»`,
+    /** The toast when saving or removing a vacancy fails. */
+    saveFailed: 'Не вдалося зберегти вакансію',
   },
 } as const;
 

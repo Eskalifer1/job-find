@@ -2,6 +2,7 @@ import { COPY } from '@/shared/copy';
 import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
 import { useHasMounted } from '@/shared/hooks/useHasMounted';
 
+import { FavoritePlaceholderContext } from '../../lib/FavoritePlaceholderContext';
 import { type ShownVacancyDetailState, VACANCY_DETAIL_STATUS } from '../../lib/vacancyDetailState';
 import { BackToListLink } from '../BackToListLink';
 import { VacancyDetailsSkeleton } from '../VacancyDetailsSkeleton';
@@ -32,7 +33,9 @@ function VacancyDetails({ state, onRetry }: VacancyDetailsProps) {
         <div aria-busy={state.status === VACANCY_DETAIL_STATUS.LOADING || state.isPlaceholderData}>
           {state.status === VACANCY_DETAIL_STATUS.LOADING ? <VacancyDetailsSkeleton /> : null}
           {state.status === VACANCY_DETAIL_STATUS.READY ? (
-            <DetailsCard vacancy={state.vacancy} />
+            <FavoritePlaceholderContext value={state.isPlaceholderData}>
+              <DetailsCard vacancy={state.vacancy} />
+            </FavoritePlaceholderContext>
           ) : null}
         </div>
         {/* Outside the busy region, which a screen reader may hold back; mounted in every state. */}

@@ -5,23 +5,24 @@ import { COPY } from '@/shared/copy';
 import { cn } from '@/shared/lib/cn';
 import { isPlainPrimaryClick } from '@/shared/lib/isPlainPrimaryClick';
 
+import { useVacancyListActions } from '../../hooks/useVacancyListActions';
 import { ACTION_CLASSES } from '../../lib/actionClasses';
 
 /** Props of the reset link. */
 interface ResetFiltersLinkProps {
-  /** Runs on a plain click, before the navigation unmounts what holds the link; a modified click opens a tab and skips it. */
-  onPlainClick: () => void;
   className?: string | undefined;
 }
 
 /** "Скинути фільтри": a link to the unfiltered list, drawn as a secondary action. */
-function ResetFiltersLink({ onPlainClick, className }: ResetFiltersLinkProps) {
+function ResetFiltersLink({ className }: ResetFiltersLinkProps) {
+  const { beforeFiltersReset } = useVacancyListActions();
+
   return (
     <Link
       to={ROUTES.LIST}
       onClick={(event) => {
         if (isPlainPrimaryClick(event)) {
-          onPlainClick();
+          beforeFiltersReset();
         }
       }}
       className={cn(ACTION_CLASSES.BASE, ACTION_CLASSES.SECONDARY, className)}

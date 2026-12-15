@@ -10,15 +10,13 @@ interface PageNumbersProps {
   current: number;
   /** How many pages there are. */
   pages: number;
-  /** Runs on a plain click of a link, before the navigation. */
-  onPageChange: () => void;
 }
 
 /**
  * The page numbers and the ellipses between them, as list items of the pagination row. Below `md:`
  * it draws first, current and last; from it, two around the current.
  */
-function PageNumbers({ current, pages, onPageChange }: PageNumbersProps) {
+function PageNumbers({ current, pages }: PageNumbersProps) {
   return paginationRange(current, pages).map(({ position, page, isNarrow, isWide }) => (
     <li
       key={position}
@@ -32,7 +30,6 @@ function PageNumbers({ current, pages, onPageChange }: PageNumbersProps) {
           page={page}
           isCurrent={page === current}
           label={COPY.pagination.page(page)}
-          onPageChange={onPageChange}
           className="inline-flex h-11 min-w-11 items-center justify-center rounded-control hover:bg-surface aria-[current=page]:border-2 aria-[current=page]:border-ink aria-[current=page]:bg-surface motion-safe:transition-colors"
         >
           {page}

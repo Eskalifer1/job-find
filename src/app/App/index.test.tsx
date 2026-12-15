@@ -22,6 +22,13 @@ describe('App', () => {
     expect(screen.getByRole('main')).toBeInTheDocument();
   });
 
+  it('mounts one toaster for the failure toasts', async () => {
+    render(<App />);
+    await screen.findAllByRole('article');
+
+    expect(screen.getAllByRole('region', { name: /^Сповіщення/ })).toHaveLength(1);
+  });
+
   it('asks the browser to preload the details chunk when it is idle', async () => {
     const requestIdleCallback = vi.fn(() => 1);
     vi.stubGlobal('requestIdleCallback', requestIdleCallback);

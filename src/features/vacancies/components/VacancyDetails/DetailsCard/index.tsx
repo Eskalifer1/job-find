@@ -21,6 +21,7 @@ function DetailsCard({ vacancy }: DetailsCardProps) {
   return (
     <article className={cn('flex flex-col gap-5 p-5 md:gap-6 md:p-8', CARD_CLASSES.SURFACE)}>
       <DetailsHeader
+        id={vacancy.id}
         title={title}
         company={company}
         isHot={vacancy.isHot}

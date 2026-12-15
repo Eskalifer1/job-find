@@ -9,11 +9,6 @@ import { OutOfRangeMessage } from './OutOfRangeMessage';
 /** Props of the message below the list. */
 interface ListMessageProps {
   state: VacancyListState;
-  onRetry: () => void;
-  /** Runs when the empty block's reset link is used, before it navigates away. */
-  onResetClick: () => void;
-  /** Runs when the out of range block's first page link is used, before it navigates away. */
-  onPageChange: () => void;
 }
 
 /**
@@ -21,7 +16,7 @@ interface ListMessageProps {
  * the loading note (also while a new result loads over the old one), then the result count once
  * ready, so every filter change that returns a list is announced.
  */
-function ListMessage({ state, onRetry, onResetClick, onPageChange }: ListMessageProps) {
+function ListMessage({ state }: ListMessageProps) {
   switch (state.status) {
     case VACANCY_LIST_STATUS.LOADING:
       return <p className="sr-only">{COPY.list.loading}</p>;
@@ -37,16 +32,16 @@ function ListMessage({ state, onRetry, onResetClick, onPageChange }: ListMessage
       return state.isPlaceholderData ? (
         <p className="sr-only">{COPY.list.loading}</p>
       ) : (
-        <EmptyMessage onResetClick={onResetClick} />
+        <EmptyMessage />
       );
     case VACANCY_LIST_STATUS.OUT_OF_RANGE:
       return state.isPlaceholderData ? (
         <p className="sr-only">{COPY.list.loading}</p>
       ) : (
-        <OutOfRangeMessage onPageChange={onPageChange} />
+        <OutOfRangeMessage />
       );
     case VACANCY_LIST_STATUS.ERROR:
-      return <ErrorMessage onRetry={onRetry} />;
+      return <ErrorMessage />;
     default:
       return assertNever(state);
   }
