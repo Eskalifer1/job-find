@@ -21,6 +21,10 @@ const wholeNumber = z.union([
     .pipe(z.int()),
 ]);
 
+// The API's data holds only `’` (U+2019), so every other apostrophe a keyboard types matches nothing.
+const TYPED_APOSTROPHES = /['ʼ`´‘]/g;
+const API_APOSTROPHE = '’';
+
 // An invalid value becomes `undefined`; `withoutAbsentFields` then removes the key.
 const droppedWhenInvalid = <TSchema extends z.ZodType>(schema: TSchema) =>
   schema.optional().catch(undefined);
@@ -51,7 +55,13 @@ function withoutAbsentFields<TFields extends Record<string, unknown>>(
  * canonical one, or `undefined` for an invalid or default value; none throws.
  */
 const vacancyFieldSchemas = {
-  q: droppedWhenInvalid(z.string().trim().min(1)),
+  q: droppedWhenInvalid(
+    z
+      .string()
+      .trim()
+      .min(1)
+      .transform((text) => text.replace(TYPED_APOSTROPHES, API_APOSTROPHE)),
+  ),
   city: droppedWhenInvalid(wholeNumber.pipe(z.int().positive())),
   salaryFrom: droppedWhenInvalid(wholeNumber.pipe(z.int().min(0).max(SALARY_FROM_MAX))),
   remote: droppedWhenInvalid(
@@ -66,7 +76,7 @@ const vacancyFieldSchemas = {
 /**
  * The filters and page of `GET /vacancies`, as code passes them (`{ page: 2, remote: true }`) or
  * as `Object.fromEntries(searchParams)` yields them (`{ page: '2', remote: '1' }`). Parsing gives
- * the canonical form: trimmed `q`, positive-integer `city`, `salaryFrom` from 0 to 9 999 999 (`0` is a
+ * the canonical form: trimmed `q` with every typed apostrophe (`'`, `ʼ`, `` ` ``, `´`, `‘`) as the `’` the API's data holds, positive-integer `city`, `salaryFrom` from 0 to 9 999 999 (`0` is a
  * real filter that drops vacancies without a salary), `remote` only when on (`true` or `'1'`;
  * `false`, `'0'` and `'true'` are dropped), `page` only past 1.
  * An invalid or default value is absent from the result, not an error, and unknown keys are

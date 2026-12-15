@@ -28,6 +28,7 @@ describe('vacancyKeys', () => {
     ],
     ['no remote and remote 0 from the URL', {}, { remote: '0' }],
     ['an invalid page and no page', { page: 'abc' }, {}],
+    ['a straight and a typographic apostrophe', { q: "кур'єр" }, { q: 'кур’єр' }],
   ])('shares one list key for %s', (_label, first, second) => {
     expect(listKey(first)).toEqual(listKey(second));
   });

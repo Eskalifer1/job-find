@@ -15,8 +15,10 @@ with no body; the result surfaces as `isFavorite` on the next read of the vacanc
   activation is blocked and keyboard focus stays on the button.
 - After `204`, cancel relevant reads and update `isFavorite` in the cached list pages containing
   the vacancy and in its detail entry. Refresh matching active queries in the background.
-- Favorite controls are disabled while their surface displays placeholder data.
 - On failure, keep the current state and show "Не вдалося зберегти вакансію" in a toast (sonner).
+  A request that gets no answer within 10 s fails like any other. When the failure is not an
+  answer from the server (a timeout, a dropped connection) the write may have been applied, so the
+  vacancy's lists and detail are invalidated.
 - **A closed vacancy can still be saved.**
 
 ## Controls

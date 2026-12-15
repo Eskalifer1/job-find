@@ -1,6 +1,7 @@
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { ApiError } from '@/api/client/ApiError';
 import { addFavorite } from '@/api/favorites/addFavorite';
 import { favoriteKeys } from '@/api/favorites/favoriteKeys';
 import { removeFavorite } from '@/api/favorites/removeFavorite';
@@ -17,7 +18,9 @@ interface UseToggleFavoriteResult {
   isPending: boolean;
   /**
    * Sends `POST /favorites/:id` for `true` and `DELETE` for `false`. On success the new value is
-   * written into the cache; on failure a toast says so and nothing changes.
+   * written into the cache; on failure a toast says so and the cached value stays, but a failure
+   * that is not an `ApiError` (a timeout, a dropped connection) also invalidates the vacancy's
+   * lists and detail, because the write may have landed.
    */
   setFavorite: (isFavorite: boolean) => void;
 }
@@ -32,13 +35,12 @@ function useToggleFavorite(id: number): UseToggleFavoriteResult {
   const queryClient = useQueryClient();
   const favorite = { mutationKey: favoriteKeys.toggle(id), exact: true };
   const isPending = useIsMutating(favorite) > 0;
+  const lists = { queryKey: vacancyKeys.lists() };
+  const detail = { queryKey: vacancyQueries.detail(id).queryKey, exact: true };
   const { mutate } = useMutation({
     mutationKey: favorite.mutationKey,
     mutationFn: (isFavorite: boolean) => (isFavorite ? addFavorite(id) : removeFavorite(id)),
     onSuccess: async (_data, isFavorite) => {
-      const lists = { queryKey: vacancyKeys.lists() };
-      const detail = { queryKey: vacancyQueries.detail(id).queryKey, exact: true };
-
       // Invalidation alone can leave initial fetches and inactive prefetches running.
       await Promise.all([queryClient.cancelQueries(lists), queryClient.cancelQueries(detail)]);
 
@@ -49,7 +51,7 @@ function useToggleFavorite(id: number): UseToggleFavoriteResult {
         const updatedPage = setPageFavorite(page, id, isFavorite);
         const updatedAt = queryClient.getQueryState(key)?.dataUpdatedAt;
         if (updatedPage !== page && updatedAt !== undefined) {
-          // The details placeholder uses this timestamp to choose the freshest list copy.
+          // The details page seeds its copy from the freshest list page by this timestamp.
           queryClient.setQueryData(key, updatedPage, { updatedAt });
         }
       }
@@ -66,8 +68,14 @@ function useToggleFavorite(id: number): UseToggleFavoriteResult {
       void queryClient.invalidateQueries(lists);
       void queryClient.invalidateQueries(detail);
     },
-    onError: () => {
+    onError: (error) => {
       toast.error(COPY.favorites.saveFailed);
+
+      // A failure with no answer (a timeout, a dropped connection): the server may have applied the write.
+      if (!(error instanceof ApiError)) {
+        void queryClient.invalidateQueries(lists);
+        void queryClient.invalidateQueries(detail);
+      }
     },
   });
 

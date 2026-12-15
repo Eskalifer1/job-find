@@ -27,7 +27,7 @@ reference list) runs once that data is in, through one predicate both readers sh
 **Empty and default values never reach the URL** — no `q=`, no `page=1`, no `remote=false`.
 
 **A User change pushes a history entry; a change that means the same list writes none.** Compare
-parsed values, never raw text; a same-list write only cancels what is pending and leaves every
+parsed values (an apostrophe's form included), never raw text; a same-list write only cancels what is pending and leaves every
 other key as spelled. Text typed into a live field is debounced (nuqs `limitUrlUpdates`), so a
 burst is one entry, and another filter written meanwhile carries the pending text in the same
 entry. When the state paginates, every filter write drops the page.

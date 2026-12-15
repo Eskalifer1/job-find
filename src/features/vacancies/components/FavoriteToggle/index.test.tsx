@@ -15,41 +15,26 @@ import { COPY } from '@/shared/copy';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { vacancyFixture } from '@/test/vacancyFixture';
 
-import { FavoritePlaceholderContext } from '../../lib/FavoritePlaceholderContext';
 import { FavoriteToggle } from '.';
 
 const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 const NOT_SAVED = vacancyFixture(1);
 
-interface CachedToggleProps {
-  id: number;
-  isPlaceholderData?: boolean;
-}
-
 /** The toggle fed from the detail cache, as the details page feeds it. */
-function CachedToggle({ id, isPlaceholderData = false }: CachedToggleProps) {
+function CachedToggle({ id }: { id: number }) {
   const { data } = useQuery(vacancyQueries.detail(id));
 
-  return data ? (
-    <FavoritePlaceholderContext value={isPlaceholderData}>
-      <FavoriteToggle id={id} isFavorite={data.isFavorite} />
-    </FavoritePlaceholderContext>
-  ) : null;
+  return data ? <FavoriteToggle id={id} isFavorite={data.isFavorite} /> : null;
 }
 
-function renderToggle(vacancy: Vacancy, isPlaceholderData = false) {
+function renderToggle(vacancy: Vacancy) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
 
   queryClient.setQueryData(vacancyKeys.detail(vacancy.id), vacancy);
 
-  return renderWithProviders(
-    <CachedToggle id={vacancy.id} isPlaceholderData={isPlaceholderData} />,
-    {
-      queryClient,
-    },
-  );
+  return renderWithProviders(<CachedToggle id={vacancy.id} />, { queryClient });
 }
 
 describe('FavoriteToggle', () => {
@@ -140,13 +125,5 @@ describe('FavoriteToggle', () => {
     expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
     expect(toggle).toHaveTextContent(COPY.favorites.save);
     expect(toggle).not.toHaveAttribute('aria-disabled');
-  });
-
-  it('is disabled while the page shows the list copy', async () => {
-    renderToggle(NOT_SAVED, true);
-
-    const toggle = await screen.findByRole('button', { name: COPY.favorites.save });
-    expect(toggle).toHaveAttribute('aria-disabled', 'true');
-    expect(toggle).toHaveAttribute('tabindex', '-1');
   });
 });

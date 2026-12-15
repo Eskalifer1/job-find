@@ -54,7 +54,6 @@ describe('VacancyList', () => {
       pages: 1,
       items: [VACANCY],
       total: 1,
-      isPlaceholderData: false,
     });
 
     expect(screen.getByRole('heading', { level: 2, name: 'QA-інженер' })).toBeInTheDocument();
@@ -63,34 +62,16 @@ describe('VacancyList', () => {
     ).toBeInTheDocument();
   });
 
-  it('is not busy or dimmed when the data is current', () => {
+  it('is not busy once the data is in', () => {
     const { container } = renderList({
       status: VACANCY_LIST_STATUS.READY,
       page: 1,
       pages: 1,
       items: [VACANCY],
       total: 1,
-      isPlaceholderData: false,
     });
 
     expect(busyRegion(container)).toHaveAttribute('aria-busy', 'false');
-    expect(screen.getByRole('article')).not.toHaveClass('bg-surface/70');
-  });
-
-  it('dims the previous result and marks the region busy while the next one loads', () => {
-    const { container } = renderList({
-      status: VACANCY_LIST_STATUS.READY,
-      page: 1,
-      pages: 1,
-      items: [VACANCY],
-      total: 1,
-      isPlaceholderData: true,
-    });
-
-    expect(screen.getByRole('heading', { level: 2, name: 'QA-інженер' })).toBeInTheDocument();
-    expect(screen.getByRole('article')).toHaveClass('bg-surface/70', 'border-line/70');
-    expect(screen.getByRole('list')).not.toHaveClass('opacity-70');
-    expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
   });
 
   it('shows skeletons inside a busy region while loading', () => {
@@ -100,7 +81,6 @@ describe('VacancyList', () => {
       pages: null,
       items: null,
       total: null,
-      isPlaceholderData: false,
     });
 
     expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
@@ -115,7 +95,6 @@ describe('VacancyList', () => {
       pages: 0,
       items: [],
       total: 0,
-      isPlaceholderData: false,
     });
 
     expect(screen.getByText('Нічого не знайдено')).toBeInTheDocument();
@@ -133,7 +112,6 @@ describe('VacancyList', () => {
         pages: 0,
         items: [],
         total: 0,
-        isPlaceholderData: false,
       },
       vi.fn(),
       onFiltersReset,
@@ -159,7 +137,6 @@ describe('VacancyList', () => {
         pages: null,
         items: null,
         total: null,
-        isPlaceholderData: false,
       },
       onRetry,
     );
@@ -167,20 +144,6 @@ describe('VacancyList', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
-  });
-
-  it('says it is loading while the next result replaces an empty one', () => {
-    renderList({
-      status: VACANCY_LIST_STATUS.EMPTY,
-      page: null,
-      pages: 0,
-      items: [],
-      total: 0,
-      isPlaceholderData: true,
-    });
-
-    expect(screen.getByRole('status')).toHaveTextContent('Завантаження');
-    expect(screen.queryByText('Нічого не знайдено')).not.toBeInTheDocument();
   });
 
   it('tells the page when the reset link is used from the keyboard', async () => {
@@ -194,7 +157,6 @@ describe('VacancyList', () => {
         pages: 0,
         items: [],
         total: 0,
-        isPlaceholderData: false,
       },
       vi.fn(),
       onFiltersReset,
@@ -218,7 +180,6 @@ describe('VacancyList', () => {
         pages: 0,
         items: [],
         total: 0,
-        isPlaceholderData: false,
       },
       vi.fn(),
       onFiltersReset,
@@ -240,26 +201,11 @@ describe('VacancyList', () => {
           pages: null,
           items: null,
           total: null,
-          isPlaceholderData: false,
         }}
       />,
     );
 
     expect(html).toContain('<div role="status"></div>');
-  });
-
-  it('says the list is loading, not its count, while the next result replaces the current one', () => {
-    renderList({
-      status: VACANCY_LIST_STATUS.READY,
-      page: 1,
-      pages: 1,
-      items: [VACANCY],
-      total: 41,
-      isPlaceholderData: true,
-    });
-
-    expect(screen.getByRole('status')).toHaveTextContent('Завантаження вакансій');
-    expect(screen.getByRole('status')).not.toHaveTextContent('Знайдено');
   });
 
   it('announces the result count in the status region once ready', () => {
@@ -269,7 +215,6 @@ describe('VacancyList', () => {
       pages: 1,
       items: [VACANCY],
       total: 41,
-      isPlaceholderData: false,
     });
 
     expect(screen.getByRole('status')).toHaveTextContent('Знайдено 41 вакансію');
@@ -282,7 +227,6 @@ describe('VacancyList', () => {
       pages: null,
       items: null,
       total: null,
-      isPlaceholderData: false,
     });
 
     expect(busyRegion(container).contains(screen.getByRole('status'))).toBe(false);

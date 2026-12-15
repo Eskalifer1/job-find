@@ -15,27 +15,17 @@ import { COPY } from '@/shared/copy';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { vacancyFixture } from '@/test/vacancyFixture';
 
-import { FavoritePlaceholderContext } from '../../lib/FavoritePlaceholderContext';
 import { FavoriteButton } from '.';
 
 const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 const NOT_SAVED = vacancyFixture(1);
 const SAVED = { ...vacancyFixture(2), isFavorite: true };
 
-interface CachedHeartProps {
-  id: number;
-  isPlaceholderData?: boolean;
-}
-
 /** The heart fed from the detail cache, as a card is fed from its list page. */
-function CachedHeart({ id, isPlaceholderData = false }: CachedHeartProps) {
+function CachedHeart({ id }: { id: number }) {
   const { data } = useQuery(vacancyQueries.detail(id));
 
-  return data ? (
-    <FavoritePlaceholderContext value={isPlaceholderData}>
-      <FavoriteButton id={id} title={data.title} isFavorite={data.isFavorite} />
-    </FavoritePlaceholderContext>
-  ) : null;
+  return data ? <FavoriteButton id={id} title={data.title} isFavorite={data.isFavorite} /> : null;
 }
 
 /** A client that never goes stale on its own, holding `vacancies` as their detail entries. */
@@ -168,22 +158,6 @@ describe('FavoriteButton', () => {
     expect(other).not.toHaveAttribute('aria-disabled');
     release();
     await waitFor(() => expect(twin).not.toHaveAttribute('aria-disabled'));
-  });
-
-  it('is disabled, and sends nothing, while it shows placeholder data', async () => {
-    const { verbs } = holdFavoriteAnswer();
-
-    renderWithProviders(<CachedHeart id={NOT_SAVED.id} isPlaceholderData />, {
-      queryClient: seededClient(NOT_SAVED),
-    });
-    const heart = await screen.findByRole('button');
-
-    await userEvent.setup().click(heart);
-
-    expect(heart).toHaveAttribute('aria-disabled', 'true');
-    expect(heart).toHaveAttribute('tabindex', '-1');
-    expect(heart).toHaveAttribute('aria-busy', 'false');
-    expect(verbs).toEqual([]);
   });
 
   it.each([

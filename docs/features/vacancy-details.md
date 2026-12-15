@@ -19,13 +19,16 @@ Figma: details desktop `91:434`, mobile `91:475` (`docs/design.md` → Figma).
   static loader, on every entry to the route; a direct visit gains most, because it starts before
   the chunk lands. The page joins that request: one request, not one after the chunk. An invalid
   id sends none. A failure of this early request is swallowed there; the page shows its own error
-  or not-found state and its retry. If it fails before the page mounts, the page asks again. In
-  demo mode the loader does nothing, because the router is made before the mock worker runs.
+  or not-found state and its retry. If it fails before the page mounts, the page shows that
+  result and does not ask again; "Спробувати ще раз" does. In demo mode the loader does nothing,
+  because the router is made before the mock worker runs.
 - **Opened from the list, it renders at once** from the vacancy already in the list cache (the
-  freshest cached page that holds it), then refreshes from `GET /vacancies/:id`. Opened directly,
-  it shows a skeleton until the answer lands.
-- **Once the request has failed, the list's copy is not shown again** for that vacancy: a retry
-  shows the skeleton.
+  freshest cached page that holds it), then refreshes from `GET /vacancies/:id`; the request is
+  always made and its answer replaces the copy. The heart works on the copy. Opened directly, it
+  shows a skeleton until the answer lands.
+- **The copy survives a failed refresh** (503, network error, timeout): it stays on screen. A 404
+  replaces it, and any cached copy, with "Вакансію не знайдено". With no copy anywhere, a failure
+  is the error block.
 - **Back to the list returns from cache**, so the list, its filters and its scroll position come
   back without a skeleton (`data-fetching.md` → Defaults).
 - `document.title` is the vacancy title.

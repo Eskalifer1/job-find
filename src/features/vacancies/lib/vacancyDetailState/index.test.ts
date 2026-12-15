@@ -20,26 +20,32 @@ describe('toVacancyDetailState', () => {
     ['error, another 4xx', 'error', CLIENT_ERROR, VACANCY_DETAIL_STATUS.ERROR],
     ['error, a network failure', 'error', NETWORK_FAILURE, VACANCY_DETAIL_STATUS.ERROR],
   ])('without data (%s) is %s', (_name, status, error, expected) => {
-    expect(
-      toVacancyDetailState({ status, data: undefined, error, isPlaceholderData: false }),
-    ).toEqual({
+    expect(toVacancyDetailState({ status, data: undefined, error, isListCopy: false })).toEqual({
       status: expected,
       vacancy: null,
-      isPlaceholderData: false,
+      isListCopy: false,
     });
   });
 
   it.each<[string, QueryStatus, Error | null, boolean]>([
     ['the answer', 'success', null, false],
-    ['the list copy while pending', 'success', null, true],
+    ['the list copy while its answer is on its way', 'success', null, true],
     ['a cached answer after a failed refetch', 'error', SERVER_ERROR, false],
-    ['a cached answer after a 404 refetch', 'error', NOT_FOUND, false],
-  ])('with data (%s) is ready, whatever the status', (_name, status, error, isPlaceholderData) => {
-    expect(toVacancyDetailState({ status, data: vacancy, error, isPlaceholderData })).toEqual({
+  ])('with data (%s) is ready, whatever the status', (_name, status, error, isListCopy) => {
+    expect(toVacancyDetailState({ status, data: vacancy, error, isListCopy })).toEqual({
       status: VACANCY_DETAIL_STATUS.READY,
       vacancy,
-      isPlaceholderData,
+      isListCopy,
     });
+  });
+
+  it.each([
+    ['a cached answer', false],
+    ['the list copy', true],
+  ])('says not found over %s when a refetch answered 404', (_name, isListCopy) => {
+    expect(
+      toVacancyDetailState({ status: 'error', data: vacancy, error: NOT_FOUND, isListCopy }),
+    ).toEqual({ status: VACANCY_DETAIL_STATUS.NOT_FOUND, vacancy: null, isListCopy: false });
   });
 
   it('refuses a success that has no data, rather than guessing a state', () => {
@@ -48,7 +54,7 @@ describe('toVacancyDetailState', () => {
         status: 'success',
         data: undefined,
         error: null,
-        isPlaceholderData: false,
+        isListCopy: false,
       }),
     ).toThrow('no data');
   });

@@ -67,6 +67,8 @@ const previousArrow = () => within(pagination()).getByRole('link', { name: 'По
 const nextArrow = () => within(pagination()).getByRole('link', { name: 'Наступна сторінка' });
 const FIRST_PAGE_LINK = { name: 'Перейти на першу сторінку' };
 const busyRegion = (container: HTMLElement) => container.querySelector('[aria-busy]');
+// The list's own status region, which follows its busy region; the filter form has one too.
+const listStatus = (container: HTMLElement) => busyRegion(container)?.nextElementSibling;
 
 /** Lets every request through to the real handlers, and returns their query strings as asked. */
 function recordRequests(): string[] {
@@ -269,27 +271,111 @@ describe('VacancyListPage', () => {
       await screen.findAllByRole('heading', { level: 2 });
       await waitFor(() => expect(citySelect()).toHaveValue(''));
 
-      expect(requested).toEqual(['']);
+      // The unknown city is asked for once, before the cities can say so; the list that stays is without it.
+      expect(requested.at(-1)).toBe('');
       expect(locationOf()).toBe('/?page=abc&city=999&remote=maybe&salaryFrom=-1&q=%20');
       expect(shownTitles()).toEqual(titlesOf(everything));
     });
 
-    it('waits for the cities before asking for a URL’s city, in one request', async () => {
-      const requested: string[] = [];
+    describe('a city in the URL', () => {
+      const retryButtons = () => screen.queryAllByRole('button', { name: COPY.list.retry });
 
-      server.use(
-        http.get(VACANCIES_URL, ({ request }) => {
-          requested.push(new URL(request.url).search);
+      it('asks for the cities and the list together, with one list request', async () => {
+        const inKyiv = matchingVacancies((vacancy) => vacancy.city?.id === 1);
+        const asked: string[] = [];
 
-          return HttpResponse.json({ items: [], total: 0, page: 1, pages: 0 });
-        }),
-      );
-      renderWithProviders(<VacancyListPage />, { url: '/?city=999' });
+        server.use(
+          http.get(CITIES_URL, () => {
+            asked.push('cities');
+          }),
+          http.get(VACANCIES_URL, ({ request }) => {
+            asked.push(`vacancies${new URL(request.url).search}`);
+          }),
+        );
+        renderWithProviders(<VacancyListPage />, { url: '/?city=1' });
 
-      expect(screen.getByRole('heading', { level: 1, name: 'Вакансії' })).toBeInTheDocument();
-      await screen.findByText('Нічого не знайдено');
+        await screen.findAllByRole('heading', { level: 2 });
+        await settle();
 
-      expect(requested).toEqual(['']);
+        expect(shownTitles()).toEqual(titlesOf(inKyiv));
+        expect(asked).toContain('cities');
+        expect(asked.filter((url) => url.startsWith('vacancies'))).toEqual(['vacancies?city=1']);
+        // Both were out before either answered.
+        expect(asked.slice(0, 2).sort()).toEqual(['cities', 'vacancies?city=1']);
+      });
+
+      it('shows the list while the cities never answer', async () => {
+        const inKyiv = matchingVacancies((vacancy) => vacancy.city?.id === 1);
+
+        server.use(http.get(CITIES_URL, () => new Promise<never>(() => {})));
+        renderWithProviders(<VacancyListPage />, { url: '/?city=1' });
+
+        await screen.findAllByRole('heading', { level: 2 });
+
+        expect(shownTitles()).toEqual(titlesOf(inKyiv));
+      });
+
+      it('keeps the skeletons, never the error block, for a city the API refuses, until the cities land', async () => {
+        const everything = matchingVacancies(() => true);
+        let hasCitiesRequestArrived = false;
+        let releaseCities: () => void = () => undefined;
+        let hasRefusal = false;
+        let hasShownError = false;
+
+        server.use(
+          http.get(CITIES_URL, async () => {
+            await new Promise<void>((resolve) => {
+              releaseCities = resolve;
+              hasCitiesRequestArrived = true;
+            });
+          }),
+          http.get(VACANCIES_URL, ({ request }) => {
+            if (new URL(request.url).searchParams.has('city')) {
+              hasRefusal = true;
+
+              return new HttpResponse(null, { status: 422 });
+            }
+          }),
+        );
+        const { container } = renderWithProviders(<VacancyListPage />, { url: '/?city=999' });
+        const observer = new MutationObserver(() => {
+          hasShownError ||= retryButtons().length > 0;
+        });
+
+        observer.observe(document.body, { childList: true, subtree: true });
+        await waitFor(() => expect(hasRefusal).toBe(true));
+        await waitFor(() => expect(hasCitiesRequestArrived).toBe(true));
+        await settle();
+
+        expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
+        expect(retryButtons()).toHaveLength(0);
+
+        releaseCities();
+        await waitFor(() => expect(shownTitles()).toEqual(titlesOf(everything)));
+        observer.disconnect();
+
+        expect(hasShownError).toBe(false);
+        expect(locationOf()).toBe('/?city=999');
+      });
+
+      it('shows the list’s own error as it is once the cities have failed', async () => {
+        server.use(
+          http.get(CITIES_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+          http.get(VACANCIES_URL, () => new HttpResponse(null, { status: 422 })),
+        );
+        renderWithProviders(<VacancyListPage />, { url: '/?city=999' });
+
+        expect(await screen.findByText(COPY.list.errorMessage)).toBeInTheDocument();
+      });
+
+      it('shows the list that answered, as it is, once the cities have failed', async () => {
+        server.use(
+          http.get(CITIES_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
+        );
+        renderWithProviders(<VacancyListPage />, { url: '/?city=1' });
+
+        expect(await screen.findAllByRole('heading', { level: 2 })).not.toHaveLength(0);
+      });
     });
 
     it('asks with the city when the cities fail to load', async () => {
@@ -464,6 +550,76 @@ describe('VacancyListPage', () => {
       expect(shownTitles()).toEqual(titlesOf(matches));
     });
 
+    describe('an apostrophe in the search', () => {
+      const queryOf = (search: string): string | null => new URLSearchParams(search).get('q');
+
+      it.each([
+        ["'", 'a straight apostrophe'],
+        ['ʼ', 'a modifier letter apostrophe'],
+        ['`', 'a backtick'],
+        ['´', 'an acute accent'],
+        ['‘', 'a left single quotation mark'],
+      ])(
+        'asks the API with ’ for %s (%s), and keeps what was typed in the field and the URL',
+        async (typed) => {
+          const user = userEvent.setup();
+
+          renderWithProviders(<VacancyListPage />);
+          await screen.findAllByRole('heading', { level: 2 });
+          const requested = recordRequests();
+
+          await user.click(searchBox());
+          await user.paste(`кур${typed}єр`);
+          await waitFor(() => expect(requested.map(queryOf)).toEqual(['кур’єр']), {
+            timeout: 3000,
+          });
+
+          expect(searchBox()).toHaveValue(`кур${typed}єр`);
+          expect(queryOf(window.location.search)).toBe(`кур${typed}єр`);
+        },
+      );
+
+      it('shares one request between a URL spelled with ʼ and one spelled with ’', async () => {
+        const requested = recordRequests();
+        const queryClient = new QueryClient({
+          defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+        });
+        const first = renderWithProviders(<VacancyListPage />, {
+          url: '/?q=кур%27єр',
+          queryClient,
+        });
+
+        await screen.findByRole('heading', { level: 2, name: 'Кур’єр' });
+        first.unmount();
+        renderWithProviders(<VacancyListPage />, {
+          url: '/?q=кур’єр',
+          queryClient,
+        });
+        await screen.findByRole('heading', { level: 2, name: 'Кур’єр' });
+
+        expect(requested.map(queryOf)).toEqual(['кур’єр']);
+      });
+
+      it('adds no history entry when only the apostrophe’s form changes', async () => {
+        const user = userEvent.setup();
+        const requested = recordRequests();
+
+        renderWithProviders(<VacancyListPage />, { url: '/?q=кур%27єр' });
+        await screen.findByRole('heading', { level: 2, name: 'Кур’єр' });
+        const entries = window.history.length;
+
+        // One paste over the selection: no empty box in between, which would be a list of its own.
+        await user.tripleClick(searchBox());
+        await user.paste('кур’єр');
+        await waitFor(() => expect(queryOf(window.location.search)).toBe('кур’єр'));
+        await settle();
+
+        expect(window.history.length).toBe(entries);
+        expect(searchBox()).toHaveValue('кур’єр');
+        expect(requested.map(queryOf)).toEqual(['кур’єр']);
+      });
+    });
+
     it('applies the salary only on "Знайти", as a plain number', async () => {
       const user = userEvent.setup();
 
@@ -504,38 +660,53 @@ describe('VacancyListPage', () => {
       ).toBeInTheDocument();
     });
 
-    it('keeps the previous page on screen, dimmed and busy, while new filters load', async () => {
-      const user = userEvent.setup();
-      let release: () => void = () => undefined;
-      let hasRequestArrived = false;
-      const { container } = renderWithProviders(<VacancyListPage />);
+    describe('while a new list loads', () => {
+      it('replaces the old cards with skeletons at once, with the plain title, no pagination and a busy region', async () => {
+        const user = userEvent.setup();
+        const { release } = holdPage(null);
+        const { container } = renderWithProviders(<VacancyListPage />, { url: '/?page=2' });
 
-      await screen.findAllByRole('heading', { level: 2 });
-      const titlesBefore = shownTitles();
+        await screen.findAllByRole('heading', { level: 2 });
+        expect(pagination()).toBeInTheDocument();
+        await user.type(searchBox(), 'nothing');
+        await user.click(submitButton());
 
-      server.use(
-        http.get(VACANCIES_URL, async () => {
-          await new Promise<void>((resolve) => {
-            release = resolve;
-            hasRequestArrived = true;
-          });
+        await waitFor(() => expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true'));
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+        expect(busyRegion(container)?.querySelectorAll('li').length).toBeGreaterThan(0);
+        expect(heading()).toHaveTextContent(COPY.list.title);
+        expect(document.title).toBe(COPY.list.title);
+        expect(queryPagination()).not.toBeInTheDocument();
+        expect(listStatus(container)).toHaveTextContent(COPY.list.loading);
 
-          return HttpResponse.json({ items: [], total: 0, page: 1, pages: 0 });
-        }),
-      );
-      await user.type(searchBox(), 'nothing');
-      await user.click(submitButton());
+        release();
 
-      const region = container.querySelector('[aria-busy]');
-      await waitFor(() => expect(region).toHaveAttribute('aria-busy', 'true'));
+        expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
+        expect(busyRegion(container)).toHaveAttribute('aria-busy', 'false');
+      });
 
-      expect(shownTitles()).toEqual(titlesBefore);
-      expect(screen.getAllByRole('article')[0]).toHaveClass('bg-surface/70');
+      it('shows a list that is cached at once', async () => {
+        const user = userEvent.setup();
+        const { container, router } = renderWithProviders(<VacancyListPage />);
 
-      await waitFor(() => expect(hasRequestArrived).toBe(true));
-      release();
+        await screen.findAllByRole('heading', { level: 2 });
+        const titlesBefore = shownTitles();
+        await user.click(remoteBox());
+        await waitFor(() => expect(locationOf()).toBe('/?remote=1'));
+        await waitFor(() => expect(shownTitles()).not.toEqual(titlesBefore));
 
-      expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
+        let hasShownSkeleton = false;
+        const observer = new MutationObserver(() => {
+          hasShownSkeleton ||= busyRegion(container)?.getAttribute('aria-busy') === 'true';
+        });
+
+        observer.observe(container, { subtree: true, attributes: true, childList: true });
+        await router.navigate(-1);
+        await waitFor(() => expect(shownTitles()).toEqual(titlesBefore));
+        observer.disconnect();
+
+        expect(hasShownSkeleton).toBe(false);
+      });
     });
 
     describe('the reset link', () => {
@@ -787,7 +958,7 @@ describe('VacancyListPage', () => {
       expect(queryPagination()).not.toBeInTheDocument();
     });
 
-    it('goes to a page: one history entry, focus at once, the list dimmed until it lands', async () => {
+    it('goes to a page: one history entry, focus at once, skeletons until it lands', async () => {
       const user = userEvent.setup();
       const { release } = holdPage('3');
       const requested = recordRequests();
@@ -804,10 +975,8 @@ describe('VacancyListPage', () => {
       expect(heading()).toHaveFocus();
       expect(focus).toHaveBeenCalledWith({ preventScroll: true });
       expect(busyRegion(container)).toHaveAttribute('aria-busy', 'true');
-      expect(shownTitles()).toEqual(titlesOf(everything()));
-      expect(screen.getAllByRole('article')[0]).toHaveClass('bg-surface/70');
-      expect(pageLink(1)).toHaveAttribute('aria-current', 'page');
-      expect(pageLink(3)).not.toHaveAttribute('aria-current');
+      expect(screen.queryAllByRole('article')).toHaveLength(0);
+      expect(queryPagination()).not.toBeInTheDocument();
       await settle();
       expect(requested).not.toContain('?page=4');
 
@@ -818,16 +987,15 @@ describe('VacancyListPage', () => {
       expect(busyRegion(container)).toHaveAttribute('aria-busy', 'false');
     });
 
-    it('marks the page on screen, not the one loading, and links around it', async () => {
+    it('draws no pagination while a page past the last loads', async () => {
       const { release } = holdPage('99');
       const { router } = renderWithProviders(<VacancyListPage />, { url: '/?page=4' });
 
       await screen.findAllByRole('heading', { level: 2 });
       await router.navigate('/?page=99');
 
-      expect(pageLink(4)).toHaveAttribute('aria-current', 'page');
-      expect(previousArrow()).toHaveAttribute('href', '/?page=3');
-      expect(nextArrow()).toHaveAttribute('aria-disabled', 'true');
+      expect(await screen.findByText(COPY.list.loading)).toBeInTheDocument();
+      expect(queryPagination()).not.toBeInTheDocument();
 
       release();
 
@@ -835,20 +1003,20 @@ describe('VacancyListPage', () => {
       expect(queryPagination()).not.toBeInTheDocument();
     });
 
-    it('goes back to the page on screen from a link clicked while another page loads', async () => {
+    it('goes back to the page on screen, and a result that lands late does not take it over', async () => {
       const user = userEvent.setup();
       const { release } = holdPage('3');
 
-      renderWithProviders(<VacancyListPage />, { url: '/?page=2' });
+      const { router } = renderWithProviders(<VacancyListPage />, { url: '/?page=2' });
       await screen.findAllByRole('heading', { level: 2 });
       await user.click(pageLink(3));
 
       expect(locationOf()).toBe('/?page=3');
 
-      await user.click(pageLink(2));
+      await router.navigate(-1);
 
+      await waitFor(() => expect(shownTitles()).toEqual(titlesOf(everything(), 2)));
       expect(locationOf()).toBe('/?page=2');
-      expect(shownTitles()).toEqual(titlesOf(everything(), 2));
       release();
       await settle();
 
@@ -1029,6 +1197,34 @@ describe('VacancyListPage', () => {
       });
     });
   });
+  describe('a request that is replaced', () => {
+    it('is aborted, and shows no error', async () => {
+      let hasAborted = false;
+      let hasArrived = false;
+
+      server.use(
+        http.get(VACANCIES_URL, async ({ request }) => {
+          if (new URL(request.url).searchParams.get('q') !== 'slow') {
+            return;
+          }
+          request.signal.addEventListener('abort', () => {
+            hasAborted = true;
+          });
+          hasArrived = true;
+          await new Promise<never>(() => {});
+        }),
+      );
+      const { router } = renderWithProviders(<VacancyListPage />, { url: '/?q=slow' });
+      await waitFor(() => expect(hasArrived).toBe(true));
+
+      await router.navigate('/?remote=1');
+
+      await screen.findAllByRole('heading', { level: 2 });
+      await waitFor(() => expect(hasAborted).toBe(true));
+      expect(screen.queryByText(COPY.list.errorMessage)).not.toBeInTheDocument();
+    });
+  });
+
   describe('the hearts', () => {
     const SENIOR = 'Зберегти вакансію «Senior React Developer»';
     const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
@@ -1095,42 +1291,54 @@ describe('VacancyListPage', () => {
       expect(heart).not.toHaveAttribute('aria-disabled');
     });
 
-    it('keeps the focused heart disabled during a search and continues to the empty result action', async () => {
-      const user = userEvent.setup();
-      let release: () => void = () => undefined;
-      let hasRequestArrived = false;
-
+    it('ask for the lists again when the write fails with no answer, since the server may have applied it', async () => {
+      server.use(http.post(FAVORITE_URL, () => HttpResponse.error()));
       renderWithProviders(<VacancyListPage />);
-      await screen.findAllByRole('heading', { level: 2 });
+      const heart = await screen.findByRole('button', { name: SENIOR });
+      await settle();
+      const requested = recordRequests();
+
+      await userEvent.setup().click(heart);
+
+      expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
+      await waitFor(() => expect(requested).toHaveLength(1));
+      expect(heart).not.toHaveAttribute('aria-disabled');
+    });
+
+    it('do not ask for the lists again when the server refused the write', async () => {
       server.use(
-        http.get(VACANCIES_URL, async () => {
-          await new Promise<void>((resolve) => {
-            release = resolve;
-            hasRequestArrived = true;
-          });
-
-          return HttpResponse.json({ items: [], total: 0, page: 1, pages: 0 });
-        }),
+        http.post(FAVORITE_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
       );
-      const hearts = screen.getAllByRole('button', { name: /^Зберегти вакансію/ });
+      renderWithProviders(<VacancyListPage />);
+      const heart = await screen.findByRole('button', { name: SENIOR });
+      await settle();
+      const requested = recordRequests();
 
-      const focused = screen.getByRole('button', { name: SENIOR });
-      expect(focused).not.toHaveAttribute('aria-disabled');
+      await userEvent.setup().click(heart);
+      expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
+      await settle();
+
+      expect(requested).toHaveLength(0);
+    });
+
+    it('moves focus to the results region when the new result replaces the focused heart, and goes on to the empty result action', async () => {
+      const user = userEvent.setup();
+
+      const { container } = renderWithProviders(<VacancyListPage />);
+      await screen.findAllByRole('heading', { level: 2 });
+      const { release } = holdPage(null);
+      const results = busyRegion(container)?.parentElement?.parentElement;
+
       await user.type(searchBox(), 'nothing');
+      const focused = screen.getByRole('button', { name: SENIOR });
       focused.focus();
-      await waitFor(() => expect(hasRequestArrived).toBe(true));
+      await waitFor(() => expect(focused).not.toBeInTheDocument());
 
-      for (const heart of hearts) {
-        expect(heart).toHaveAttribute('aria-disabled', 'true');
-      }
-      expect(focused).toHaveFocus();
+      expect(results).toHaveFocus();
 
-      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
       release();
       expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();
-      expect(document.activeElement).not.toBe(document.body);
-      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
-      focus.mockRestore();
+      expect(results).toHaveFocus();
       await user.tab();
       expect(screen.getAllByRole('link', RESET).at(-1)).toHaveFocus();
     });
@@ -1143,10 +1351,9 @@ describe('VacancyListPage', () => {
 
       await user.type(searchBox(), 'nothing');
       heart.focus();
-      await waitFor(() => expect(heart).toHaveAttribute('aria-disabled', 'true'));
-
       await user.click(document.body);
       expect(document.body).toHaveFocus();
+      await waitFor(() => expect(heart).not.toBeInTheDocument());
       release();
 
       expect(await screen.findByText('Нічого не знайдено')).toBeInTheDocument();

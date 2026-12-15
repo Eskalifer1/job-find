@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 
+import { cityKeys } from '@/api/cities/cityKeys';
 import { buildApiUrl } from '@/api/client/buildApiUrl';
 import { HTTP_STATUS } from '@/api/client/httpStatus';
 import { server } from '@/mocks/server';
@@ -14,8 +15,8 @@ function ParamsProbe() {
   return <output>{JSON.stringify(useVacancyListParams().params)}</output>;
 }
 
-function WaitProbe() {
-  return <output>{String(useVacancyListParams().isWaitingForCities)}</output>;
+function VerifyProbe() {
+  return <output>{String(useVacancyListParams().isCityUnverified)}</output>;
 }
 
 describe('useVacancyListParams', () => {
@@ -64,7 +65,7 @@ describe('useVacancyListParams', () => {
       expect(screen.getByText('{"city":1}')).toBeInTheDocument();
     });
 
-    it('holds the request while the URL has a city and the cities are pending', async () => {
+    it('reports the city unverified while the URL has one and the cities are pending', async () => {
       let release: () => void = () => undefined;
       let hasRequestArrived = false;
 
@@ -77,7 +78,7 @@ describe('useVacancyListParams', () => {
           return HttpResponse.json([{ id: 999, name: 'Тест' }]);
         }),
       );
-      renderWithProviders(<WaitProbe />, { url: '/?city=999' });
+      renderWithProviders(<VerifyProbe />, { url: '/?city=999' });
 
       expect(screen.getByText('true')).toBeInTheDocument();
       await waitFor(() => expect(hasRequestArrived).toBe(true));
@@ -86,13 +87,13 @@ describe('useVacancyListParams', () => {
       expect(await screen.findByText('false')).toBeInTheDocument();
     });
 
-    it('does not hold when the URL has no city', () => {
-      renderWithProviders(<WaitProbe />, { url: '/?q=a' });
+    it('has nothing to verify when the URL has no city', () => {
+      renderWithProviders(<VerifyProbe />, { url: '/?q=a' });
 
       expect(screen.getByText('false')).toBeInTheDocument();
     });
 
-    it('stops holding after the first failed attempt, not after every retry', async () => {
+    it('stops waiting after the first failed attempt, not after every retry', async () => {
       server.use(
         http.get(
           buildApiUrl('/cities').href,
@@ -103,19 +104,49 @@ describe('useVacancyListParams', () => {
         defaultOptions: { queries: { retry: 3, retryDelay: 60_000 } },
       });
 
-      renderWithProviders(<WaitProbe />, { url: '/?city=999', queryClient });
+      renderWithProviders(<VerifyProbe />, { url: '/?city=999', queryClient });
 
       expect(await screen.findByText('false')).toBeInTheDocument();
     });
 
-    it('stops holding when the cities fail to load', async () => {
+    it('does not wait again while a retry of the failed cities is on its way', async () => {
+      let isFirstAnswer = true;
+      let release: () => void = () => undefined;
+
+      server.use(
+        http.get(buildApiUrl('/cities').href, async () => {
+          if (isFirstAnswer) {
+            isFirstAnswer = false;
+
+            return new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR });
+          }
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+
+          return HttpResponse.json([{ id: 999, name: 'Тест' }]);
+        }),
+      );
+      const { queryClient } = renderWithProviders(<VerifyProbe />, { url: '/?city=999' });
+      await waitFor(() => expect(screen.getByText('false')).toBeInTheDocument());
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+
+      void queryClient.refetchQueries({ queryKey: cityKeys.all });
+      await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+
+      expect(queryClient.getQueryState(cityKeys.all)?.status).toBe('pending');
+      expect(screen.getByText('false')).toBeInTheDocument();
+      release();
+    });
+
+    it('stops waiting when the cities fail to load', async () => {
       server.use(
         http.get(
           buildApiUrl('/cities').href,
           () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR }),
         ),
       );
-      renderWithProviders(<WaitProbe />, { url: '/?city=999' });
+      renderWithProviders(<VerifyProbe />, { url: '/?city=999' });
 
       expect(await screen.findByText('false')).toBeInTheDocument();
     });

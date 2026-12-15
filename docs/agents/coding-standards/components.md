@@ -24,9 +24,10 @@ shows the compiler missed a case, and say so in a one-line comment.
 
 ## Loading, empty and failure
 
-**Every surface that reads the query cache renders all four states** — first load (skeleton),
-refetch with data shown (`keepPreviousData`, dimmed, `aria-busy`), empty, and error with a retry.
-Which copy each state shows is the feature's doc.
+**Every surface that reads the query cache renders all four states** — loading (a skeleton with
+`aria-busy` whenever the data is not cached, never the previous result), empty, and error with a
+retry; a failed refetch that kept its data stays on the data. Which copy each state shows is the
+feature's doc.
 
 **`&&` in JSX renders `0`.** Close a conditional on `null`: `{tags.length ? <Tags /> : null}`.
 

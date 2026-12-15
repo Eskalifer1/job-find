@@ -20,10 +20,10 @@ import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
  * salary box over.
  */
 function VacancyListPage() {
-  const { params, isWaitingForCities } = useVacancyListParams();
+  const { params, isCityUnverified } = useVacancyListParams();
   const { status: citiesStatus, cities, retry: retryCities } = useCities();
   const filters = useVacancyFilters(cities);
-  const { state, retry } = useVacancyList(params, { enabled: !isWaitingForCities });
+  const { state, retry } = useVacancyList(params, { isFailureProvisional: isCityUnverified });
   const title = state.total == null ? COPY.list.title : COPY.list.count(state.total);
   const [resetNonce, setResetNonce] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
