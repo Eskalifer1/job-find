@@ -20,6 +20,7 @@ import { FavoriteButton } from '.';
 const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 const NOT_SAVED = vacancyFixture(1);
 const SAVED = { ...vacancyFixture(2), isFavorite: true };
+const NEIGHBOR = { ...vacancyFixture(3), isFavorite: false };
 
 /** The heart fed from the detail cache, as a card is fed from its list page. */
 function CachedHeart({ id }: { id: number }) {
@@ -101,7 +102,7 @@ describe('FavoriteButton', () => {
     ['saves a vacancy that is not saved', NOT_SAVED, 'POST', 'true'],
     ['removes a saved vacancy', SAVED, 'DELETE', 'false'],
   ])(
-    '%s: sends %s, stays busy until it answers, then flips',
+    '%s: sends %s and flips at once, while the answer is held, with the button enabled and focused',
     async (_label, vacancy, verb, pressedAfter) => {
       const { verbs, release } = holdFavoriteAnswer();
 
@@ -113,57 +114,72 @@ describe('FavoriteButton', () => {
       expect(heart).toHaveFocus();
       await user.keyboard('{Enter}');
 
-      await waitFor(() => expect(verbs).toEqual([verb]));
-      await waitFor(() => expect(heart).toHaveAttribute('aria-disabled', 'true'));
-      expect(heart).toHaveFocus();
-      expect(heart).toHaveAttribute('aria-busy', 'true');
-      expect(heart).toHaveAttribute('aria-pressed', String(vacancy.isFavorite));
-
-      await user.keyboard('{Enter}');
-      await user.click(heart);
+      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', pressedAfter));
       expect(verbs).toEqual([verb]);
+      expect(heart).toHaveFocus();
+      expect(heart).not.toHaveAttribute('aria-disabled');
+      expect(heart).not.toHaveAttribute('aria-busy');
+      expect(heart).not.toHaveClass('opacity-70');
 
       release();
 
-      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', pressedAfter));
-      await waitFor(() => expect(heart).not.toHaveAttribute('aria-disabled'));
-      expect(heart).toHaveAttribute('aria-busy', 'false');
+      await waitFor(() => expect(mockFavorites.has(vacancy.id)).toBe(pressedAfter === 'true'));
+      expect(heart).toHaveAttribute('aria-pressed', pressedAfter);
       expect(heart).toHaveFocus();
     },
   );
 
-  it('is disabled and busy in every heart for the same vacancy while one request is in flight', async () => {
-    const { verbs, release } = holdFavoriteAnswer();
+  it('flips every heart for the same vacancy together, and no other', async () => {
+    const { release } = holdFavoriteAnswer();
 
     renderWithProviders(
       <>
         <CachedHeart id={NOT_SAVED.id} />
         <CachedHeart id={NOT_SAVED.id} />
-        <CachedHeart id={SAVED.id} />
+        <CachedHeart id={NEIGHBOR.id} />
       </>,
-      { queryClient: seededClient(NOT_SAVED, SAVED) },
+      { queryClient: seededClient(NOT_SAVED, NEIGHBOR) },
     );
     const [clicked, twin] = await screen.findAllByRole('button', {
       name: COPY.favorites.saveVacancy(NOT_SAVED.title),
     });
-    const other = screen.getByRole('button', { name: COPY.favorites.saveVacancy(SAVED.title) });
+    const other = screen.getByRole('button', {
+      name: COPY.favorites.saveVacancy(NEIGHBOR.title),
+    });
 
     await userEvent.setup().click(clicked ?? document.body);
-    await waitFor(() => expect(verbs).toHaveLength(1));
 
-    for (const heart of [clicked, twin]) {
-      await waitFor(() => expect(heart).toHaveAttribute('aria-disabled', 'true'));
-      expect(heart).toHaveAttribute('aria-busy', 'true');
-    }
-    expect(other).not.toHaveAttribute('aria-disabled');
+    await waitFor(() => expect(twin).toHaveAttribute('aria-pressed', 'true'));
+    expect(clicked).toHaveAttribute('aria-pressed', 'true');
+    expect(other).toHaveAttribute('aria-pressed', 'false');
     release();
-    await waitFor(() => expect(twin).not.toHaveAttribute('aria-disabled'));
+  });
+
+  it('lets the last of fast clicks win: save, remove, save ends saved with three requests in order', async () => {
+    const { verbs, release } = holdFavoriteAnswer();
+
+    renderWithProviders(<CachedHeart id={NOT_SAVED.id} />, {
+      queryClient: seededClient(NOT_SAVED),
+    });
+    const heart = await screen.findByRole('button', { pressed: false });
+    const user = userEvent.setup();
+
+    await user.click(heart);
+    await user.click(heart);
+    await user.click(heart);
+
+    expect(heart).toHaveAttribute('aria-pressed', 'true');
+    release();
+
+    await waitFor(() => expect(verbs).toEqual(['POST', 'DELETE', 'POST']));
+    await waitFor(() => expect(mockFavorites.has(NOT_SAVED.id)).toBe(true));
+    expect(heart).toHaveAttribute('aria-pressed', 'true');
   });
 
   it.each([
     ['a 500', () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })],
     ['a network error', () => HttpResponse.error()],
-  ])('after %s, toasts, keeps the state and enables the button', async (_label, respond) => {
+  ])('returns to its state after %s, with one toast', async (_label, respond) => {
     server.use(http.all(FAVORITE_URL, respond));
     renderWithProviders(<CachedHeart id={NOT_SAVED.id} />, {
       queryClient: seededClient(NOT_SAVED),
@@ -173,7 +189,8 @@ describe('FavoriteButton', () => {
     await userEvent.setup().click(heart);
 
     expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
-    expect(heart).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'false'));
+    expect(screen.getAllByText(COPY.favorites.saveFailed)).toHaveLength(1);
     expect(heart).not.toHaveAttribute('aria-disabled');
   });
 

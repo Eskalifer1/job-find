@@ -46,9 +46,6 @@ be reviewed without a token.
 
 ### Features
 
-- **Optimistic favorites.** The heart changes after the server confirms, so it never shows a state
-  that was not saved. The cost is a short wait on each click. The next step would be to change it
-  at once and roll back on an error.
 - **A "my favorites" page.** The API has no endpoint that lists favorites.
 - **i18n.** The UI is Ukrainian only. All copy sits in `src/shared/copy/`, so a second language has
   one place to start from.

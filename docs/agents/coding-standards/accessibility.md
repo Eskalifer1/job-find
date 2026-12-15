@@ -47,8 +47,9 @@ lint nor review checks them per use.
   a screen-reader User no way to know which; the name includes its item ("Зберегти вакансію «…»"),
   or a visible label stays the name and the item is attached with `aria-describedby`.
 - **A control carries its own state in ARIA**: a rejected input is `aria-invalid` and points at its
-  message with `aria-describedby`; a control waiting on a request is `aria-busy`. Visual styling and
-  a disabled attribute say nothing to a screen reader (WCAG 2.2 AA, 4.1.2).
+  message with `aria-describedby`; a control that waits for its request is `aria-busy`; an
+  optimistic one already shows its new state and is not. Visual styling and a disabled attribute
+  say nothing to a screen reader (WCAG 2.2 AA, 4.1.2).
 - **A tooltip describes a control that keeps its own name.** The trigger carries `aria-label` or
   visible text on its own; the tooltip is `aria-describedby`, extra, and a touch User who never
   sees it loses nothing (WCAG 2.2 AA, 1.4.13). A truncated title's `title` attribute is such a

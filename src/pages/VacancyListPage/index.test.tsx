@@ -1229,8 +1229,9 @@ describe('VacancyListPage', () => {
     const SENIOR = 'Зберегти вакансію «Senior React Developer»';
     const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 
-    it('save a vacancy: busy and unchanged until the 204, then pressed', async () => {
+    it('save a vacancy: pressed at once, while the 204 is held, and stays pressed after it', async () => {
       const verbs: string[] = [];
+      let isAnswered = false;
       let release: () => void = () => undefined;
       const gate = new Promise<void>((resolve) => {
         release = resolve;
@@ -1241,6 +1242,7 @@ describe('VacancyListPage', () => {
           verbs.push(request.method);
           await gate;
           mockFavorites.add(Number(params.id));
+          isAnswered = true;
 
           return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
         }),
@@ -1252,13 +1254,13 @@ describe('VacancyListPage', () => {
       await userEvent.setup().click(heart);
 
       await waitFor(() => expect(verbs).toEqual(['POST']));
-      await waitFor(() => expect(heart).toHaveAttribute('aria-disabled', 'true'));
-      expect(heart).toHaveAttribute('aria-busy', 'true');
-      expect(heart).toHaveAttribute('aria-pressed', 'false');
+      expect(heart).toHaveAttribute('aria-pressed', 'true');
+      expect(heart).not.toHaveAttribute('aria-disabled');
       release();
 
-      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'true'));
-      await waitFor(() => expect(heart).not.toHaveAttribute('aria-disabled'));
+      await waitFor(() => expect(isAnswered).toBe(true));
+      await settle();
+      expect(heart).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('remove a saved vacancy with a DELETE', async () => {
@@ -1278,7 +1280,7 @@ describe('VacancyListPage', () => {
       expect(vue && mockFavorites.has(vue.id)).toBe(false);
     });
 
-    it('keep their state and say so in a toast when the request fails', async () => {
+    it('return to their state and say so in a toast when the request fails', async () => {
       server.use(http.post(FAVORITE_URL, () => HttpResponse.error()));
       renderWithProviders(<VacancyListPage />);
 
@@ -1287,7 +1289,7 @@ describe('VacancyListPage', () => {
       await userEvent.setup().click(heart);
 
       expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
-      expect(heart).toHaveAttribute('aria-pressed', 'false');
+      await waitFor(() => expect(heart).toHaveAttribute('aria-pressed', 'false'));
       expect(heart).not.toHaveAttribute('aria-disabled');
     });
 

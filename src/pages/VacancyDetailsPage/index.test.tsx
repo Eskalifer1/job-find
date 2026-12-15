@@ -630,7 +630,39 @@ describe('VacancyDetailsPage', () => {
       });
     });
 
-    it('keeps "Зберегти" and toasts when the request fails', async () => {
+    it('opened while a save is held, already reads "Збережено", also after the old GET answer', async () => {
+      const queryClient = createQueryClient();
+      seedListPage(queryClient, 1, [LISTED]);
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.post(FAVORITE_URL, async ({ params }) => {
+          await gate;
+          mockFavorites.add(Number(params.id));
+
+          return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
+        }),
+      );
+      const { router } = openDetails(LISTED.id, queryClient);
+
+      await userEvent.click(screen.getByRole('button', { name: COPY.favorites.save }));
+      await act(() => router.navigate('/'));
+      expect(screen.queryByRole('button', { name: COPY.favorites.saved })).not.toBeInTheDocument();
+      await act(() => router.navigate(vacancyPath(LISTED.id)));
+
+      expect(screen.getByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument();
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(screen.getByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument();
+
+      release();
+
+      await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+      expect(screen.getByRole('button', { name: COPY.favorites.saved })).toBeInTheDocument();
+    });
+
+    it('returns to "Зберегти" and toasts when the request fails', async () => {
       server.use(
         http.post(FAVORITE_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
       );
@@ -641,7 +673,7 @@ describe('VacancyDetailsPage', () => {
       await userEvent.click(toggle);
 
       expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
-      expect(toggle).toHaveTextContent(COPY.favorites.save);
+      await waitFor(() => expect(toggle).toHaveTextContent(COPY.favorites.save));
       expect(toggle).not.toHaveAttribute('aria-disabled');
     });
   });

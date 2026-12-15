@@ -70,14 +70,16 @@ describe('FavoriteToggle', () => {
     expect(container.querySelector('svg')?.classList.contains('fill-current')).toBe(isFilled);
   });
 
-  it('saves on click: busy and unchanged until the 204, then "Збережено"', async () => {
+  it('saves on click: reads "Збережено" at once while the answer is held, enabled and focused', async () => {
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
+    const verbs: string[] = [];
 
     server.use(
-      http.post(FAVORITE_URL, async () => {
+      http.post(FAVORITE_URL, async ({ request }) => {
+        verbs.push(request.method);
         await gate;
         mockFavorites.add(NOT_SAVED.id);
 
@@ -88,17 +90,18 @@ describe('FavoriteToggle', () => {
 
     await userEvent.setup().click(await screen.findByRole('button', { name: COPY.favorites.save }));
 
-    const pending = screen.getByRole('button', { name: COPY.favorites.save });
+    const saved = await screen.findByRole('button', { name: COPY.favorites.saved });
 
-    await waitFor(() => expect(pending).toHaveAttribute('aria-disabled', 'true'));
-    expect(pending).toHaveFocus();
-    expect(pending).toHaveAttribute('aria-busy', 'true');
+    expect(verbs).toEqual(['POST']);
+    expect(saved).toHaveFocus();
+    expect(saved).not.toHaveAttribute('aria-disabled');
+    expect(saved).not.toHaveAttribute('aria-busy');
+    expect(saved).not.toHaveClass('opacity-70');
 
     release();
 
-    const saved = await screen.findByRole('button', { name: COPY.favorites.saved });
-
-    await waitFor(() => expect(saved).not.toHaveAttribute('aria-disabled'));
+    await waitFor(() => expect(mockFavorites.has(NOT_SAVED.id)).toBe(true));
+    expect(saved).toHaveTextContent(COPY.favorites.saved);
     expect(saved).toHaveFocus();
   });
 
@@ -112,10 +115,11 @@ describe('FavoriteToggle', () => {
     expect(await screen.findByRole('button', { name: COPY.favorites.save })).toBeInTheDocument();
   });
 
-  it('keeps its text and enables again after a failure, with a toast', async () => {
-    server.use(
-      http.post(FAVORITE_URL, () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })),
-    );
+  it.each([
+    ['a 500', () => new HttpResponse(null, { status: HTTP_STATUS.SERVER_ERROR })],
+    ['a network error', () => HttpResponse.error()],
+  ])('returns to "Зберегти" after %s, with a toast', async (_label, respond) => {
+    server.use(http.post(FAVORITE_URL, respond));
     renderToggle(NOT_SAVED);
 
     const toggle = await screen.findByRole('button', { name: COPY.favorites.save });
@@ -123,7 +127,7 @@ describe('FavoriteToggle', () => {
     await userEvent.setup().click(toggle);
 
     expect(await screen.findByText(COPY.favorites.saveFailed)).toBeInTheDocument();
-    expect(toggle).toHaveTextContent(COPY.favorites.save);
+    await waitFor(() => expect(toggle).toHaveTextContent(COPY.favorites.save));
     expect(toggle).not.toHaveAttribute('aria-disabled');
   });
 });
