@@ -9,19 +9,16 @@ import { cn } from '@/shared/lib/cn';
 import { FIELD_CLASSES } from '../../../lib/fieldClasses';
 import { FieldFrame } from '../FieldFrame';
 
-/** Props of the search field. */
 interface SearchFieldProps {
   value: string;
   onChange: (value: string) => void;
-  /** Clears the field; the button shows only while the field has text. Focus moves to the input first. */
   onClear: () => void;
   className?: string | undefined;
 }
 
-/** The "Посада або компанія" search box, with a × that empties it and keeps focus in the box. */
 function SearchField({ value, onChange, onClear, className }: SearchFieldProps) {
   const id = useId();
-  // The × unmounts as the field empties; focus returns to the input instead of dropping to the body.
+  // The × unmounts as the field empties; focus returns to the input, not the body.
   const { targetRef: inputRef, runAction: clearAndFocus } =
     useFocusBeforeAction<HTMLInputElement>(onClear);
 

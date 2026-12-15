@@ -9,22 +9,17 @@ import { FIELD_CLASSES } from '../../../lib/fieldClasses';
 import { hasCity } from '../../../lib/hasCity';
 import { FieldFrame } from '../FieldFrame';
 
-/** Props of the city select. */
 interface CitySelectProps {
-  /** The `<option>`s after "Усі міста"; empty while the cities load. */
   cities: City[];
-  /** The selected city's id as text; `''` for all cities. */
   value: string;
   onChange: (value: string) => void;
-  /** The `<select>`, so the form can put focus back on it. */
   selectRef: Ref<HTMLSelectElement>;
   className?: string | undefined;
 }
 
 /**
- * The native city `<select>` with the chevron drawn over it. A `value` the list does not hold
- * (yet, or because the cities failed to load) gets a placeholder option, so the select shows the
- * filter that is on and "Усі міста" is a real change. A choice applies at once.
+ * A `value` the list does not hold (yet, or because the cities failed) gets a placeholder option,
+ * so the select shows the filter that is on and "Усі міста" is a real change.
  */
 function CitySelect({ cities, value, onChange, selectRef, className }: CitySelectProps) {
   const id = useId();

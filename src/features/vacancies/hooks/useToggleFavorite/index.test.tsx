@@ -23,12 +23,9 @@ const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 const VACANCY = vacancyFixture(1);
 const OTHER_VACANCY = { ...vacancyFixture(2), isFavorite: false };
 
-/** Where a caller reads the cached value from: the detail entry, the first list page, or nowhere. */
 type CacheSource = 'detail' | 'list' | 'none';
 
-/** What the hook handed the caller on its latest render. */
 interface Probe {
-  /** Every value the caller rendered, in order. */
   shown: boolean[];
   toggle: () => void;
 }
@@ -84,7 +81,6 @@ function createGate() {
   return { promise, release };
 }
 
-/** How a held favorite request ends: the server's `204`, a `500`, or a dropped connection. */
 type Outcome = 'ok' | 'error' | 'network';
 
 /**
@@ -131,19 +127,16 @@ function holdWrites() {
   return {
     requests,
     answer: (index: number, outcome: Outcome) => outcomeAt(index).settle(outcome),
-    /** Answers the request with this label, such as `POST 2`, whichever arrived first. */
     answerRequest: (label: string, outcome: Outcome) => {
       const index = requests.indexOf(label);
 
       expect(index).toBeGreaterThanOrEqual(0);
       outcomeAt(index).settle(outcome);
     },
-    /** Waits until `count` requests have arrived. */
     arrived: (count: number) => waitFor(() => expect(requests).toHaveLength(count)),
   };
 }
 
-/** One click, then waits for the caller to render the value it should flip to. */
 async function click(probe: Probe, shows: boolean) {
   act(() => probe.toggle());
   await waitFor(() => expect(probe.shown.at(-1)).toBe(shows));

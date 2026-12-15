@@ -31,10 +31,6 @@ const mergeClasses = extendTailwindMerge({
   },
 });
 
-/**
- * Combines class lists the way `clsx` reads them (strings, arrays, objects, falsy entries dropped),
- * then resolves conflicts so the later utility wins, whatever the `@theme` tokens are called.
- */
 function cn(...inputs: ClassValue[]): string {
   return mergeClasses(clsx(inputs));
 }

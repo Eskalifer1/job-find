@@ -14,10 +14,8 @@ import { useFocusAfterRemoval } from '@/shared/hooks/useFocusAfterRemoval';
 import { useFocusBeforeAction } from '@/shared/hooks/useFocusBeforeAction';
 
 /**
- * The `/` route: the result count, the filters, the vacancies the URL's params ask for and their
- * pages. A reset link's plain click, the error block's retry or a page link moves focus to the
- * heading, which survives them all (no keyboard opens on a touch device); a reset also starts the
- * salary box over.
+ * Reset, retry and page links move focus to the heading, which survives them all (no keyboard
+ * opens on a touch device).
  */
 function VacancyListPage() {
   const { params, isCityUnverified } = useVacancyListParams();

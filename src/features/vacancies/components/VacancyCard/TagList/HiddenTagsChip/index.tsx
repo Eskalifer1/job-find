@@ -3,13 +3,11 @@ import { COPY } from '@/shared/copy';
 import { CARD_CLASSES } from '../../../../lib/cardClasses';
 import { TagChip } from '../../../TagChip';
 
-/** Props of the "+N" chip. */
 interface HiddenTagsChipProps {
-  /** The tags the row had no room for, in order. */
   hiddenTags: string[];
 }
 
-/** The "+N" pill standing in for the tags that do not fit; a screen reader hears their names. */
+/** A screen reader hears the hidden tags' names. */
 function HiddenTagsChip({ hiddenTags }: HiddenTagsChipProps) {
   const names = hiddenTags.join(', ');
 

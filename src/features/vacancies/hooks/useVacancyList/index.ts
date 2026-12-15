@@ -15,28 +15,22 @@ import {
   type VacancyListState,
 } from '../../lib/vacancyListState';
 
-/** What the list hook hands the page: the state to render and the retry for its error block. */
 interface UseVacancyListResult {
   state: VacancyListState;
-  /** Asks the API again; the error state's retry button calls it. */
   retry: () => void;
 }
 
-/** What the list hook may be told besides the params. */
 interface UseVacancyListOptions {
   /**
-   * `true` presents a failure as loading, because a URL value still being checked (a city, until
-   * the cities load) may be what made the request fail; default `false`.
+   * `true` presents a failure as loading: a URL value still being checked (a city, until the cities
+   * load) may be what made the request fail.
    */
   isFailureProvisional?: boolean;
 }
 
 /**
- * Reads one page of `GET /vacancies` for `params`; with none, the unfiltered first page. Params
- * whose result is not cached read as loading, so the previous result never stays on screen under
- * new filters. Once the page itself is in and another follows it, the next one is
- * prefetched with the same filters, once per page. It retries as any read does: a click on the
- * next page while it is in flight joins its request, which must not fail on the first error.
+ * Params whose result is not cached read as loading, so an old result never stays under new ones.
+ * Retries like any read: a click on the next page joins the prefetch, which must not fail at once.
  */
 function useVacancyList(
   params: VacancyListInput = {},

@@ -10,17 +10,14 @@ import { VacancyNotFound } from '../VacancyNotFound';
 import { DetailsCard } from './DetailsCard';
 import { DetailsError } from './DetailsError';
 
-/** Props of the details region. */
 interface VacancyDetailsProps {
   state: VacancyDetailState;
-  /** Asks the API again; the error block's retry button runs it after moving focus. */
   onRetry: () => void;
 }
 
 /**
- * One vacancy in every state it can be in: the list's copy or the answer, a skeleton on a direct
- * visit, or the error block with its retry. The back link is above all of them. The retry button
- * unmounts as the state changes, so focus moves first to the region that stays (WCAG 2.4.3).
+ * The retry button unmounts as the state changes, so focus moves first to the region that stays
+ * (WCAG 2.4.3).
  */
 function VacancyDetails({ state, onRetry }: VacancyDetailsProps) {
   // Empty at first mount, so the text that follows is a change a screen reader announces.

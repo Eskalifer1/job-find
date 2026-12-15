@@ -7,10 +7,6 @@ interface PluralForms {
   many: string;
 }
 
-/**
- * Picks the noun form that follows `count` by the Ukrainian plural rules (`Intl.PluralRules`).
- * A fraction takes the `many` form.
- */
 function selectPluralForm(count: number, forms: PluralForms): string {
   switch (UKRAINIAN_PLURAL_RULES.select(count)) {
     case 'one':

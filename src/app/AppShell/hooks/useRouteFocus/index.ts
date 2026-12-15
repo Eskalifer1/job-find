@@ -5,7 +5,6 @@ import { NavigationType, useLocation, useNavigationType } from 'react-router';
 import { isFromListState } from '@/features/vacancies/lib/fromListState';
 import { ROUTES } from '@/shared/constants/routes';
 
-/** Moves focus on page changes, preferring the back link or the originating card when available. */
 function useRouteFocus(): RefObject<HTMLDivElement | null> {
   const location = useLocation();
   const isHistoryNavigation = useNavigationType() === NavigationType.Pop;

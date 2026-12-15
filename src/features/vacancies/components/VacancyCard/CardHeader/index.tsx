@@ -3,7 +3,6 @@ import type { Vacancy } from '@/api/vacancies/vacancySchema';
 import { Badges } from '../../Badges';
 import { VacancyTitle } from './VacancyTitle';
 
-/** Props of the card header. */
 interface CardHeaderProps {
   id: Vacancy['id'];
   title: Vacancy['title'];
@@ -13,10 +12,8 @@ interface CardHeaderProps {
 }
 
 /**
- * The card's title, company and badges, in the order a phone draws and a screen reader reads them.
- * On a phone each takes its own grid row (`contents` hands them to the card's grid); from `md:`
- * they flow in one wrapping row where `order` puts the badges beside the title and the company
- * wrapping under them.
+ * Same order for a phone and a screen reader. On a phone `contents` hands each part to the card's
+ * grid; from `md:` they wrap in one row, where `order` puts the badges beside the title.
  */
 function CardHeader({ id, title, companyName, isHot, isClosed }: CardHeaderProps) {
   return (

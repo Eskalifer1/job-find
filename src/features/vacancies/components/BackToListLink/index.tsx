@@ -10,9 +10,8 @@ import { isPlainPrimaryClick } from '@/shared/lib/isPlainPrimaryClick';
 import { isFromListState } from '../../lib/fromListState';
 
 /**
- * "До списку вакансій": a link to the list. When the User came from the list, a plain click goes
- * back in history instead, so the filters, the page and the scroll position come back with it;
- * a pasted link, a new tab or a modified click is the ordinary link.
+ * When the User came from the list, a plain click goes back in history, so the filters, page and
+ * scroll come back; a pasted link, a new tab or a modified click is the ordinary link.
  */
 function BackToListLink() {
   const navigate = useNavigate();

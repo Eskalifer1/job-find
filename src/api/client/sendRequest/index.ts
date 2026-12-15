@@ -1,28 +1,20 @@
 import { ApiError } from '../ApiError';
 import { buildApiUrl } from '../buildApiUrl';
 
-/** The HTTP methods the app sends. */
 type RequestMethod = 'GET' | 'POST' | 'DELETE';
 
-/** How long a request may take, from sending it to the end of its body, before it is aborted. */
+/** Counted until the body is read, so a body that stalls after its headers is aborted too. */
 const REQUEST_TIMEOUT_MS = 10_000;
 
-/** What differs per request; the rest is `sendRequest`'s. */
 interface SendRequestOptions {
-  /** Defaults to `GET`. */
   method?: RequestMethod;
   searchParams?: URLSearchParams;
-  /** From the query function, so a superseded request is aborted. */
   signal?: AbortSignal;
 }
 
 /**
- * The step every request shares: the absolute URL, the abort signal, a 10 s limit and a non-2xx
- * answer thrown as `ApiError`. A network failure is left as the native `TypeError`; a request
- * that outlasts the limit rejects with a `DOMException` named `TimeoutError`, which is not an
- * `ApiError`, so the caller cannot tell whether the server applied it.
- * The limit covers `read`, so a body that stalls after its headers is aborted too.
- * @param read turns the 2xx response into the result; the timer runs until it settles
+ * A timeout rejects with a `TimeoutError` `DOMException`, not an `ApiError`, so the caller cannot
+ * tell whether the server applied the request. A network failure stays the native `TypeError`.
  */
 async function sendRequest<TResult>(
   path: string,

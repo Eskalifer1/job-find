@@ -13,37 +13,20 @@ import { COPY } from '@/shared/copy';
 
 import { setPageFavorite } from '../../lib/setPageFavorite';
 
-/** What the favorite hook hands a button. */
 interface UseToggleFavoriteResult {
-  /**
-   * What every button for this vacancy shows: the value of the latest write still in flight, else
-   * the cached one. The cache holds only values the server confirmed, so a failed write returns
-   * the button by itself.
-   */
+  /** The write in flight, else the cache, which holds only confirmed values: a failure reverts. */
   isFavorite: boolean;
-  /**
-   * Flips the latest pending write when called, else the value this render showed, so two calls
-   * before a re-render are two flips: `POST /favorites/:id` for `true`, `DELETE` for `false`.
-   * Writes for one vacancy are sent one after another. On success the value is written
-   * into the cache. On failure a toast says so, unless a later write is waiting and decides; a
-   * failure that is not an `ApiError` (a timeout, a dropped connection) also invalidates the
-   * vacancy's lists and detail, because the write may have landed.
-   */
+  /** Flips the latest pending write, else this render's value, so two quick calls flip twice. */
   toggle: () => void;
 }
 
-/** The value a pending write carries, or `undefined` when there is none. */
 function toPendingValue(variables: unknown): boolean | undefined {
   return typeof variables === 'boolean' ? variables : undefined;
 }
 
 /**
- * Saves or removes one vacancy, optimistically through the UI and not through the cache: nothing
- * is written before the `204`, so there is nothing to roll back and a read answering during the
- * write cannot show the old value. After the `204` the cached list pages and the detail take the
- * new value, and the vacancy's queries are refetched so the server's answer wins. The callbacks
- * sit on the hook, not on `mutate`, so they still run when the button unmounted while the request
- * was in flight. `isFavorite` is the cached value.
+ * Optimistic through the UI, not the cache: nothing is written before the `204`, so nothing needs
+ * a rollback. Callbacks sit on the hook, not on `mutate`, so they run after the button unmounts.
  */
 function useToggleFavorite(id: number, isFavorite: boolean): UseToggleFavoriteResult {
   const queryClient = useQueryClient();
@@ -96,7 +79,7 @@ function useToggleFavorite(id: number, isFavorite: boolean): UseToggleFavoriteRe
         toast.error(COPY.favorites.saveFailed);
       }
 
-      // A failure with no answer (a timeout, a dropped connection): the server may have applied the write.
+      // No answer (a timeout, a dropped connection): the server may have applied the write.
       if (!(error instanceof ApiError)) {
         void queryClient.invalidateQueries(lists);
         void queryClient.invalidateQueries(detail);

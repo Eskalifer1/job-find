@@ -4,7 +4,6 @@ import { cn } from '@/shared/lib/cn';
 import { LOGO_SIZES, type LogoSize } from '../../../lib/logoSizes';
 import { pickLogoColorClass } from '../../../lib/pickLogoColorClass';
 
-/** Props of the letter logo. */
 interface LetterLogoProps {
   name: string;
   isClosed: boolean;
@@ -15,7 +14,6 @@ function firstLetter(name: string): string {
   return Array.from(name.trim())[0]?.toUpperCase() ?? '';
 }
 
-/** The stand-in for a missing logo: the company's first letter on a color picked by its name. */
 function LetterLogo({ name, isClosed, size }: LetterLogoProps) {
   return (
     <div

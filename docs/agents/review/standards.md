@@ -26,7 +26,8 @@ docs are the rule book; a finding cites one of them by path and line.
 5. **Styling** — tokens over arbitrary values, `motion-safe:`, no focus utilities (`styling.md`).
 6. **Tests** — the layer matches `docs/testing.md`; queries by role; MSW at the network, no
    `vi.mock` of `api/`.
-7. **Comments** — JSDoc where `documentation.md` asks, no comment restating the line.
+7. **Comments** — only a _why_, one or two lines, JSDoc included; one that restates the code is a
+   finding, a missing JSDoc is not (`documentation.md`).
 
 ## Report
 

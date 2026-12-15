@@ -2,7 +2,7 @@ import { type RefObject, useLayoutEffect, useRef } from 'react';
 
 import { useOutletContext } from 'react-router';
 
-/** Hands focus to the surviving route container if the lazy chunk replaces a focused fallback. */
+/** When the lazy chunk replaces a focused fallback, focus goes to the surviving route container. */
 function useFallbackFocus(): RefObject<HTMLDivElement | null> {
   const routeRef = useOutletContext<RefObject<HTMLDivElement | null> | null>();
   const fallbackRef = useRef<HTMLDivElement>(null);

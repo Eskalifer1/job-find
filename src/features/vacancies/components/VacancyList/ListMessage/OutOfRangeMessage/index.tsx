@@ -6,7 +6,6 @@ import { ACTION_CLASSES } from '../../../../lib/actionClasses';
 import { MessageBlock } from '../../../MessageBlock';
 import { PageLink } from '../../../PageLink';
 
-/** The URL asks for a page the matches do not reach: what happened and a link to the first one. */
 function OutOfRangeMessage() {
   return (
     <MessageBlock>

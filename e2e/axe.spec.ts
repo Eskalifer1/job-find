@@ -8,7 +8,6 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 interface PageState {
   name: string;
   path: string;
-  /** Text that exists only once the state has rendered, so the scan never sees a skeleton or a dimmed list. */
   ready: (page: Page) => Locator;
 }
 

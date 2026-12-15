@@ -7,9 +7,7 @@ import {
 import { COPY } from '@/shared/copy';
 import { assertNever } from '@/shared/lib/assertNever';
 
-/** Props of the loaded details. */
 interface LoadedVacancyDetailsProps {
-  /** A valid vacancy id; the page checks the route param before this renders. */
   id: number;
 }
 
@@ -29,7 +27,6 @@ function tabTitle(state: VacancyDetailState): string | null {
   }
 }
 
-/** Reads the vacancy and draws it under its own tab title, or the not-found page when it is missing. */
 function LoadedVacancyDetails({ id }: LoadedVacancyDetailsProps) {
   const { state, retry } = useVacancyDetail(id);
   const title = tabTitle(state);

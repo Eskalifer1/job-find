@@ -5,7 +5,6 @@ import { formatSalaryLine } from '../../../lib/formatSalaryLine';
 import { LocationLine } from './LocationLine';
 import { SalaryLine } from './SalaryLine';
 
-/** Props of the location and salary rows. */
 interface CardMetaProps {
   city: Vacancy['city'];
   remote: Vacancy['remote'];
@@ -13,7 +12,6 @@ interface CardMetaProps {
   isClosed: Vacancy['isClosed'];
 }
 
-/** The card's location and salary rows; a row with nothing to say is not drawn. */
 function CardMeta({ city, remote, salary, isClosed }: CardMetaProps) {
   const locationLine = formatLocationLine(city, remote);
   const salaryLine = formatSalaryLine(salary);

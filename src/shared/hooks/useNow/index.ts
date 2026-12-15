@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 const ONE_MINUTE_MS = 60_000;
 
 const listeners = new Set<() => void>();
-// The one clock reading every subscriber shares; replaced, never mutated, so it is a valid snapshot.
+// The one reading every subscriber shares; replaced, never mutated, so it is a valid snapshot.
 let now = new Date();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -70,9 +70,8 @@ function getSnapshot(): Date {
 }
 
 /**
- * The current time as one clock for the whole app, so every relative date ("5 хвилин тому") moves
- * together. It changes at the start of each wall-clock minute, only while something is subscribed
- * and the page is visible, and at once when the page is shown again.
+ * One clock for the whole app, so every relative date moves together; it ticks only while
+ * something is subscribed and the page is visible.
  */
 function useNow(): Date {
   return useSyncExternalStore(subscribe, getSnapshot);

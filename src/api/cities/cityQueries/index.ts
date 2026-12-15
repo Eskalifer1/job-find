@@ -5,7 +5,6 @@ import { apiFetch } from '@/api/client/apiFetch';
 import { cityKeys } from '../cityKeys';
 import { cityListSchema } from '../citySchema';
 
-/** Query options for the city reference list. */
 const cityQueries = {
   /**
    * Reference data that does not change within a session, so it never goes stale and is never

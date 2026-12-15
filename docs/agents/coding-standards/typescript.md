@@ -68,7 +68,7 @@ never an `interface` describing what the file holds.
 - **Generic parameters `T`-prefixed and descriptive**: `TKey`, `TValue`. A single one may be `T`.
 - **Exported functions carry an explicit return type**, pinning the module's contract so a change
   inside the function fails at the function rather than three files away. Everything else relies on
-  inference. That same boundary carries the JSDoc rule.
+  inference.
 
 ## Shape details
 

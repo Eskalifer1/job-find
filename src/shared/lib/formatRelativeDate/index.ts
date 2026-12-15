@@ -25,10 +25,8 @@ const DAY_MONTH_AND_YEAR = new Intl.DateTimeFormat('uk', {
   month: 'long',
   year: 'numeric',
 });
-/** A calendar day in Kyiv: its year, and a number that two days subtract. */
 interface KyivDay {
   year: number;
-  /** Whole days since 1970-01-01 of the Kyiv calendar date, so two days subtract. */
   dayNumber: number;
 }
 
@@ -45,12 +43,8 @@ function toKyivDay(date: Date): KyivDay {
 }
 
 /**
- * Reads how long ago `publishedAt` was, in Ukrainian: "щойно", "N хвилин тому", "N годин тому",
- * "вчора", "N днів тому" up to 7 days, then "28 листопада" (with the year when it differs from
- * `now`'s). Calendar days count in Kyiv whatever the browser's zone; "вчора" needs the previous
- * Kyiv day and at least 24 hours, so a 23 hour old date across midnight stays in hours.
- * @param publishedAt ISO date-time string
- * @param now taken as an argument so a test pins it; a date after `now` reads "щойно"
+ * Calendar days count in Kyiv whatever the browser's zone. "вчора" needs the previous Kyiv day and
+ * at least 24 hours, so a 23 hour old date across midnight stays in hours.
  */
 function formatRelativeDate(publishedAt: string, now: Date): string {
   const published = new Date(publishedAt);

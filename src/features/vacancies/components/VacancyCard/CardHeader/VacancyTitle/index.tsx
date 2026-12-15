@@ -8,14 +8,13 @@ import { usePrefetchVacancyDetail } from '../../../../hooks/usePrefetchVacancyDe
 import { CARD_CLASSES } from '../../../../lib/cardClasses';
 import { FROM_LIST_STATE } from '../../../../lib/fromListState';
 
-/** Props of the card title. */
 interface VacancyTitleProps {
   id: Vacancy['id'];
   title: Vacancy['title'];
   isClosed: Vacancy['isClosed'];
 }
 
-/** The card's heading: a link to the details whose stretched `::after` makes the whole card hit. */
+/** The stretched `::after` makes the whole card the link's hit area. */
 function VacancyTitle({ id, title, isClosed }: VacancyTitleProps) {
   const prefetchDetail = usePrefetchVacancyDetail();
 

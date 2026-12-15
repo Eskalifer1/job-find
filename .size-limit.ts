@@ -8,8 +8,6 @@ const DIST = 'dist';
 const ENTRY_KEY = 'index.html';
 const DETAILS_KEY = 'src/pages/VacancyDetailsPage/index.tsx';
 
-// Throwing at config load stops `size-limit` with the message, so nothing passes silently.
-// `rebuild` adds the advice only where `dist/` is missing or stale.
 function fail(message: string, rebuild = false): never {
   throw new Error(`size: ${message}.${rebuild ? ' Run `yarn build` first.' : ''}`);
 }
@@ -43,7 +41,6 @@ function readManifest(): Manifest {
   return manifest;
 }
 
-// The chunk for `key` plus every chunk it imports statically, transitively. Dynamic imports stay out.
 function staticClosure(manifest: Manifest, key: string): Set<string> {
   const seen = new Set<string>();
   const visit = (current: string, importer: string): void => {
@@ -57,7 +54,6 @@ function staticClosure(manifest: Manifest, key: string): Set<string> {
   return seen;
 }
 
-// Manifest keys to the emitted files, each of which must exist in `dist/`.
 function filesOf(manifest: Manifest, keys: Iterable<string>): string[] {
   return [...keys].map((key) => {
     const file = manifest[key]?.file;

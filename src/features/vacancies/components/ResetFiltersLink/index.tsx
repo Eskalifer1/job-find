@@ -8,12 +8,10 @@ import { isPlainPrimaryClick } from '@/shared/lib/isPlainPrimaryClick';
 import { useVacancyListActions } from '../../hooks/useVacancyListActions';
 import { ACTION_CLASSES } from '../../lib/actionClasses';
 
-/** Props of the reset link. */
 interface ResetFiltersLinkProps {
   className?: string | undefined;
 }
 
-/** "Скинути фільтри": a link to the unfiltered list, drawn as a secondary action. */
 function ResetFiltersLink({ className }: ResetFiltersLinkProps) {
   const { beforeFiltersReset } = useVacancyListActions();
 

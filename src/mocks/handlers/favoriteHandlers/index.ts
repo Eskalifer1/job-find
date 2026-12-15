@@ -8,12 +8,10 @@ import { readNonNegativeInt } from '../readNonNegativeInt';
 
 const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 
-/** The part of an MSW resolver's argument the favorite handlers read: the `:id` path parameter. */
 interface FavoriteResolverArgs {
   params: Record<string, string | readonly string[] | undefined>;
 }
 
-// One handler per verb: `204` for a digits id, `404` otherwise, and `change` does the work.
 function respondToFavorite(change: (id: number) => void) {
   return ({ params }: FavoriteResolverArgs) => {
     const id = readNonNegativeInt(params.id);
@@ -27,7 +25,7 @@ function respondToFavorite(change: (id: number) => void) {
   };
 }
 
-/** `POST` and `DELETE /favorites/:id`: idempotent, `204`, and `404` for an id that is not digits. */
+/** Idempotent; `204`, or `404` for an id that is not digits. */
 const favoriteHandlers = [
   http.post(FAVORITE_URL, respondToFavorite(mockFavorites.add)),
   http.delete(FAVORITE_URL, respondToFavorite(mockFavorites.remove)),

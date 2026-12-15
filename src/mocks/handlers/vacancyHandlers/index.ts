@@ -43,11 +43,9 @@ function filterVacancies(vacancies: Vacancy[], searchParams: URLSearchParams): V
     ) {
       return false;
     }
-    // An empty city is no filter; any other value that is not a listed city id matches nothing.
     if (city && vacancy.city?.id !== readNonNegativeInt(city)) {
       return false;
     }
-    // An empty, negative or non-numeric salaryFrom is no filter.
     if (salaryFrom != null) {
       const top = topSalary(vacancy);
 
@@ -64,7 +62,6 @@ function newestFirst(first: Vacancy, second: Vacancy): number {
   return Date.parse(second.publishedAt) - Date.parse(first.publishedAt) || second.id - first.id;
 }
 
-/** `GET /vacancies` and `GET /vacancies/:id`, answering as `docs/features/demo-mode.md` says. */
 const vacancyHandlers = [
   http.get(buildApiUrl('/vacancies').href, ({ request }) => {
     const { searchParams } = new URL(request.url);

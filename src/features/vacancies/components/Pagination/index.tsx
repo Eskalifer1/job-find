@@ -7,15 +7,10 @@ import { VACANCY_LIST_STATUS, type VacancyListState } from '../../lib/vacancyLis
 import { PageArrow } from './PageArrow';
 import { PageNumbers } from './PageNumbers';
 
-/** Props of the pagination row. */
 interface PaginationProps {
   state: VacancyListState;
 }
 
-/**
- * The page links under the list: an arrow, the page numbers, an arrow. Nothing unless the list
- * shows a page of more than one.
- */
 function Pagination({ state }: PaginationProps) {
   if (state.status !== VACANCY_LIST_STATUS.READY || state.pages <= FIRST_PAGE) {
     return null;

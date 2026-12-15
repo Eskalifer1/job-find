@@ -9,7 +9,6 @@ import { formatLocationLine } from '../../../../lib/formatLocationLine';
 import { formatSalaryLine } from '../../../../lib/formatSalaryLine';
 import { Fact } from './Fact';
 
-/** Props of the facts row. */
 interface DetailsFactsProps {
   city: Vacancy['city'];
   remote: Vacancy['remote'];
@@ -18,7 +17,6 @@ interface DetailsFactsProps {
   isClosed: Vacancy['isClosed'];
 }
 
-/** The city, the salary and the publication date; a fact with no value is not drawn. */
 function DetailsFacts({ city, remote, salary, publishedAt, isClosed }: DetailsFactsProps) {
   const locationLine = formatLocationLine(city, remote);
   const salaryLine = formatSalaryLine(salary);

@@ -20,7 +20,6 @@ import { FavoriteToggle } from '.';
 const FAVORITE_URL = buildApiUrl('/favorites/:id').href;
 const NOT_SAVED = vacancyFixture(1);
 
-/** The toggle fed from the detail cache, as the details page feeds it. */
 function CachedToggle({ id }: { id: number }) {
   const { data } = useQuery(vacancyQueries.detail(id));
 

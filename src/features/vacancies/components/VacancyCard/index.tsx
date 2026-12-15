@@ -9,17 +9,11 @@ import { CardMeta } from './CardMeta';
 import { PublishedDate } from './PublishedDate';
 import { TagList } from './TagList';
 
-/** Props of the vacancy card. */
 interface VacancyCardProps {
   vacancy: Vacancy;
-  /** The moment dates are read against; the caller owns the clock so tests can pin it. */
   now: Date;
 }
 
-/**
- * One vacancy as a card: the grid its parts sit in. The whole card opens the details through the
- * title's stretched link; the heart and any other control sit above it.
- */
 function VacancyCard({ vacancy, now }: VacancyCardProps) {
   const {
     id,

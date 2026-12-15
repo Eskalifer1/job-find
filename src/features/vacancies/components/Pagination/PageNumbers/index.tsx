@@ -4,18 +4,11 @@ import { cn } from '@/shared/lib/cn';
 import { paginationRange } from '../../../lib/paginationRange';
 import { PageLink } from '../../PageLink';
 
-/** Props of the page numbers. */
 interface PageNumbersProps {
-  /** The page on screen, from 1. */
   current: number;
-  /** How many pages there are. */
   pages: number;
 }
 
-/**
- * The page numbers and the ellipses between them, as list items of the pagination row. Below `md:`
- * it draws first, current and last; from it, two around the current.
- */
 function PageNumbers({ current, pages }: PageNumbersProps) {
   return paginationRange(current, pages).map(({ position, page, isNarrow, isWide }) => (
     <li

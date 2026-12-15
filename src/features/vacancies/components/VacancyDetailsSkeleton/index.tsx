@@ -4,7 +4,6 @@ import { CARD_CLASSES } from '../../lib/cardClasses';
 import { LOGO_SIZES } from '../../lib/logoSizes';
 import { Skeleton } from '../Skeleton';
 
-/** A details-card-shaped placeholder for the first load. Decorative, so it carries no text. */
 function VacancyDetailsSkeleton() {
   return (
     <div

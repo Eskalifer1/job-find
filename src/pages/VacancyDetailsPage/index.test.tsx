@@ -46,7 +46,6 @@ function seedListPage(queryClient: QueryClient, page: number, items: Vacancy[]):
   });
 }
 
-/** Answers `GET /vacancies/:id` with `vacancy` only once `release` is called; counts the requests. */
 function holdDetailAnswer(vacancy: Vacancy) {
   const requested: string[] = [];
   let release: () => void = () => undefined;

@@ -2,13 +2,10 @@ import { COPY } from '@/shared/copy';
 
 import { keyByOccurrence } from '../../../../lib/keyByOccurrence';
 
-/** Props of the description section. */
 interface DetailsDescriptionProps {
-  /** The description's paragraphs, plain text, in order. */
   paragraphs: string[];
 }
 
-/** The "Опис вакансії" section: one `<p>` per paragraph, each rendered as text, never as HTML. */
 function DetailsDescription({ paragraphs }: DetailsDescriptionProps) {
   return (
     <section className="flex flex-col gap-3 md:max-w-190">

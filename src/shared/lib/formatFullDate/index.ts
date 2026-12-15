@@ -6,10 +6,6 @@ const DATE_AND_TIME = new Intl.DateTimeFormat('uk', {
   timeStyle: 'short',
 });
 
-/**
- * The full date and time in Kyiv time ("28 листопада 2024 р. о 12:00"), for a `title` tooltip.
- * @param publishedAt ISO date-time string
- */
 function formatFullDate(publishedAt: string): string {
   return DATE_AND_TIME.format(new Date(publishedAt));
 }

@@ -1,9 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** Dedicated, so a dev server of another project on this machine is never the one under test. */
 const E2E_PORT = 4399;
 const E2E_ORIGIN = `http://localhost:${E2E_PORT}`;
-/** Apart from `dist/`, which the gate builds with the local `.env` and so may point at the real API. */
 const E2E_BUILD_DIR = 'node_modules/.tmp/e2e-dist';
 
 export default defineConfig({
